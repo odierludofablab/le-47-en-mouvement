@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Partenaires from '../components/Partenaires.astro';
+import { FAMILLES, LIEU } from '../lib/theme';
+
+const steps = [
+  { n: '①', t: 'Je me présente', d: 'Un formulaire court : qui je suis, mon métier, ce que je propose.', dur: '2 min' },
+  { n: '②', t: 'Je décris mon offre', d: 'Titre, description, public, format, tarif indicatif, un visuel si j’en ai un.', dur: '5 min' },
+  { n: '③', t: 'On regarde ensemble', d: 'Un référent du 47 relit — juste pour la clarté, jamais pour juger votre droit d’être là.', dur: 'sous 48 h' },
+  { n: '④', t: 'Mon offre est visible', d: 'Elle apparaît dans la vitrine. J’y accède et je la modifie quand je veux depuis mon espace.', dur: 'à mon rythme' },
+];
+---
+
+<Base title="Le 47 en Mouvement">
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Le 47 · {LIEU}</p>
+      <h1>
+        Vous faites partie du 47&nbsp;?<br />
+        <span class="hl">Mettez votre offre</span><br />
+        <span class="hl-soft">en mouvement.</span>
+      </h1>
+      <p class="lead" style="max-width:660px">
+        Vidéaste, formatrice, consultant, écrivaine, musicien, développeuse, coach…
+        Le 47 réunit des talents singuliers. Cette vitrine leur donne un visage commun&nbsp;:
+        une porte d'entrée simple pour présenter ce que vous faites, et le rendre visible à ceux qui en ont besoin.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/proposer">Proposer mon offre (2 min)</a>
+        <a class="btn btn-ghost" href="/offres">Voir les offres du 47 →</a>
+      </div>
+      <p class="hero-note">
+        <b>Ouvert à tous les amis du 47.</b> Pas de cooptation, pas de sélection à l'entrée&nbsp;:
+        si vous partagez le lieu, vous pouvez partager votre offre. Chacun garde la main sur ses propres offres et les met à jour quand il veut.
+        <br /><a href="/rejoindre">Juste envie de vous présenter d'abord&nbsp;? →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ══ FAMILLES ══ -->
+  <section class="section-tight">
+    <div class="wrap">
+      <h2 class="center">Toutes les façons de contribuer au 47</h2>
+      <p class="center muted narrow" style="margin-bottom:var(--sp-8)">
+        La vitrine n'est pas réservée à la formation. Elle accueille tous les métiers présents au 47.
+      </p>
+      <div class="grid-fam">
+        {FAMILLES.map((f) => (
+          <div class="fam-card" style={`--c:${f.color}`}>
+            <span class="fam-ico" aria-hidden="true">{f.ico}</span>
+            <b>{f.label}</b>
+            <span>{f.desc}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TUNNEL ══ -->
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow center">Le parcours</p>
+      <h2 class="center">Une porte, quatre pas, zéro friction</h2>
+      <p class="center muted narrow" style="margin-bottom:var(--sp-8)">
+        À chaque étape, vous savez où vous en êtes et ce qui vient ensuite.
+      </p>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li class="step">
+            <span class="num" aria-hidden="true">{s.n}</span>
+            <h3>{s.t}</h3>
+            <p class="muted">{s.d}</p>
+            <span class="dur">⏱ {s.dur}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="center" style="margin-top:var(--sp-8)">
+        <a class="btn btn-primary" href="/proposer">Commencer — proposer mon offre</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ APERÇU CATALOGUE ══ -->
+  <section class="section-tight" style="background:var(--blanc)">
+    <div class="wrap center">
+      <p class="eyebrow center">La vitrine</p>
+      <h2>Déjà des talents à découvrir</h2>
+      <p class="muted narrow" style="margin-bottom:var(--sp-6)">
+        Les offres du 47 — indépendants, ADNV, Iroco et autres collectifs — réunies en un seul endroit, filtrables par famille, réseau ou public.
+      </p>
+      <a class="btn btn-secondary" href="/offres">Explorer les offres du 47 →</a>
+    </div>
+  </section>
+
+  <!-- ══ PARTENAIRES ══ -->
+  <Partenaires />
+</Base>
+
+<style>
+  .hero {
+    padding: var(--sp-24) 0 var(--sp-16);
+    background:
+      radial-gradient(1200px 500px at 15% -10%, rgba(27, 108, 168, 0.09), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(61, 122, 79, 0.09), transparent 55%);
+  }
+  .hero h1 { margin-bottom: var(--sp-6); }
+  .hl { color: var(--cobalt); }
+  .hl-soft { color: var(--vert-sapin); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin: var(--sp-8) 0 var(--sp-4); }
+  .hero-note { font-size: 0.95rem; color: var(--bleu-nuit-80); max-width: 640px; }
+</style>

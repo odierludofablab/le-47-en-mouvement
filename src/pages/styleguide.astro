@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import OffreCard from '../components/OffreCard.astro';
+import { FAMILLES, RESEAUX_FILTRES, PUBLICS, reseauColor } from '../lib/theme';
+import { OFFRES_FIXTURES } from '../lib/fixtures';
+
+const tokens = [
+  { name: '--bleu-nuit', hex: '#253543', role: "L'Ancrage — titres & texte" },
+  { name: '--ivoire', hex: '#f9f7f7', role: "L'Espace — fond" },
+  { name: '--vert-sapin', hex: '#3d7a4f', role: 'Le Vivant — liens, accents' },
+  { name: '--cobalt', hex: '#1b6ca8', role: 'Le Vivant — accents structurels' },
+  { name: '--orange', hex: '#e8601e', role: "L'Étincelle — accent (max 10 %)" },
+  { name: '--orange-strong', hex: '#c9500f', role: 'Orange texte/bouton (AA)' },
+  { name: '--ink-soft', hex: '#5f6b78', role: "Gris d'appui accessible" },
+];
+const sample = OFFRES_FIXTURES[0];
+---
+
+<Base title="Styleguide" description="Design system — Le 47 en Mouvement." noindex>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Interne · noindex</p>
+      <h1>Styleguide — Le 47 en Mouvement</h1>
+      <p class="lead">Charte V2.3 « L'Équilibre Organique » + taxonomie du prototype.</p>
+
+      <h2 style="margin-top:var(--sp-12)">Couleurs</h2>
+      <div class="sg-grid">
+        {tokens.map((t) => (
+          <div class="sg-swatch">
+            <span class="sw" style={`background:${t.hex}`}></span>
+            <b>{t.name}</b>
+            <code>{t.hex}</code>
+            <span class="muted">{t.role}</span>
+          </div>
+        ))}
+      </div>
+
+      <h2 style="margin-top:var(--sp-12)">Familles (7)</h2>
+      <div class="grid-fam">
+        {FAMILLES.map((f) => (
+          <div class="fam-card" style={`--c:${f.color}`}>
+            <span class="fam-ico" aria-hidden="true">{f.ico}</span>
+            <b>{f.label}</b>
+            <span>{f.desc}</span>
+            <code style="margin-top:var(--sp-2)">{f.color}</code>
+          </div>
+        ))}
+      </div>
+
+      <h2 style="margin-top:var(--sp-12)">Badges</h2>
+      <p style="display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center">
+        {FAMILLES.slice(0, 3).map((f) => (
+          <span class="badge badge-cat"><span class="dot" style={`background:${f.color}`}></span>{f.ico} {f.label}</span>
+        ))}
+        {RESEAUX_FILTRES.map((r) => <span class="badge badge-reseau">{r}</span>)}
+        {PUBLICS.slice(0, 3).map((p) => <span class="badge badge-outline">{p}</span>)}
+      </p>
+
+      <h2 style="margin-top:var(--sp-12)">Chips de filtre</h2>
+      <div class="choices">
+        {FAMILLES.map((f) => (
+          <label class="filter-chip" style={`--chip:${f.color}`}>
+            <input type="checkbox" checked={f.key === 'formation' || f.key === 'tech'} />
+            <span>{f.ico} {f.label}</span>
+          </label>
+        ))}
+        {RESEAUX_FILTRES.map((r) => (
+          <label class="filter-chip" style={`--chip:${reseauColor(r)}`}><input type="checkbox" /><span>{r}</span></label>
+        ))}
+      </div>
+
+      <h2 style="margin-top:var(--sp-12)">Boutons</h2>
+      <p style="display:flex;flex-wrap:wrap;gap:var(--sp-4);align-items:center">
+        <a class="btn btn-primary" href="#">Primaire</a>
+        <a class="btn btn-secondary" href="#">Secondaire</a>
+        <a class="btn btn-ghost" href="#">Ghost →</a>
+      </p>
+
+      <h2 style="margin-top:var(--sp-12)">Carte d'offre</h2>
+      <div class="grid-cards" style="max-width:360px">
+        <OffreCard offre={sample} />
+      </div>
+
+      <h2 style="margin-top:var(--sp-12)">Champs</h2>
+      <div class="card" style="padding:var(--sp-6);max-width:520px">
+        <div class="field"><label for="d1">Champ texte</label><input type="text" id="d1" placeholder="Exemple" /></div>
+        <div class="field"><label for="d2">Sélecteur</label><select id="d2"><option>Option A</option></select></div>
+        <div class="field-check"><input type="checkbox" id="d3" /><label for="d3">Case à cocher (consentement)</label></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--sp-4); }
+  .sg-swatch { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.85rem; }
+  .sg-swatch .sw { height: 56px; border-radius: var(--radius); border: 1px solid var(--bleu-nuit-06); margin-bottom: var(--sp-2); }
+  code { background: var(--bleu-nuit-06); padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.8rem; }
+</style>

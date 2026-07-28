@@ -1,0 +1,20 @@
+{
+  "name": "le-47-en-mouvement",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "La vitrine des offres du 47 — « Le 47 en Mouvement » (Astro + Netlify). Onboarding, catalogue élargi (tous métiers + synchro ADNV), dépôt d'offre. Porté par Ludofablab.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^5.5.4",
+    "astro": "^4.16.18"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

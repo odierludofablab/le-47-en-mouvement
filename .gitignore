@@ -1,0 +1,21 @@
+# build output
+dist/
+.netlify/
+
+# dependencies
+node_modules/
+
+# secrets & env — NE JAMAIS committer de token
+.env
+.env.local
+.env.*.local
+
+# astro
+.astro/
+
+# logs
+npm-debug.log*
+*.log
+
+# macOS
+.DS_Store

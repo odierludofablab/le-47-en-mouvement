@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page introuvable" description="Cette page n'existe pas (ou plus)." noindex>
+  <section class="section">
+    <div class="wrap confirm">
+      <div class="confirm-mark" aria-hidden="true">🧭</div>
+      <h1>Ce chemin ne mène nulle part</h1>
+      <p class="lead">La page que vous cherchez a changé de cap, ou n'a jamais existé.</p>
+      <div class="row-center">
+        <a class="btn btn-primary" href="/">Retour à l'accueil</a>
+        <a class="btn btn-ghost" href="/offres">Voir les offres →</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .confirm { max-width: 620px; text-align: center; margin: 0 auto; }
+  .confirm-mark { width: 84px; height: 84px; margin: 0 auto var(--sp-6); border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--cobalt), var(--vert-sapin)); color: #fff; font-size: 2.2rem; }
+  .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-8); }
+</style>

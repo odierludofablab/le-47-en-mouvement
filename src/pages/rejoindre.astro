@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+
+export const prerender = false;
+
+const errorCode = Astro.url.searchParams.get('error');
+const ERRORS: Record<string, string> = {
+  champs: 'Il manque le prénom, le nom ou un email valide.',
+  rgpd: 'Merci de cocher le consentement pour qu’on puisse vous recontacter.',
+  serveur: 'Un souci technique de notre côté. Réessayez dans un instant.',
+  format: 'La requête n’a pas pu être lue. Réessayez.',
+};
+const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
+
+// value = choix EXACT du menu Airtable « Réseau » ; le libellé affiché peut différer.
+const reseaux = [
+  { v: 'Indépendant·e du 47', l: 'Indépendant·e du 47' },
+  { v: 'ADNV', l: 'Membre ADNV' },
+  { v: 'Ludofablab', l: 'Ludofablab' },
+  { v: 'Iroco', l: 'Iroco' },
+  { v: 'Officience', l: 'Officience' },
+  { v: 'Autre collectif', l: 'Autre collectif du 47' },
+  { v: '', l: 'Je découvre le 47' },
+];
+---
+
+<Base
+  title="Me présenter"
+  description="Deux minutes pour vous présenter au 47. Pas de compte, pas de mot de passe — juste une porte ouverte."
+  noindex
+>
+  <section class="section">
+    <div class="wrap form-wrap">
+      <p class="eyebrow">① Je me présente · 2 min</p>
+      <h1>Faisons connaissance</h1>
+      <p class="lead">
+        Juste l'essentiel pour qu'un référent du 47 puisse vous recontacter.
+        Pas de compte à créer, pas de mot de passe. Vous pourrez proposer une offre quand vous voulez.
+      </p>
+
+      {errorMsg && <div class="alert alert-error" role="alert">{errorMsg}</div>}
+
+      <form method="POST" action="/api/accueil" class="card form-card" novalidate>
+        <div class="hp" aria-hidden="true">
+          <label for="website">Ne pas remplir</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="prenom">Prénom <span class="req">*</span></label>
+            <input type="text" id="prenom" name="prenom" required autocomplete="given-name" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="nom">Nom <span class="req">*</span></label>
+            <input type="text" id="nom" name="nom" required autocomplete="family-name" maxlength="80" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <p class="hint">On s'en sert seulement pour vous recontacter. Une personne = une fiche.</p>
+            <input type="email" id="email" name="email" required autocomplete="email" maxlength="254" />
+          </div>
+          <div class="field">
+            <label for="metier">Votre métier</label>
+            <p class="hint">Ce que vous faites, en un mot.</p>
+            <input type="text" id="metier" name="metier" maxlength="120" placeholder="ex. vidéaste, coach, développeuse…" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reseau">Votre lien avec le 47</label>
+          <select id="reseau" name="reseau">
+            {reseaux.map((r) => <option value={r.v}>{r.l}</option>)}
+          </select>
+        </div>
+
+        <div class="field field-check">
+          <input type="checkbox" id="rgpd" name="rgpd" required />
+          <label for="rgpd">
+            <span class="req">*</span> J'accepte que le 47 conserve ces informations pour créer ma fiche et me recontacter.
+            Je peux demander leur suppression à tout moment.
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Envoyer ma présentation</button>
+        <p class="hint center" style="margin-top:var(--sp-4)">Un référent du 47 vous revient sous 48 h. 🌱</p>
+      </form>
+
+      <p class="center muted" style="margin-top:var(--sp-6)">
+        Vous avez déjà une offre en tête&nbsp;? <a href="/proposer">Proposez-la directement →</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .form-wrap { max-width: 680px; }
+  .form-card { padding: var(--sp-8); margin-top: var(--sp-6); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } .form-card { padding: var(--sp-6); } }
+</style>

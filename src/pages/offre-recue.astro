@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Offre reçue — en brouillon" description="Votre offre a bien été déposée en brouillon." noindex>
+  <section class="section">
+    <div class="wrap confirm">
+      <div class="confirm-mark" aria-hidden="true">📋</div>
+      <h1>Votre offre est bien arrivée — en brouillon</h1>
+      <p class="lead">
+        Merci&nbsp;! Elle est enregistrée avec le statut <b>📋 Brouillon</b>, donc <b>invisible au catalogue</b> pour l'instant.
+      </p>
+      <div class="alert alert-info" style="text-align:left;max-width:560px;margin:var(--sp-6) auto">
+        <b>Ce qui se passe ensuite :</b> un référent du 47 la relit, la cadre avec vous si besoin,
+        puis la publie (<b>✅ Validée</b> ou <b>⏸ En prod</b>). La publication reste un geste humain — jamais automatique.
+      </div>
+      <p class="muted">Vous pouvez déposer autant d'offres que vous voulez.</p>
+      <div class="row-center">
+        <a class="btn btn-primary" href="/offres">Voir le catalogue</a>
+        <a class="btn btn-ghost" href="/proposer">Proposer une autre offre →</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .confirm { max-width: 660px; text-align: center; margin: 0 auto; }
+  .confirm-mark { width: 84px; height: 84px; margin: 0 auto var(--sp-6); border-radius: 50%; display: grid; place-items: center; background: var(--bleu-nuit-06); font-size: 2rem; }
+  .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
+</style>

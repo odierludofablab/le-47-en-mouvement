@@ -1,0 +1,17 @@
+# Configuration Netlify — le-47-en-mouvement
+# Le build Astro + l'adaptateur @astrojs/netlify produisent les Functions serverless.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Sécurité : en-têtes de base appliqués à toutes les pages.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

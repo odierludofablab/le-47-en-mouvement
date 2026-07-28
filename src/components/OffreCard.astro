@@ -1,0 +1,110 @@
+---
+import type { Offre } from '../lib/offres';
+import { cloudinaryFill } from '../lib/offres';
+import { CALENDLY } from '../lib/theme';
+
+export interface Props {
+  offre: Offre;
+}
+const { offre } = Astro.props;
+const famColor = offre.famille?.color ?? 'var(--bleu-nuit)';
+const img = offre.visuel ? cloudinaryFill(offre.visuel, 640, 384) : null;
+
+// CTA « Contacter » → tunnel de contact Calendly (v1, §3).
+const contactHref = `${CALENDLY}?a1=${encodeURIComponent(offre.titre)}`;
+// « En savoir plus » actif seulement si Page détail renseignée (§3).
+const hasDetail = Boolean(offre.pageDetail);
+
+const publicsShown = offre.publics.slice(0, 3);
+const publicsRest = offre.publics.length - publicsShown.length;
+const hasMore = Boolean(offre.description || offre.benefices);
+---
+
+<article class="card offre" style={`--c:${famColor}`}>
+  <div class={`offre-media${img ? '' : ' is-gradient'}`}>
+    {img ? (
+      <img src={img} alt={`Visuel de l'offre ${offre.titre}`} loading="lazy" width="640" height="384" />
+    ) : (
+      <span class="offre-media-title">{offre.titre}</span>
+    )}
+    <div class="offre-tags">
+      {offre.famille && (
+        <span class="badge badge-cat">
+          <span class="dot" style={`background:${famColor}`}></span>{offre.famille.ico} {offre.famille.label}
+        </span>
+      )}
+      <span class="badge badge-reseau">{offre.reseau}</span>
+    </div>
+  </div>
+
+  <div class="offre-body">
+    <p class="offre-meta">{offre.meta}</p>
+    <h3>{offre.titre}</h3>
+    {offre.sousTitre && <p class="offre-sub">{offre.sousTitre}</p>}
+
+    <p class="offre-price"><span class="offre-price-label">Tarif indicatif</span>{offre.prixLabel}</p>
+
+    {publicsShown.length > 0 && (
+      <p class="offre-publics">
+        {publicsShown.map((p) => <span class="badge badge-outline">{p}</span>)}
+        {publicsRest > 0 && <span class="badge badge-outline">+{publicsRest}</span>}
+      </p>
+    )}
+
+    {hasMore && (
+      <details class="offre-more">
+        <summary>En quoi ça consiste</summary>
+        <div class="offre-more-body">
+          {offre.description && <p class="pre">{offre.description}</p>}
+          {offre.benefices && (
+            <>
+              <h4>Bénéfices</h4>
+              <p class="pre">{offre.benefices}</p>
+            </>
+          )}
+        </div>
+      </details>
+    )}
+
+    <div class="offre-actions">
+      <a class="btn btn-primary" href={contactHref} rel="noopener" target="_blank">Contacter</a>
+      {hasDetail && (
+        <a class="btn btn-ghost" href={offre.pageDetail} rel="noopener" target="_blank" aria-label={`En savoir plus sur ${offre.titre}`}>
+          En savoir plus →
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .offre { display: flex; flex-direction: column; }
+  .offre-media { position: relative; aspect-ratio: 5 / 3; background: var(--bleu-nuit-06); overflow: hidden; }
+  .offre-media img { width: 100%; height: 100%; object-fit: cover; }
+  .offre-media.is-gradient {
+    display: grid; place-items: center; padding: var(--sp-6);
+    background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 55%, #253543));
+  }
+  .offre-media-title { color: #fff; font-weight: 700; font-size: 1.3rem; text-align: center; line-height: 1.25; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25); }
+  .offre-tags { position: absolute; top: var(--sp-3); left: var(--sp-3); right: var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+  .offre-body { padding: var(--sp-6); display: flex; flex-direction: column; flex: 1; }
+  .offre-meta { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 var(--sp-2); font-weight: 600; }
+  .offre h3 { font-size: 1.18rem; margin: 0 0 var(--sp-2); }
+  .offre-sub { color: var(--bleu-nuit-80); font-size: 0.96rem; margin: 0 0 var(--sp-4); }
+
+  .offre-price { font-weight: 700; font-size: 1.02rem; color: var(--bleu-nuit); margin: 0 0 var(--sp-4); display: flex; flex-direction: column; }
+  .offre-price-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+
+  .offre-publics { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
+
+  .offre-more { margin: 0 0 var(--sp-4); border-top: 1px solid var(--bleu-nuit-06); padding-top: var(--sp-3); }
+  .offre-more summary { cursor: pointer; font-weight: 600; color: var(--cobalt); font-size: 0.92rem; }
+  .offre-more summary:hover { color: var(--vert-sapin); }
+  .offre-more-body { padding-top: var(--sp-3); font-size: 0.95rem; }
+  .offre-more-body h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vert-sapin); margin: var(--sp-4) 0 var(--sp-2); }
+  .pre { white-space: pre-line; }
+
+  .offre-actions { margin-top: auto; display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }
+  .offre-actions .btn-primary { flex: 1; }
+</style>

@@ -1,0 +1,207 @@
+---
+import Base from '../layouts/Base.astro';
+import { FAMILLES, PUBLICS } from '../lib/theme';
+
+export const prerender = false;
+
+const errorCode = Astro.url.searchParams.get('error');
+const ERRORS: Record<string, string> = {
+  identite: 'Il manque le prénom, le nom ou un email valide pour relier votre offre.',
+  titre: 'Un titre est nécessaire pour créer le brouillon.',
+  rgpd: 'Merci de cocher le consentement pour qu’on puisse publier votre offre.',
+  serveur: 'Un souci technique de notre côté. Réessayez dans un instant.',
+  format: 'La requête n’a pas pu être lue. Réessayez.',
+};
+const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
+
+const reseaux = [
+  { v: 'Indépendant·e du 47', l: 'Indépendant·e du 47' },
+  { v: 'ADNV', l: 'Membre ADNV' },
+  { v: 'Ludofablab', l: 'Ludofablab' },
+  { v: 'Iroco', l: 'Iroco' },
+  { v: 'Officience', l: 'Officience' },
+  { v: 'Autre collectif', l: 'Autre collectif du 47' },
+];
+---
+
+<Base
+  title="Proposer mon offre"
+  description="Déposez une offre au catalogue du 47. Elle arrive en brouillon : rien n'est publié sans votre accord."
+  noindex
+>
+  <section class="section">
+    <div class="wrap form-wrap">
+      <p class="eyebrow">Rejoindre la vitrine · 5–7 min</p>
+      <h1>Proposer mon offre</h1>
+      <p class="lead">
+        Deux minutes pour vous présenter, cinq de plus pour décrire votre offre.
+        Tout arrive en <b>brouillon</b> — rien n'est publié sans votre accord.
+        Un même membre peut proposer plusieurs offres&nbsp;: revenez quand vous voulez.
+      </p>
+
+      {errorMsg && <div class="alert alert-error" role="alert">{errorMsg}</div>}
+
+      <form method="POST" action="/api/offre" class="card form-card" id="offre-form" novalidate>
+        <div class="hp" aria-hidden="true">
+          <label for="website">Ne pas remplir</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <h2 class="form-sec">Qui êtes-vous&nbsp;?</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="prenom">Prénom <span class="req">*</span></label>
+            <input type="text" id="prenom" name="prenom" required autocomplete="given-name" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="nom">Nom <span class="req">*</span></label>
+            <input type="text" id="nom" name="nom" required autocomplete="family-name" maxlength="80" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="email">Email <span class="req">*</span></label>
+            <input type="email" id="email" name="email" required autocomplete="email" maxlength="254" />
+          </div>
+          <div class="field">
+            <label for="metier">Votre métier</label>
+            <input type="text" id="metier" name="metier" maxlength="120" placeholder="ex. vidéaste, coach, développeuse…" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="reseau">Votre lien avec le 47</label>
+          <select id="reseau" name="reseau">
+            <option value="">— au choix —</option>
+            {reseaux.map((r) => <option value={r.v}>{r.l}</option>)}
+          </select>
+        </div>
+
+        <h2 class="form-sec">Votre offre</h2>
+        <div class="field">
+          <label for="titre">Titre de l'offre <span class="req">*</span></label>
+          <input type="text" id="titre" name="titre" required maxlength="140" placeholder="ex. Films qui racontent votre collectif" />
+        </div>
+        <div class="field">
+          <label for="sousTitre">Sous-titre</label>
+          <p class="hint">Une promesse simple, en une ligne.</p>
+          <input type="text" id="sousTitre" name="sousTitre" maxlength="200" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="famille">Famille de métier</label>
+            <select id="famille" name="famille">
+              <option value="">— au choix —</option>
+              {FAMILLES.map((f) => <option value={f.label}>{f.ico} {f.label}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="format">Format</label>
+            <input type="text" id="format" name="format" maxlength="80" placeholder="ex. prestation, atelier, accompagnement…" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Pour qui <span class="muted">(un ou plusieurs)</span></label>
+          <div class="choices" id="publics">
+            {PUBLICS.map((p) => (
+              <label class="filter-chip">
+                <input type="checkbox" name="public" value={p} />
+                <span>{p}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">En quelques lignes, en quoi ça consiste</label>
+          <textarea id="description" name="description" maxlength="2000" placeholder="Le besoin auquel vous répondez, ce que vit la personne, ce qu'elle en retire."></textarea>
+        </div>
+        <div class="field">
+          <label for="benefices">Les bénéfices <span class="muted">(facultatif)</span></label>
+          <textarea id="benefices" name="benefices" maxlength="1500" placeholder="Ce que la personne repart avec."></textarea>
+        </div>
+
+        <h2 class="form-sec">Le tarif</h2>
+        <div class="field">
+          <label>Modèle de prix</label>
+          <div class="choices" role="radiogroup" aria-label="Modèle de prix">
+            <label class="filter-chip"><input type="radio" name="modele" value="fourchette" checked /><span>Fourchette</span></label>
+            <label class="filter-chip"><input type="radio" name="modele" value="fixe" /><span>Prix fixe</span></label>
+            <label class="filter-chip"><input type="radio" name="modele" value="devis" /><span>Sur devis</span></label>
+          </div>
+        </div>
+        <div class="price-block" data-for="fixe">
+          <div class="field">
+            <label for="prixFixe">Prix fixe (€)</label>
+            <input type="number" id="prixFixe" name="prixFixe" min="0" step="50" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="price-block" data-for="fourchette">
+          <div class="grid-2">
+            <div class="field">
+              <label for="prixPlancher">Prix plancher (€)</label>
+              <input type="number" id="prixPlancher" name="prixPlancher" min="0" step="50" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="prixPlafond">Prix plafond (€)</label>
+              <input type="number" id="prixPlafond" name="prixPlafond" min="0" step="50" inputmode="numeric" />
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="noteTarifaire">Note tarifaire <span class="muted">(facultatif)</span></label>
+          <input type="text" id="noteTarifaire" name="noteTarifaire" maxlength="200" placeholder="ex. par groupe de 15 max, hors frais…" />
+        </div>
+
+        <h2 class="form-sec">Un visuel</h2>
+        <div class="field">
+          <label for="visuel">Lien vers un visuel <span class="muted">(facultatif)</span></label>
+          <p class="hint">URL d'image (Cloudinary du 47 ou autre). Sans visuel, un dégradé aux couleurs de votre famille prend le relais.</p>
+          <input type="url" id="visuel" name="visuel" maxlength="500" placeholder="https://…" />
+        </div>
+        <div class="field">
+          <label for="pageDetail">Page détail <span class="muted">(facultatif)</span></label>
+          <p class="hint">Une page qui en dit plus (site, portfolio…). Elle activera le bouton « En savoir plus ».</p>
+          <input type="url" id="pageDetail" name="pageDetail" maxlength="500" placeholder="https://…" />
+        </div>
+
+        <div class="field field-check">
+          <input type="checkbox" id="rgpd" name="rgpd" required />
+          <label for="rgpd">
+            <span class="req">*</span> J'accepte que le 47 conserve ces informations pour créer ma fiche et, si je le souhaite, publier mon offre.
+          </label>
+        </div>
+
+        <div class="alert alert-info" role="note">
+          🌱 <b>Garde-fou.</b> Tout dépôt arrive en <b>📋 Brouillon</b>, invisible au catalogue.
+          La publication reste un geste humain d'un référent — jamais automatique.
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Déposer mon offre en brouillon</button>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('offre-form');
+    if (!form) return;
+    // Prix : n'afficher que le bloc du modèle choisi.
+    var blocks = form.querySelectorAll('.price-block');
+    function syncPrice() {
+      var checked = form.querySelector('input[name="modele"]:checked');
+      var val = checked ? checked.value : '';
+      blocks.forEach(function (b) { b.style.display = b.getAttribute('data-for') === val ? '' : 'none'; });
+    }
+    form.querySelectorAll('input[name="modele"]').forEach(function (r) { r.addEventListener('change', syncPrice); });
+    syncPrice();
+  })();
+</script>
+
+<style>
+  .form-wrap { max-width: 760px; }
+  .form-card { padding: var(--sp-8); margin-top: var(--sp-6); }
+  .form-sec { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin: var(--sp-8) 0 var(--sp-4); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--bleu-nuit-06); }
+  .form-sec:first-of-type { margin-top: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+  @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } .form-card { padding: var(--sp-6); } }
+</style>
