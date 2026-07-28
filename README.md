@@ -83,16 +83,17 @@ API déclarent `export const prerender = false` et tournent en **Function server
 
 ---
 
-## Modèle de données (Airtable, base « Le 47 »)
+## Modèle de données (deux bases Airtable, fusionnées via l'API)
 
-Le site lit **deux tables** et les fusionne dans un modèle unifié :
+Pas de table synchronisée (indisponible sur le plan Free) : le catalogue lit **deux
+bases distinctes** via l'API et les fusionne dans un modèle unifié.
 
-| Table | Rôle | Réseau |
+| Source | Base / table | Réseau |
 |---|---|---|
-| **Offres 47** | offres natives saisies par les membres | champ `Réseau` |
-| **Offres ADNV (synchro)** | offres ADNV synchronisées (lecture seule) | forcé à `ADNV`, Famille déduite du Format/Marché |
+| **Offres 47** | base « Le 47 » `appjrK77qMEmaqHZm` / `tblBqEsihZZ18JX6y` | champ `Réseau` |
+| **Offres ADNV** | base « Catalogue ADNV » `appoHZO80JTvS9apL` / `tblBb7YDZsP58og1z` | forcé à `ADNV`, Famille déduite du Format/Marché |
 
-La table de synchro n'est lue que si `AIRTABLE_OFFRES_ADNV_SYNC_TABLE` est renseignée
-(la synchro se branche dans l'UI Airtable — cf. `HANDOFF.md`).
+Les deux sont filtrées sur `Statut ∈ {⏸ En prod, ✅ Validée}` côté serveur. Le token
+Airtable doit avoir un **accès lecture aux deux bases** (+ écriture sur la base 47).
 
 Voir `HANDOFF.md` pour les IDs, les noms de champs exacts et les actions manuelles.

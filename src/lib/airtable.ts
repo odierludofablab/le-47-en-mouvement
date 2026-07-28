@@ -3,8 +3,11 @@
  * Le token est lu via variable d'environnement et n'est jamais exposé au client.
  * Sans token : bascule automatique sur les fixtures de démo (§1 repli).
  *
- * Lecture : fusionne « Offres 47 » (natives) + « Offres ADNV (synchro) »,
- *           filtre le Statut côté serveur (§2 règle 2), cache court 60 s.
+ * Lecture : fusionne « Offres 47 » (base 47) + « Offres » (base Catalogue ADNV),
+ *           lues chacune via l'API dans leur propre base — pas de table
+ *           synchronisée (indisponible sur le plan Free). Le token doit avoir
+ *           un accès LECTURE aux deux bases.
+ *           Filtre le Statut côté serveur (§2 règle 2), cache court 60 s.
  * Écriture : upsert d'un membre (par email) + création d'offre en Brouillon.
  */
 import { STATUTS_PUBLIABLES, STATUT_MEMBRE_DEFAUT } from './theme';
@@ -33,8 +36,9 @@ interface AirtableConfig {
   base47: string;
   offres47Table: string;
   membresTable: string;
-  /** vide tant que la synchro ADNV n'est pas branchée dans l'UI Airtable */
-  offresAdnvSyncTable: string;
+  /** 2e base : Catalogue ADNV (lecture seule, via API) */
+  adnvBase: string;
+  adnvOffresTable: string;
 }
 
 function config(): AirtableConfig {
@@ -43,7 +47,8 @@ function config(): AirtableConfig {
     base47: env('AIRTABLE_47_BASE') ?? 'appjrK77qMEmaqHZm',
     offres47Table: env('AIRTABLE_OFFRES47_TABLE') ?? 'tblBqEsihZZ18JX6y',
     membresTable: env('AIRTABLE_MEMBRES_TABLE') ?? 'tblU63chqIt7Kw57c',
-    offresAdnvSyncTable: env('AIRTABLE_OFFRES_ADNV_SYNC_TABLE') ?? '',
+    adnvBase: env('AIRTABLE_ADNV_BASE') ?? 'appoHZO80JTvS9apL',
+    adnvOffresTable: env('AIRTABLE_ADNV_OFFRES_TABLE') ?? 'tblBb7YDZsP58og1z',
   };
 }
 
@@ -99,17 +104,18 @@ async function fetchAllOffres(): Promise<Offre[]> {
     out.push(mapOffre47(rec.id, rec.fields));
   }
 
-  // 2) Offres ADNV (synchro) — seulement si la table est configurée.
-  if (c.offresAdnvSyncTable) {
+  // 2) Offres ADNV — lues directement dans la base Catalogue ADNV (2e base, via API).
+  //    Si le token n'a pas (encore) accès à cette base, on n'échoue pas tout le
+  //    catalogue : les offres 47 natives restent servies.
+  if (c.adnvBase && c.adnvOffresTable) {
     try {
-      const adnv = await fetchTable<OffreAdnvFields>(c.base47, c.offresAdnvSyncTable, filterFormula());
+      const adnv = await fetchTable<OffreAdnvFields>(c.adnvBase, c.adnvOffresTable, filterFormula());
       for (const rec of adnv) {
         if (!isPubliable(rec.fields.Statut)) continue;
         out.push(mapOffreAdnv(rec.id, rec.fields));
       }
     } catch (err) {
-      // La synchro peut être en cours de branchement : on n'échoue pas tout le catalogue.
-      console.error('[airtable] lecture Offres ADNV (synchro) échouée, ignorée:', err);
+      console.error('[airtable] lecture base Catalogue ADNV échouée, ignorée:', err);
     }
   }
 

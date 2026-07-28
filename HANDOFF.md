@@ -6,26 +6,29 @@ est prêt : il bascule automatiquement sur Airtable dès que le token existe.
 
 ---
 
-## 1. Base Airtable « Le 47 »
+## 1. Les deux bases Airtable
 
-Base créée le 28/07/2026 : **`appjrK77qMEmaqHZm`**
+Le catalogue lit **deux bases via l'API** et les fusionne (pas de table synchronisée —
+indisponible sur le plan Free) :
+
+**Base « Le 47 »** (créée le 28/07/2026) : **`appjrK77qMEmaqHZm`** — offres natives + membres
 
 | Table | ID | Usage par le site |
 |---|---|---|
 | Offres 47 | `tblBqEsihZZ18JX6y` | lecture (offres natives) + écriture (dépôt en Brouillon) |
 | Membres 47 | `tblU63chqIt7Kw57c` | lecture (recherche par email) + écriture (fiche membre) |
-| Offres ADNV (synchro) | `tbl…` **à compléter** | lecture seule (fusionnée au catalogue) |
 
-### 1.a — Brancher la synchro ADNV → table « Offres ADNV (synchro) »
-Dans l'UI Airtable (base « Le 47 ») : **+ Add → Sync data → Airtable base**, source =
-base **Catalogue ADNV** (`appoHZO80JTvS9apL` / table `tblBb7YDZsP58og1z`). ~5 clics.
-Airtable crée alors une table synchronisée en lecture seule. **Copier son ID** (`tbl…`)
-et le coller dans la variable `AIRTABLE_OFFRES_ADNV_SYNC_TABLE` (étape 3).
+**Base « Catalogue ADNV »** : **`appoHZO80JTvS9apL`** — offres ADNV (lecture seule)
 
-> Tant que cette variable est vide, le catalogue affiche uniquement les offres 47
-> natives — aucune erreur, les offres ADNV n'apparaissent simplement pas encore.
+| Table | ID | Usage par le site |
+|---|---|---|
+| Offres | `tblBb7YDZsP58og1z` | lecture seule → fusionnée au catalogue (Réseau = ADNV, Famille déduite du Format/Marché) |
 
-### 1.b — Champs attendus (noms EXACTS)
+> Les offres ADNV sont filtrées sur `Statut ∈ {⏸ En prod, ✅ Validée}`, exactement comme
+> les offres 47. **Rien à brancher côté Airtable** : il suffit que le token (étape 2)
+> ait accès en lecture à cette base. Ces IDs sont déjà les valeurs par défaut du code.
+
+### 1.b — Champs attendus dans « Offres 47 » (noms EXACTS)
 
 **Offres 47** — `Titre` (primaire), `Sous-titre`, `Prestataire` (lien → Membres 47),
 `Métier`, `Réseau` (singleSelect), `Famille` (singleSelect), `Format`, `Publics` (multi),
@@ -53,9 +56,13 @@ et le coller dans la variable `AIRTABLE_OFFRES_ADNV_SYNC_TABLE` (étape 3).
 
 ## 2. Personal Access Token Airtable
 
-Créer un PAT scopé :
+Créer un PAT (Personal Access Token) avec accès aux **deux** bases :
 - **base « Le 47 »** (`appjrK77qMEmaqHZm`) : `records:read` + `records:write`
-- **base Catalogue ADNV** (`appoHZO80JTvS9apL`) : `records:read` (pour la synchro)
+- **base Catalogue ADNV** (`appoHZO80JTvS9apL`) : `records:read`
+
+> Dans l'écran de création du PAT (airtable.com/create/tokens) : scopes
+> `data.records:read` + `data.records:write`, puis **Access → Add a base** deux fois
+> pour ajouter les deux bases. Un seul token, deux bases.
 
 ---
 
@@ -63,12 +70,18 @@ Créer un PAT scopé :
 
 `Site settings → Environment variables` (ou CLI ci-dessous) :
 
+En pratique, seul **`AIRTABLE_TOKEN`** est indispensable : les IDs des bases/tables
+ont déjà les bonnes valeurs par défaut dans le code. Pose-le (les autres sont optionnels,
+utiles seulement si un ID change un jour) :
+
 ```bash
 netlify env:set AIRTABLE_TOKEN "pat_xxx"
+# Optionnels (déjà en dur par défaut — à ne poser que pour surcharger) :
 netlify env:set AIRTABLE_47_BASE "appjrK77qMEmaqHZm"
 netlify env:set AIRTABLE_OFFRES47_TABLE "tblBqEsihZZ18JX6y"
 netlify env:set AIRTABLE_MEMBRES_TABLE "tblU63chqIt7Kw57c"
-netlify env:set AIRTABLE_OFFRES_ADNV_SYNC_TABLE "tbl…"   # ID de la table synchro (étape 1.a)
+netlify env:set AIRTABLE_ADNV_BASE "appoHZO80JTvS9apL"
+netlify env:set AIRTABLE_ADNV_OFFRES_TABLE "tblBb7YDZsP58og1z"
 ```
 
 Redéployer après. Le site bascule seul de « démo » à « Airtable ».
@@ -97,4 +110,4 @@ Redéployer après. Le site bascule seul de « démo » à « Airtable ».
 - [ ] Déposer une offre de test via `/proposer` → elle apparaît en **Brouillon** dans Offres 47, **invisible** au catalogue.
 - [ ] Passer cette offre en `✅ Validée` → elle apparaît au catalogue sous ~60 s (cache).
 - [ ] Se présenter via `/rejoindre` → une fiche « À accueillir » est créée dans Membres 47 ; un 2ᵉ envoi avec le même email **ne crée pas de doublon**.
-- [ ] Une fois la synchro ADNV branchée : les offres ADNV apparaissent au catalogue avec le badge réseau **ADNV**.
+- [ ] Les offres de la base **Catalogue ADNV** (statut publiable) apparaissent au catalogue avec le badge réseau **ADNV** — preuve que le token lit bien la 2ᵉ base.

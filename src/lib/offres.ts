@@ -1,10 +1,10 @@
 /**
- * Modèle unifié d'une offre publiable + mapping depuis les DEUX tables Airtable :
- *   • « Offres 47 »           → offres natives saisies par les membres du 47
- *   • « Offres ADNV (synchro) » → offres ADNV synchronisées (lecture seule)
+ * Modèle unifié d'une offre publiable + mapping depuis les DEUX bases Airtable :
+ *   • base « Le 47 » / table Offres 47   → offres natives des membres du 47
+ *   • base « Catalogue ADNV » / table Offres → offres ADNV (lecture seule)
  *
- * Le site lit les deux, les fusionne dans ce modèle, puis ne sert au navigateur
- * qu'un JSON minimal — aucun champ interne (Statut, référent…) ne transite.
+ * Le site lit les deux via l'API, les fusionne dans ce modèle, puis ne sert au
+ * navigateur qu'un JSON minimal — aucun champ interne (Statut, référent…) ne transite.
  */
 import {
   familleByLabel,
@@ -36,8 +36,8 @@ export interface Offre47Fields {
   Statut?: string;
 }
 
-// ── Champs bruts Airtable — table « Offres ADNV (synchro) » ────────────
-// Miroir de la base Catalogue ADNV (appoHZO80JTvS9apL / tblBb7YDZsP58og1z).
+// ── Champs bruts Airtable — base Catalogue ADNV ───────────────────────
+// (appoHZO80JTvS9apL / tblBb7YDZsP58og1z), lue directement via l'API.
 export interface OffreAdnvFields {
   Titre?: string;
   'Sous-titre'?: string;
