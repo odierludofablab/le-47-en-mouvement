@@ -73,7 +73,7 @@ const SOUS_CHAMPS: { categorie: string; champ: keyof Membre47Fields }[] = [
 export function mapMembre(id: string, f: Membre47Fields): Membre {
   const prenom = s(f['Prénom']);
   const nom = s(f.Nom);
-  const nomComplet = [prenom, nom].filter(Boolean).join(' ') || 'Membre du 47';
+  const nomComplet = [prenom, nom].filter(Boolean).join(' ') || 'Membre du Vivier';
   const email = s(f.Email);
   const emailVisible = f['Email visible'] === true;
   const reseaux = arr(f['Réseaux']).length ? arr(f['Réseaux']) : arr(f['Réseau']);

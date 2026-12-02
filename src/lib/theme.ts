@@ -10,7 +10,7 @@
 
 // ── Identité du site ──────────────────────────────────────────────────
 export const SITE_NOM = 'Le Vivier';
-export const SITE_BASELINE = 'les propositions des membres du 47';
+export const SITE_BASELINE = 'offres & talents, mis en commun';
 export const LIEU = '47 bd de Sébastopol, Paris 1ᵉʳ';
 export const OPENCOLLECTIVE = 'https://opencollective.com/le-47';
 

@@ -9,17 +9,17 @@ const canaux = await getCanauxVisibles();
 ---
 
 <Base
-  title="Les canaux"
+  title="Les amis"
   description="Le Vivier est un socle de données ouvert : chaque canal construit sa propre vitrine par-dessus, via le flux JSON public."
 >
   <section class="section">
     <div class="wrap" style="max-width:820px">
-      <p class="eyebrow">Les canaux · construire par-dessus le Vivier</p>
-      <h1>Un socle commun, des vitrines libres</h1>
+      <p class="eyebrow">Les amis · construire par-dessus le Vivier</p>
+      <h1>Les amis du Vivier</h1>
       <p class="lead">
-        Le Vivier est le backend : une base commune, sans ligne éditoriale. Par-dessus, quiconque
-        le souhaite peut construire un <b>canal</b> : un site, une page, une sélection, qui reprend
-        tout ou partie des propositions en assumant sa propre ligne éditoriale.
+        Le Vivier est un socle commun, sans ligne éditoriale. Ses amis (collectifs, partenaires,
+        personnes) construisent par-dessus : un <b>canal</b> est un site, une page ou une sélection
+        qui reprend tout ou partie des propositions en assumant sa propre ligne éditoriale.
       </p>
       <div class="alert alert-info" role="note">
         <b>Ouvrir un canal, c'est un partenariat.</b> Il commence par un
@@ -32,7 +32,7 @@ const canaux = await getCanauxVisibles();
   {canaux.length > 0 && (
     <section class="section-tight" style="background:var(--blanc)">
       <div class="wrap" style="max-width:820px">
-        <h2>Les canaux déclarés</h2>
+        <h2>Les amis déclarés</h2>
         <ul class="canaux">
           {canaux.map((k) => (
             <li class="canal card">

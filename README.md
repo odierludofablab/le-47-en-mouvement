@@ -6,7 +6,7 @@ construisent leurs vitrines par-dessus via un flux JSON public.
 Pas de vitrine au premier niveau, pas de validation à l'entrée : la gouvernance passe
 par le **partage d'intention** sur Slack (#47-gt-catalogue-des-offres).
 
-- Production : https://le-47-en-mouvement.netlify.app (nom de travail précédent ; renommage possible côté Netlify)
+- Production : https://le-vivier-47.netlify.app
 - Données : base Airtable « Le 47 : Offres & Membres » `appjrK77qMEmaqHZm`
 - Dépôt : https://github.com/odierludofablab/le-47-en-mouvement (Netlify déploie `main`)
 

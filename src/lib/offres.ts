@@ -75,7 +75,7 @@ export function mapOffre47(id: string, f: Offre47Fields): Offre {
 
   return {
     id,
-    titre: s(f.Titre) || 'Proposition du 47',
+    titre: s(f.Titre) || 'Proposition sans titre',
     sousTitre: s(f['Sous-titre']),
     description: s(f.Description),
     postures: arr(f["Postures de l'offre"]),
