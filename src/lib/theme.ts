@@ -1,123 +1,201 @@
 /**
- * Référentiel charte & taxonomie — Le 47 en Mouvement.
- * Source de vérité : le prototype `le-47-en-mouvement/index.html` (taxonomie,
- * couleurs, libellés) + Charte V2.3 « L'Équilibre Organique » (tokens de base).
+ * Référentiel Le Vivier : taxonomies du CDC « Catalogue offres des membres du 47 »
+ * (remarques Corinne & Valérie sur le prototype, nov. 2026) + liens de gouvernance.
  *
- * ⚠️ Les libellés de Famille et de Réseau doivent correspondre EXACTEMENT aux
- * choix des menus déroulants (singleSelect) de la base Airtable « Le 47 » pour
- * que le mapping lecture/écriture tienne. cf. §1 (schéma) & §5 (contrats).
+ * ⚠️ Les libellés doivent correspondre EXACTEMENT aux choix des champs Airtable
+ * de la base « Le 47 : Offres & Membres » (appjrK77qMEmaqHZm). Les noms de champs
+ * contenant un tiret cadratin (« Compétences — catégories », « RGPD — date »…)
+ * sont des clés de jointure : ne jamais les renommer.
  */
 
-// ── Familles de métier (7) ────────────────────────────────────────────
-// Clés stables (URL/filtre) + libellé exact Airtable + pastille couleur.
-export type FamilleKey =
-  | 'formation'
-  | 'conseil'
-  | 'creation'
-  | 'art'
-  | 'tech'
-  | 'soin'
-  | 'event';
-
-export interface FamilleDef {
-  key: FamilleKey;
-  /** libellé EXACT du choix Airtable (champ « Famille ») */
-  label: string;
-  ico: string;
-  /** couleur de repérage (pastille badge + dégradé de secours) */
-  color: string;
-  desc: string;
-}
-
-export const FAMILLES: FamilleDef[] = [
-  { key: 'formation', label: 'Formation & Facilitation', ico: '✦', color: '#127475', desc: 'Ateliers, formations, intelligence collective' },
-  { key: 'conseil',   label: 'Conseil & Stratégie',      ico: '◇', color: '#1b6ca8', desc: 'Accompagnement, diagnostic, transformation' },
-  { key: 'creation',  label: 'Création & Contenu',       ico: '✎', color: '#6b2d5c', desc: 'Vidéo, photo, écriture, design' },
-  { key: 'art',       label: 'Art & Musique',            ico: '♪', color: '#b87333', desc: 'Spectacle, musique, expériences sensibles' },
-  { key: 'tech',      label: 'Tech & Web',               ico: '⌘', color: '#3d7a4f', desc: 'Sites, outils, produits numériques' },
-  { key: 'soin',      label: 'Bien-être & Soin',         ico: '🌿', color: '#84a98c', desc: 'Coaching, énergie du collectif' },
-  { key: 'event',     label: 'Événementiel',             ico: '◎', color: '#c9500f', desc: 'Organisation, animation, temps forts' },
-];
-
-const FAMILLE_BY_KEY = new Map(FAMILLES.map((f) => [f.key, f]));
-const FAMILLE_BY_LABEL = new Map(FAMILLES.map((f) => [f.label, f]));
-
-export function familleByKey(key?: string | null): FamilleDef | undefined {
-  if (!key) return undefined;
-  return FAMILLE_BY_KEY.get(key.trim() as FamilleKey);
-}
-
-export function familleByLabel(label?: string | null): FamilleDef | undefined {
-  if (!label) return undefined;
-  return FAMILLE_BY_LABEL.get(label.trim());
-}
-
-// ── Réseaux / collectifs ──────────────────────────────────────────────
-// Le champ Airtable « Réseau » (singleSelect) accepte l'ensemble ci-dessous ;
-// les filtres du catalogue n'exposent que les réseaux réellement présents.
-export const RESEAUX_AIRTABLE = [
-  'ADNV',
-  'Ludofablab',
-  'Iroco',
-  'Officience',
-  'Indépendant·e du 47',
-  'Autre collectif',
-] as const;
-export type Reseau = (typeof RESEAUX_AIRTABLE)[number];
-
-/** Réseaux proposés comme filtres dans le catalogue (ordre d'affichage). */
-export const RESEAUX_FILTRES = ['ADNV', 'Ludofablab', 'Iroco', 'Indépendant·e du 47'] as const;
-
-/** Couleur de badge par réseau (repli bleu-nuit si inconnu). */
-export const RESEAU_COLOR: Record<string, string> = {
-  ADNV: '#1b6ca8',
-  Ludofablab: '#c9500f',
-  Iroco: '#3d7a4f',
-  Officience: '#253543',
-  'Indépendant·e du 47': '#5f6b78',
-  'Autre collectif': '#5f6b78',
-};
-
-export function reseauColor(reseau?: string | null): string {
-  if (!reseau) return '#253543';
-  return RESEAU_COLOR[reseau.trim()] ?? '#253543';
-}
-
-// ── Publics ───────────────────────────────────────────────────────────
-export const PUBLICS = [
-  'Entreprises',
-  'Équipes',
-  'Associations',
-  'Collectivités',
-  'Particuliers',
-  'Membres du 47',
-] as const;
-export type Public = (typeof PUBLICS)[number];
-
-// ── Statuts d'offre ───────────────────────────────────────────────────
-/** Statuts publiables — filtre de publication côté serveur (§2 règle 2). */
-export const STATUTS_PUBLIABLES = ['⏸ En prod', '✅ Validée'];
-/** Statut posé à tout dépôt d'offre (jamais choisi par le déposant, §2 règle 3). */
-export const STATUT_BROUILLON = '📋 Brouillon';
-
-// ── Statut de validation d'un membre (Membres 47) ─────────────────────
-export const STATUT_MEMBRE_DEFAUT = 'À accueillir';
-
-// ── Liens de contact / CTA (§3) ───────────────────────────────────────
-export const CALENDLY = 'https://calendly.com/odierludo/visio-call';
+// ── Identité du site ──────────────────────────────────────────────────
+export const SITE_NOM = 'Le Vivier';
+export const SITE_BASELINE = 'les propositions des membres du 47';
 export const LIEU = '47 bd de Sébastopol, Paris 1ᵉʳ';
 export const OPENCOLLECTIVE = 'https://opencollective.com/le-47';
 
-/**
- * Déduction de Famille pour une offre ADNV synchronisée, à partir de son
- * Format / Marché ADNV (§1 : « Formation/Atelier/Teambuilding → familles
- * correspondantes ; par défaut Formation & Facilitation »).
- */
-export function familleFromAdnv(format?: string | null, marche?: string | null): FamilleKey {
-  const hay = `${format ?? ''} ${marche ?? ''}`.toLowerCase();
-  if (/spectacle|événement|evenement|séminaire|seminaire|temps fort/.test(hay)) return 'event';
-  if (/accompagn|coaching|individuel/.test(hay)) return 'soin';
-  if (/conseil|diagnostic|stratég|strateg|transformation/.test(hay)) return 'conseil';
-  // Formation, Atelier, Teambuilding, Talk/Webinar, Parcours… → Formation & Facilitation
-  return 'formation';
+// ── Gouvernance : partage d'intention (Slack) ─────────────────────────
+export const SLACK_CANAL_NOM = '#47-gt-catalogue-des-offres';
+export const SLACK_CANAL_URL = 'https://ecoworkinggroupe.slack.com/archives/C05D71PE5A4';
+export const SLACK_INVITE_URL =
+  'https://join.slack.com/t/ecoworkinggroupe/shared_invite/zt-4jee4ebn4-fgpoWkTX_AX4CRSlAMWmGA';
+
+// ── Bloc Identité ─────────────────────────────────────────────────────
+export const RESEAUX = [
+  'Freelances',
+  'Collectifs 47 (ADNV, i-WE, IROCO…)',
+  'Réseaux des anciens : Ecole & Entreprises (CAC 40, CGE, IFS, etc.)',
+  'Incubateurs & Accélérateurs (Agoranov, Makesense, Paris & Co, Station F, etc.)',
+  'Associations & ESS (Fresque du climat, 2030 Glorieuses, Ticket For Change, etc.)',
+  'Groupes de place & associations professionnelles (ICF, Mouvement Impact France, SCRUM, etc.)',
+  'Territoires & Service Public (AATF, 2ACT, ACTAS, ANCTS, AITF, AMF, CNFPT, etc.)',
+  'Autres',
+] as const;
+
+/** Libellé court des réseaux (affichage chips et filtres). */
+export const RESEAU_COURT: Record<string, string> = {
+  'Freelances': 'Freelances',
+  'Collectifs 47 (ADNV, i-WE, IROCO…)': 'Collectifs 47',
+  'Réseaux des anciens : Ecole & Entreprises (CAC 40, CGE, IFS, etc.)': 'Réseaux des anciens',
+  'Incubateurs & Accélérateurs (Agoranov, Makesense, Paris & Co, Station F, etc.)': 'Incubateurs & Accélérateurs',
+  'Associations & ESS (Fresque du climat, 2030 Glorieuses, Ticket For Change, etc.)': 'Associations & ESS',
+  'Groupes de place & associations professionnelles (ICF, Mouvement Impact France, SCRUM, etc.)': 'Groupes de place & assos pro',
+  'Territoires & Service Public (AATF, 2ACT, ACTAS, ANCTS, AITF, AMF, CNFPT, etc.)': 'Territoires & Service Public',
+  'Autres': 'Autres',
+};
+export function reseauCourt(r: string): string {
+  return RESEAU_COURT[r] ?? r;
+}
+
+export const CAUSES = [
+  'Altérité', 'Arts & Culture', 'Démocratie / paix', 'Diversité / Inclusion', 'Durabilité',
+  'Ecologie', 'Education', 'Gouvernance Opale', 'Résilience', 'Soin / Care', 'Spiritualité',
+  'Transformation des Organisations', 'Futur du travail', 'Justice sociale', 'Entraide et Solidarité',
+] as const;
+
+export const POSTURES = [
+  "Animation d'ateliers", "Coaching & Co-dev'", 'Conférence', 'Conseil', 'Ecoute',
+  'Enseignement', 'Facilitation & Intelligence collective', 'Facilitation graphique',
+  'Formation', 'Interim management', 'Médiation', 'Performance', 'Pratique', 'Thérapie',
+] as const;
+
+// ── Bloc Compétences ──────────────────────────────────────────────────
+/** Catégorie → { nom exact du champ Airtable des sous-catégories ; options }. */
+export const COMPETENCES: { categorie: string; champ: string; sous: string[] }[] = [
+  {
+    categorie: 'Artistique',
+    champ: 'Sous-catégories — Artistique',
+    sous: ['Architecture', 'BD (9ème art)', 'Cinéma / TV / Radio', 'Danse / Pratiques corporelles',
+      'Dessin & Peinture', 'Écriture / Littérature', 'Musique', 'Photographie', 'Sculpture',
+      'Théâtre / Improvisation / Performance'],
+  },
+  {
+    categorie: 'Corporate / Vie des organisations',
+    champ: 'Sous-catégories — Corporate',
+    sous: ['Achats & Logistique', 'Commerce (B.Dev)', 'Stratégie & Gouvernance (DG)',
+      "Comptabilité / Contrôle de Gestion / Finance d'entreprise (FI)", 'Entreprenariat',
+      'Juridique & Conformité (DROIT)', 'Marketing & Communication (MAR-COM)',
+      'Ressources Humaines (RH)', 'QVT / RSE / ESG', "Systèmes d'Information (SI/IT)"],
+  },
+  {
+    categorie: 'Accompagnement / Vie des êtres humains',
+    champ: 'Sous-catégories — Accompagnement',
+    sous: ['Accompagnement professionnel & Insertion (employabilité)',
+      'Accompagnement du cheminement (Philosophique / Religieux / Spirituel)',
+      'Assistance Médicale & Paramédicale', 'Cuisine & Nutrition', 'Santé Mentale & Intériorité',
+      'Pratiques Physiques et Sportives', 'Sensibilisation aux enjeux écologiques et sociaux'],
+  },
+  {
+    categorie: 'Linguistique',
+    champ: 'Sous-catégories — Linguistique',
+    sous: ['Enseignement / Formation en Anglais', 'Capacité à travailler en Anglais',
+      'Interprétariat / Traduction en Anglais', 'Enseignement / Formation en Vietnamien',
+      'Capacité à travailler en Vietnamien', 'Interprétariat / Traduction en Vietnamien',
+      'Capacité à travailler en Langue des Signes'],
+  },
+  {
+    categorie: "Technologies de l'Audiovisuel, de l'Information et de la Communication",
+    champ: 'Sous-catégories — Technologies AIC',
+    sous: ['Applications de communication et de collaboration',
+      'Infrastructures de réseau / Télécommunications', 'Logiciels (Software) & Architecture de données',
+      'Matériel (Hardware) & Terminaux', 'Intelligence artificielle',
+      'Techniques de captation & Montage vidéo', 'Services Web & Plateformes numériques'],
+  },
+  {
+    categorie: 'Inter- & Intra-personnelles',
+    champ: 'Sous-catégories — Inter & Intra',
+    sous: ['Animation de communautés', 'Quête de sens', 'Discernement & Pensée Critique', 'Leadership',
+      'Communication', 'Coopération', 'Gestion de programmes de transformation & Gestion de projet',
+      'Gestion du changement', 'Management', 'Résolution de problèmes complexes', 'Prise de décision',
+      'Négociation', 'Gestion des émotions et du stress', 'Prise de parole en public', "Rapport à l'argent"],
+  },
+];
+export const CATEGORIES = COMPETENCES.map((c) => c.categorie);
+
+/** Libellé court des catégories (chips, filtres de la matrice des compétences). */
+export const CATEGORIE_COURTE: Record<string, string> = {
+  'Artistique': 'Artistique',
+  'Corporate / Vie des organisations': 'Corporate',
+  'Accompagnement / Vie des êtres humains': 'Accompagnement',
+  'Linguistique': 'Linguistique',
+  "Technologies de l'Audiovisuel, de l'Information et de la Communication": 'Technologies AIC',
+  'Inter- & Intra-personnelles': 'Inter & Intra',
+};
+export function categorieCourte(c: string): string {
+  return CATEGORIE_COURTE[c] ?? c;
+}
+
+export const PRATIQUES = [
+  'États de conscience modifiés (Chamanisme, EMDR, Hypnose, Méditation, Sonothérapie…)',
+  "Grilles de lecture de la personnalité et des systèmes d'organisation (DISC, Ennéagramme, Human design, MBTI, Process-Com, Représentations systémiques & Constellations, Spirale dynamique, grille F.Laloux…)",
+  'Réglementations & Ethique (CSRD, Déontologie, Éthique, AI Act, RGPD…)',
+  'Pratiques éducatives (fresques, ateliers, LMS…)',
+  'Pratiques musicales (Buff, Circle song, Improvisation, sonification…)',
+  'Pratiques corporelles (Art-thérapie, Pratiques de centrage, Qi-Gong, TRE…)',
+  'Pratiques narratives (dystopies, nouveaux récits, utopies…)',
+] as const;
+
+// ── Bloc Offre : champs conditionnels par posture ─────────────────────
+export const TYPES_COACHING = [
+  'ACC', 'PCC', 'MCC', 'Soul coaching', 'Life coaching', 'Business coaching',
+  'Team coaching', 'Autres types de coaching',
+] as const;
+export const FAMILLES_SOIN = [
+  'Art-thérapies', 'Ayurveda', 'Chiropraxie', 'Énergétique traditionnelle chinoise',
+  'Fasciathérapie', 'Hypnose', 'Kinésiologie', 'Massages et/ou shiatsu', 'Naturopathie',
+  'Pratiques énergétiques', 'Psychologie (clinique) & thérapies brèves', 'Réflexologie',
+  'Sophrologie', 'Thérapies psychocorporelles', 'Autres accompagnements bien-être',
+] as const;
+export const MODALITES = ['E-learning & micro-learning', 'Immersive learning (RV/RA)'] as const;
+
+/** Postures qui déclenchent chaque champ conditionnel (CDC, titre n°3). */
+export const POSTURES_COACHING = ["Coaching & Co-dev'"];
+export const POSTURES_SOIN = ['Ecoute', 'Pratique', 'Thérapie'];
+export const POSTURES_MODALITES = ["Animation d'ateliers", 'Enseignement', 'Formation', 'Conférence'];
+
+export const PUBLICS = [
+  'Associations', 'Enfants (moins de 15 ans)', 'Entreprises', 'Étudiants', 'Institutionnels',
+  'Jeunes (15-25 ans)', 'Particuliers', 'Personnes en situation de handicap',
+] as const;
+
+export const FORMATS = ['Présentiel', 'Distanciel', 'Hybride / phygital'] as const;
+
+export const TARIFICATIONS = ['Fixe', 'Flexible', 'Libre', 'En conscience', 'Réglementé'] as const;
+
+// ── Limites de caractères (CDC) : appliquées par le formulaire web ────
+export const MAX_TITRE = 250;
+export const MAX_SOUS_TITRE = 300;
+export const MAX_DESCRIPTION = 3000;
+export const MAX_RAISON = 200;
+
+// ── Statuts ───────────────────────────────────────────────────────────
+/** Publication directe (gouvernance : pas de validation, cf. Corinne & Duc). */
+export const STATUT_PUBLIE = '✅ Validée';
+export const STATUTS_PUBLIABLES = ['⏸ En prod', '✅ Validée'];
+export const STATUT_MEMBRE_DEFAUT = 'À accueillir';
+
+// ── Couleur d'accent par personne (déterministe, pas de logo ni photo) ─
+function hashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h << 5) - h + s.charCodeAt(i);
+    h |= 0;
+  }
+  return Math.abs(h);
+}
+
+export interface Accent {
+  /** couleur pleine, assez sombre pour porter du texte blanc (AA) */
+  fg: string;
+  /** teinte très claire pour fonds et chips */
+  bg: string;
+}
+
+/** Accent déterministe depuis l'email (repli : nom). Chaque personne a sa teinte. */
+export function personAccent(seed: string): Accent {
+  const h = hashCode(seed.trim().toLowerCase() || 'vivier') % 360;
+  return {
+    fg: `hsl(${h}, 42%, 34%)`,
+    bg: `hsl(${h}, 45%, 95%)`,
+  };
 }

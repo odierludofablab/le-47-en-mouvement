@@ -2,47 +2,33 @@
 import Base from '../layouts/Base.astro';
 import OffreCard from '../components/OffreCard.astro';
 import { getOffresPubliables } from '../lib/airtable';
-import { parseFilters, applyFilters, sortOffres, hasAnyFilter } from '../lib/filter';
-import { cloudinaryFill } from '../lib/offres';
-import { FAMILLES, RESEAUX_FILTRES, PUBLICS, reseauColor } from '../lib/theme';
+import { parseOffreFilters, applyOffreFilters, sortOffres, hasOffreFilter } from '../lib/filter';
+import { POSTURES, PUBLICS, FORMATS } from '../lib/theme';
 
 export const prerender = false;
 
 const { offres, source } = await getOffresPubliables();
-const filters = parseFilters(Astro.url.searchParams);
-const active = hasAnyFilter(filters);
-const results = sortOffres(active ? applyFilters(offres, filters) : offres);
-
-const total = offres.length;
-const shown = results.length;
-
-// OG : visuel de la 1ʳᵉ offre avec image.
-const firstImg = results.find((o) => o.visuel)?.visuel ?? offres.find((o) => o.visuel)?.visuel ?? null;
-const ogImage = firstImg ? cloudinaryFill(firstImg, 1200, 630) : null;
+const filters = parseOffreFilters(Astro.url.searchParams);
+const active = hasOffreFilter(filters);
+const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres);
 ---
 
 <Base
-  title="Les offres du 47"
-  description="Formation, conseil, création, art, tech, soin, événementiel : les talents du 47 réunis. Filtrez par famille, réseau ou public."
-  ogImage={ogImage}
+  title="Les offres"
+  description="Les propositions des membres du 47, telles qu'elles ont été déposées : sans sélection ni mise en avant."
 >
   <section class="section-tight cat-head">
     <div class="wrap">
-      <p class="eyebrow">La vitrine</p>
-      <h1>Les offres du 47</h1>
+      <p class="eyebrow">Le catalogue</p>
+      <h1>Les offres des membres</h1>
       <p class="lead" style="max-width:680px">
-        Les talents du 47, réunis en un seul endroit. Filtrez par famille de métier, par réseau ou par public —
-        et retrouvez la bonne personne pour votre besoin.
+        Tout ce qui a été déposé est visible, dans l'ordre alphabétique : le Vivier ne sélectionne
+        pas et ne met rien en avant. Les tarifs ne sont pas affichés ici : chaque fiche indique
+        seulement son type de tarification, le reste se parle de personne à personne.
       </p>
-      <div class="alert alert-info" role="note">
-        <b>Comment lire la vitrine.</b> Les offres portées par <b>ADNV</b> arrivent ici automatiquement depuis leur propre base —
-        elles cohabitent avec les offres des indépendants et des autres collectifs du 47 (Iroco, etc.).
-        Le badge « réseau » sur chaque carte indique d'où vient l'offre.
-      </div>
       {source === 'demo' && (
         <div class="alert" role="status">
-          <b>Mode démonstration.</b> Aucun token Airtable détecté — ces {total} offres sont les exemples du prototype.
-          Le catalogue réel s'affichera dès la clé configurée.
+          <b>Mode démonstration.</b> Aucun token Airtable détecté : ces offres sont des exemples.
         </div>
       )}
     </div>
@@ -50,43 +36,27 @@ const ogImage = firstImg ? cloudinaryFill(firstImg, 1200, 630) : null;
 
   <section class="section-tight" style="padding-top:0">
     <div class="wrap cat-layout">
-      <!-- Filtres — GET, reflétés dans l'URL pour le partage -->
       <aside class="filters" aria-label="Filtres du catalogue">
         <form method="GET" action="/offres" class="filters-form">
           <div class="filters-top">
             <h2>Filtrer</h2>
             {active && <a href="/offres" class="clear">Tout effacer</a>}
           </div>
-
           <div class="field" style="margin-bottom:var(--sp-6)">
             <label class="sr-legend" for="q">Rechercher</label>
-            <input type="search" id="q" name="q" value={filters.q} placeholder="Rechercher (mot-clé, métier…)" />
+            <input type="search" id="q" name="q" value={filters.q} placeholder="Mot-clé, personne…" />
           </div>
-
           <fieldset>
-            <legend>Famille de métier</legend>
+            <legend>Posture</legend>
             <div class="choices">
-              {FAMILLES.map((f) => (
-                <label class="filter-chip" style={`--chip:${f.color}`}>
-                  <input type="checkbox" name="fam" value={f.key} checked={filters.fam.includes(f.key)} />
-                  <span>{f.ico} {f.label}</span>
+              {POSTURES.map((p) => (
+                <label class="filter-chip">
+                  <input type="checkbox" name="pos" value={p} checked={filters.pos.includes(p)} />
+                  <span>{p}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-
-          <fieldset>
-            <legend>Réseau / collectif</legend>
-            <div class="choices">
-              {RESEAUX_FILTRES.map((r) => (
-                <label class="filter-chip" style={`--chip:${reseauColor(r)}`}>
-                  <input type="checkbox" name="res" value={r} checked={filters.res.includes(r)} />
-                  <span>{r}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
           <fieldset>
             <legend>Pour qui</legend>
             <div class="choices">
@@ -98,29 +68,36 @@ const ogImage = firstImg ? cloudinaryFill(firstImg, 1200, 630) : null;
               ))}
             </div>
           </fieldset>
-
+          <fieldset>
+            <legend>Format</legend>
+            <div class="choices">
+              {FORMATS.map((f) => (
+                <label class="filter-chip">
+                  <input type="checkbox" name="fmt" value={f} checked={filters.fmt.includes(f)} />
+                  <span>{f}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <button type="submit" class="btn btn-primary btn-block">Appliquer les filtres</button>
         </form>
       </aside>
 
-      <!-- Résultats -->
       <div class="results">
         <p class="count" role="status" aria-live="polite">
-          <b>{shown}</b> offre{shown > 1 ? 's' : ''}{active ? ` sur ${total}` : ' au 47'}
+          <b>{results.length}</b> proposition{results.length > 1 ? 's' : ''}{active ? ` sur ${offres.length}` : ''}
         </p>
-
-        {shown > 0 ? (
+        {results.length > 0 ? (
           <div class="grid-cards">
             {results.map((o) => <OffreCard offre={o} />)}
           </div>
         ) : (
           <div class="empty card">
-            <div class="empty-mark" aria-hidden="true">🔍</div>
-            <h3>Aucune offre ne correspond</h3>
-            <p class="muted">Élargissez les critères, ou proposez la vôtre.</p>
+            <h3>Aucune proposition ne correspond</h3>
+            <p class="muted">Élargissez les critères, ou déposez la vôtre.</p>
             <div class="row-center">
               <a class="btn btn-secondary" href="/offres">Réinitialiser</a>
-              <a class="btn btn-primary" href="/proposer">Proposer mon offre</a>
+              <a class="btn btn-primary" href="/proposer">Déposer ma proposition</a>
             </div>
           </div>
         )}
@@ -131,9 +108,8 @@ const ogImage = firstImg ? cloudinaryFill(firstImg, 1200, 630) : null;
 
 <style>
   .cat-head { padding-top: var(--sp-12); }
-  .cat-layout { display: grid; grid-template-columns: 280px 1fr; gap: var(--sp-8); align-items: start; }
-
-  .filters { position: sticky; top: 82px; }
+  .cat-layout { display: grid; grid-template-columns: 300px 1fr; gap: var(--sp-8); align-items: start; }
+  .filters { position: sticky; top: 82px; max-height: calc(100vh - 100px); overflow: auto; }
   .filters-form { background: var(--blanc); border-radius: var(--radius-lg); padding: var(--sp-6); box-shadow: var(--ombre); }
   .filters-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-4); }
   .filters-top h2 { font-size: 1.12rem; margin: 0; }
@@ -141,13 +117,10 @@ const ogImage = firstImg ? cloudinaryFill(firstImg, 1200, 630) : null;
   .filters fieldset { border: 0; padding: 0; margin: 0 0 var(--sp-6); }
   .filters legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin-bottom: var(--sp-3); padding: 0; }
   .sr-legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); }
-
   .empty { text-align: center; padding: var(--sp-16) var(--sp-8); }
-  .empty-mark { width: 64px; height: 64px; margin: 0 auto var(--sp-4); border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; background: var(--bleu-nuit-06); }
   .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
-
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .cat-layout { grid-template-columns: 1fr; }
-    .filters { position: static; }
+    .filters { position: static; max-height: none; }
   }
 </style>

@@ -1,112 +1,75 @@
 ---
 import Base from '../layouts/Base.astro';
-import Partenaires from '../components/Partenaires.astro';
-import { FAMILLES, LIEU } from '../lib/theme';
-
-const steps = [
-  { n: '①', t: 'Je me présente', d: 'Un formulaire court : qui je suis, mon métier, ce que je propose.', dur: '2 min' },
-  { n: '②', t: 'Je décris mon offre', d: 'Titre, description, public, format, tarif indicatif, un visuel si j’en ai un.', dur: '5 min' },
-  { n: '③', t: 'On regarde ensemble', d: 'Un référent du 47 relit — juste pour la clarté, jamais pour juger votre droit d’être là.', dur: 'sous 48 h' },
-  { n: '④', t: 'Mon offre est visible', d: 'Elle apparaît dans la vitrine. J’y accède et je la modifie quand je veux depuis mon espace.', dur: 'à mon rythme' },
-];
+import { SITE_NOM, SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
 ---
 
-<Base title="Le 47 en Mouvement">
-  <!-- ══ HERO ══ -->
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow">Le 47 · {LIEU}</p>
-      <h1>
-        Vous faites partie du 47&nbsp;?<br />
-        <span class="hl">Mettez votre offre</span><br />
-        <span class="hl-soft">en mouvement.</span>
-      </h1>
-      <p class="lead" style="max-width:660px">
-        Vidéaste, formatrice, consultant, écrivaine, musicien, développeuse, coach…
-        Le 47 réunit des talents singuliers. Cette vitrine leur donne un visage commun&nbsp;:
-        une porte d'entrée simple pour présenter ce que vous faites, et le rendre visible à ceux qui en ont besoin.
+<Base title={SITE_NOM}>
+  <section class="section">
+    <div class="wrap" style="max-width:820px">
+      <p class="eyebrow">Le Vivier · les propositions des membres du 47</p>
+      <h1>Un catalogue brut,<br />pas une vitrine.</h1>
+      <p class="lead">
+        Le Vivier rassemble ce que les membres du 47 proposent : qui ils sont, ce qu'ils savent
+        faire, ce qu'ils offrent. N'importe quel membre peut y poser sa proposition, sans filtre,
+        sans sélection, sans validation. L'objectif : <b>mieux se connaître</b> et faciliter
+        l'émergence de projets communs.
       </p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="/proposer">Proposer mon offre (2 min)</a>
-        <a class="btn btn-ghost" href="/offres">Voir les offres du 47 →</a>
-      </div>
-      <p class="hero-note">
-        <b>Ouvert à tous les amis du 47.</b> Pas de cooptation, pas de sélection à l'entrée&nbsp;:
-        si vous partagez le lieu, vous pouvez partager votre offre. Chacun garde la main sur ses propres offres et les met à jour quand il veut.
-        <br /><a href="/rejoindre">Juste envie de vous présenter d'abord&nbsp;? →</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- ══ FAMILLES ══ -->
-  <section class="section-tight">
-    <div class="wrap">
-      <h2 class="center">Toutes les façons de contribuer au 47</h2>
-      <p class="center muted narrow" style="margin-bottom:var(--sp-8)">
-        La vitrine n'est pas réservée à la formation. Elle accueille tous les métiers présents au 47.
-      </p>
-      <div class="grid-fam">
-        {FAMILLES.map((f) => (
-          <div class="fam-card" style={`--c:${f.color}`}>
-            <span class="fam-ico" aria-hidden="true">{f.ico}</span>
-            <b>{f.label}</b>
-            <span>{f.desc}</span>
-          </div>
-        ))}
+        <a class="btn btn-primary" href="/proposer">Déposer ma proposition</a>
+        <a class="btn btn-secondary" href="/membres">Parcourir l'annuaire</a>
+        <a class="btn btn-ghost" href="/offres">Voir les offres →</a>
       </div>
     </div>
   </section>
 
-  <!-- ══ TUNNEL ══ -->
-  <section class="section">
-    <div class="wrap">
-      <p class="eyebrow center">Le parcours</p>
-      <h2 class="center">Une porte, quatre pas, zéro friction</h2>
-      <p class="center muted narrow" style="margin-bottom:var(--sp-8)">
-        À chaque étape, vous savez où vous en êtes et ce qui vient ensuite.
-      </p>
-      <ol class="steps">
-        {steps.map((s) => (
-          <li class="step">
-            <span class="num" aria-hidden="true">{s.n}</span>
-            <h3>{s.t}</h3>
-            <p class="muted">{s.d}</p>
-            <span class="dur">⏱ {s.dur}</span>
-          </li>
-        ))}
-      </ol>
-      <div class="center" style="margin-top:var(--sp-8)">
-        <a class="btn btn-primary" href="/proposer">Commencer — proposer mon offre</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ APERÇU CATALOGUE ══ -->
   <section class="section-tight" style="background:var(--blanc)">
-    <div class="wrap center">
-      <p class="eyebrow center">La vitrine</p>
-      <h2>Déjà des talents à découvrir</h2>
-      <p class="muted narrow" style="margin-bottom:var(--sp-6)">
-        Les offres du 47 — indépendants, ADNV, Iroco et autres collectifs — réunies en un seul endroit, filtrables par famille, réseau ou public.
-      </p>
-      <a class="btn btn-secondary" href="/offres">Explorer les offres du 47 →</a>
+    <div class="wrap grid-3">
+      <div class="pilier">
+        <h2>Une seule règle d'entrée</h2>
+        <p>
+          Personne ne valide votre droit d'être là. Avant de déposer, vous partagez simplement
+          votre intention sur le canal Slack <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a> :
+          clarifications, bonifications, objections. C'est l'outil de décision habituel du 47.
+        </p>
+        <p><a href="/intentions">Comment ça marche →</a></p>
+      </div>
+      <div class="pilier">
+        <h2>La diversité est une richesse</h2>
+        <p>
+          Quatre personnes proposent la marche du temps profond&nbsp;? Tant mieux : quatre manières
+          de faire. Le Vivier ne standardise rien. Chaque fiche porte la raison d'être et les
+          ingrédients propres à la personne.
+        </p>
+        <p><a href="/membres">Rencontrer les membres →</a></p>
+      </div>
+      <div class="pilier">
+        <h2>Construisez par-dessus</h2>
+        <p>
+          Le Vivier est un socle de données ouvert. Quiconque le souhaite peut bâtir sa propre
+          vitrine (un « canal ») avec tout ou partie des propositions, en assumant sa ligne
+          éditoriale et avec le consentement des personnes concernées.
+        </p>
+        <p><a href="/canaux">Les canaux &amp; le flux de données →</a></p>
+      </div>
     </div>
   </section>
 
-  <!-- ══ PARTENAIRES ══ -->
-  <Partenaires />
+  <section class="section-tight">
+    <div class="wrap center" style="max-width:640px">
+      <h2>Pas encore sur le Slack du 47&nbsp;?</h2>
+      <p class="muted">
+        Le partage d'intention se fait sur le canal {SLACK_CANAL_NOM}.
+        Si vous n'êtes pas encore dans l'espace Slack, voici la porte.
+      </p>
+      <a class="btn btn-secondary" href={SLACK_INVITE_URL} rel="noopener">Rejoindre le Slack du 47 ↗</a>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .hero {
-    padding: var(--sp-24) 0 var(--sp-16);
-    background:
-      radial-gradient(1200px 500px at 15% -10%, rgba(27, 108, 168, 0.09), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, rgba(61, 122, 79, 0.09), transparent 55%);
-  }
-  .hero h1 { margin-bottom: var(--sp-6); }
-  .hl { color: var(--cobalt); }
-  .hl-soft { color: var(--vert-sapin); }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin: var(--sp-8) 0 var(--sp-4); }
-  .hero-note { font-size: 0.95rem; color: var(--bleu-nuit-80); max-width: 640px; }
+  h1 { margin-bottom: var(--sp-6); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin-top: var(--sp-8); }
+  .grid-3 { display: grid; gap: var(--sp-8); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .pilier h2 { font-size: 1.15rem; margin-bottom: var(--sp-3); }
+  .pilier p { font-size: 0.97rem; }
 </style>

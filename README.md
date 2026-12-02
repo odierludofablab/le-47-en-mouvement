@@ -1,99 +1,77 @@
-# Le 47 en Mouvement
+# Le Vivier · les propositions des membres du 47
 
-La vitrine des offres du **47** (47 bd de Sébastopol, Paris 1ᵉʳ) — tous les métiers
-présents au lieu : formation, conseil, création, art, tech, soin, événementiel.
-Un membre, une offre, une porte d'entrée. Porté par **Ludofablab** (branding discret).
+Catalogue **brut** des propositions des membres du 47 : un backend commun (Airtable),
+une interface neutre de saisie et de consultation (ce site), et des **canaux** qui
+construisent leurs vitrines par-dessus via un flux JSON public.
+Pas de vitrine au premier niveau, pas de validation à l'entrée : la gouvernance passe
+par le **partage d'intention** sur Slack (#47-gt-catalogue-des-offres).
 
-Site autonome **Astro + Netlify**, alimenté par **Airtable**, avec repli automatique
-sur des fixtures de démonstration tant qu'aucun token n'est configuré.
-
-> Distinct du site **offres-47-adnv** (prisme resserré formation/teambuilding ADNV).
-> Ici le périmètre est **tous les métiers du 47**, et le catalogue **fusionne** les
-> offres natives du 47 avec les offres ADNV synchronisées.
-
----
-
-## Démarrer en local
-
-```bash
-npm install          # (déjà installé si node_modules est présent)
-npm run dev          # http://localhost:4321
-```
-
-Sans fichier `.env`, le site tourne en **mode démonstration** : il sert les
-14 offres du prototype. Aucune clé n'est nécessaire pour développer l'apparence.
-
-Pour brancher Airtable en local, copier `.env.example` en `.env` et renseigner
-`AIRTABLE_TOKEN` (cf. `HANDOFF.md`).
-
-```bash
-npm run build        # build de production (dist/)
-npm run preview      # prévisualise le build
-```
-
----
+- Production : https://le-47-en-mouvement.netlify.app (nom de travail précédent ; renommage possible côté Netlify)
+- Données : base Airtable « Le 47 : Offres & Membres » `appjrK77qMEmaqHZm`
+- Dépôt : https://github.com/odierludofablab/le-47-en-mouvement (Netlify déploie `main`)
 
 ## Architecture
 
+Astro 4 (rendu hybride) + adaptateur Netlify. Les pages de contenu sont statiques ;
+le catalogue, l'annuaire, la gouvernance et les API tournent en Functions (lecture
+Airtable à la requête, cache 60 s : un nouveau dépôt apparaît sans redéploiement).
+
+| Route | Rôle |
+|---|---|
+| `/` | le projet et ses trois principes (entrée libre, diversité, construire par-dessus) |
+| `/membres` | l'annuaire : la matrice des compétences (filtres catégories / postures / causes) |
+| `/offres` | le catalogue brut (filtres postures / publics / formats, tri alphabétique, pas de montants) |
+| `/proposer` | fiche membre complète + dépôt d'offre, **publication directe** |
+| `/rejoindre` | fiche membre seule (création ou mise à jour par email) |
+| `/intentions` | la gouvernance : partage d'intention + registre public (table Airtable) |
+| `/canaux` | les canaux déclarés + documentation du flux JSON |
+| `/api/offres.json`, `/api/membres.json` | flux publics en lecture seule (CORS ouvert, consentements filtrés) |
+
+Tout le site est en `noindex` tant que la visibilité n'a pas été décidée collectivement
+(voir `src/layouts/Base.astro`).
+
+## Données (Airtable, plan Free)
+
+4 tables dans `appjrK77qMEmaqHZm` :
+- **Membres 47** `tblU63chqIt7Kw57c` : identité (CDC bloc ①), compétences (bloc ② :
+  6 catégories + sous-catégories conditionnelles), singularité (raison d'être,
+  ingrédients, références), opt-ins (`Fiche visible sur le site`, `Email visible`),
+  `Partage d'intention fait` (déclaratif). Clé d'unicité : l'email (upsert serveur).
+- **Offres 47** `tblBqEsihZZ18JX6y` : bloc ③ du CDC (postures de l'offre + champs
+  conditionnels coaching / soin / modalités, publics, format, type de tarification).
+  Une offre déposée reçoit `Statut = ✅ Validée` (publication directe) ; pour masquer :
+  repasser en `📋 Brouillon` dans Airtable.
+- **Partages d'intention** `tblHZ2qtWWdHe9E8M` et **Canaux** `tblS59xhmgmTr8rgk` :
+  affichés sur le site quand `Visible sur le site` est coché.
+
+Les noms de champs contenant un tiret cadratin (`Compétences — catégories`,
+`RGPD — date`…) sont des clés de jointure : ne jamais les renommer.
+Les limites de caractères du CDC (titre 250, sous-titre 300, description 3000)
+sont appliquées par le formulaire web (Airtable ne sait pas le faire).
+
+### Reste à migrer (étapes 4-5 du chantier, après retours MOA)
+- Champs hérités v1 encore présents (lus en repli, plus écrits) : `Réseau`, `Famille`,
+  `Format`, `Publics`, prix ×3, `Note tarifaire`, `Bénéfices`, `Visuel`, `Page détail`,
+  `Thématique`, `Field 9`, `Statut de validation`. À supprimer une fois les offres migrées.
+- Supprimer les 5 offres et 5 membres `[EXEMPLE]` avant le lancement réel.
+- Activer les notifications Airtable « nouveau dépôt » (modération a posteriori).
+
+## Variables d'environnement (Netlify)
+
+- `AIRTABLE_TOKEN` (secret) : PAT avec lecture/écriture sur la base 47 uniquement.
+  Sans token, le site sert des fixtures de démonstration.
+- Optionnels : `AIRTABLE_47_BASE`, `AIRTABLE_MEMBRES_TABLE`, `AIRTABLE_OFFRES47_TABLE`,
+  `AIRTABLE_INTENTIONS_TABLE`, `AIRTABLE_CANAUX_TABLE` (les IDs ci-dessus par défaut).
+
+## Développer, reprendre
+
+```bash
+npm install
+npm run dev     # http://localhost:4321 (fixtures sans token)
+npm run build   # build de production (identique au build Netlify)
 ```
-src/
-  layouts/Base.astro         En-tête, pied de page, SEO/OG, charte
-  components/
-    OffreCard.astro          Carte d'offre : badge Famille + Réseau, image cascade, prix gracieux, CTA
-    Partenaires.astro        Section « Le 47 & ses partenaires » (opt-in)
-  lib/
-    theme.ts                 Taxonomie : 7 familles, réseaux, publics, statuts, helpers
-    offres.ts                Modèle unifié + mapping (Offres 47 natives + Offres ADNV synchro)
-    fixtures.ts              Les 14 offres du prototype (repli démo)
-    filter.ts                Filtres catalogue (famille / réseau / public / recherche)
-    airtable.ts              Client serveur : lecture fusionnée + upsert membre + création offre
-    validation.ts            Validation serveur, honeypot
-  pages/
-    index.astro              Accueil / Rejoindre (hero, familles, tunnel, partenaires)
-    offres.astro             Catalogue filtrable (filtres reflétés en query params)
-    rejoindre.astro          Formulaire d'accueil membre → /api/accueil
-    proposer.astro           Formulaire de dépôt d'offre → /api/offre
-    merci.astro              Confirmation accueil
-    offre-recue.astro        Confirmation dépôt (rappel : tout en Brouillon)
-    styleguide.astro         Design system (noindex)
-    404.astro
-    api/
-      offres.ts              GET  — lecture fusionnée + filtre Statut serveur (JSON minimal)
-      accueil.ts             POST — crée/réutilise une fiche Membres 47
-      offre.ts               POST — upsert membre + crée une Offre 47 en Brouillon
-```
 
-### Rendu hybride
-Les pages de contenu sont **pré-rendues** (statiques). Le catalogue et les 3 routes
-API déclarent `export const prerender = false` et tournent en **Function serverless**
-(lecture Airtable à la requête, cache court 60 s).
-
----
-
-## Règles de sécurité appliquées
-
-- **Token serveur uniquement.** `AIRTABLE_TOKEN` n'est lu que côté serveur (Functions),
-  jamais exposé au client, jamais committé. `.env` est ignoré par git.
-- **Filtre de publication côté serveur.** Le catalogue n'affiche QUE les statuts
-  `⏸ En prod` et `✅ Validée` — filtré dans la Function, jamais côté client.
-- **Non destructif.** Aucune modification/suppression. Toute offre déposée arrive en
-  `📋 Brouillon`. Le membre est réutilisé s'il existe (upsert par email), jamais écrasé.
-- **Anti-spam.** Honeypot + validation serveur + limites de taille sur chaque formulaire.
-- **RGPD.** Consentement obligatoire sur les deux formulaires.
-
----
-
-## Modèle de données (deux bases Airtable, fusionnées via l'API)
-
-Pas de table synchronisée (indisponible sur le plan Free) : le catalogue lit **deux
-bases distinctes** via l'API et les fusionne dans un modèle unifié.
-
-| Source | Base / table | Réseau |
-|---|---|---|
-| **Offres 47** | base « Le 47 » `appjrK77qMEmaqHZm` / `tblBqEsihZZ18JX6y` | champ `Réseau` |
-| **Offres ADNV** | base « Catalogue ADNV » `appoHZO80JTvS9apL` / `tblBb7YDZsP58og1z` | forcé à `ADNV`, Famille déduite du Format/Marché |
-
-Les deux sont filtrées sur `Statut ∈ {⏸ En prod, ✅ Validée}` côté serveur. Le token
-Airtable doit avoir un **accès lecture aux deux bases** (+ écriture sur la base 47).
-
-Voir `HANDOFF.md` pour les IDs, les noms de champs exacts et les actions manuelles.
+Le code utile tient dans `src/lib` (taxonomies du CDC dans `theme.ts`, client Airtable
+dans `airtable.ts`, lecture des formulaires dans `formulaire.ts`) et `src/pages`.
+Pour qu'une personne de plus puisse reprendre : accès au dépôt GitHub, au site Netlify
+et à la base Airtable : rien d'autre.

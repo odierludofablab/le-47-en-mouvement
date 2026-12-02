@@ -15,3 +15,9 @@
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Ancien chemin du flux (v1) → flux public v2
+[[redirects]]
+  from = "/api/offres"
+  to = "/api/offres.json"
+  status = 301

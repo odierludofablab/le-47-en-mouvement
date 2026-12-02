@@ -111,3 +111,15 @@ Redéployer après. Le site bascule seul de « démo » à « Airtable ».
 - [ ] Passer cette offre en `✅ Validée` → elle apparaît au catalogue sous ~60 s (cache).
 - [ ] Se présenter via `/rejoindre` → une fiche « À accueillir » est créée dans Membres 47 ; un 2ᵉ envoi avec le même email **ne crée pas de doublon**.
 - [ ] Les offres de la base **Catalogue ADNV** (statut publiable) apparaissent au catalogue avec le badge réseau **ADNV** — preuve que le token lit bien la 2ᵉ base.
+
+---
+
+## 02/12/2026 : pivot « Le Vivier » (v2)
+
+Suite aux retours de Duc (Slack, 09/09), au CDC de Corinne & Valérie et au choix du
+nom par Corinne : le site vitrine « Le 47 en Mouvement » devient **Le Vivier**,
+catalogue brut + canaux. Détail de l'architecture et du reste-à-faire : voir README.md.
+Changements clés : publication directe (plus de brouillon/référent), annuaire /membres,
+pages /intentions et /canaux, flux JSON publics, fin de la fusion ADNV (l'approche
+vitrine déménage au niveau « canal ADNV »), plus de montants ni de visuels sur les
+cartes, retrait du Calendly personnel, noindex global en attendant la décision collective.

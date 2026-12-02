@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import { getIntentionsVisibles } from '../lib/airtable';
+import { SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
+
+export const prerender = false;
+
+const intentions = await getIntentionsVisibles();
+
+const STATUT_CLASSE: Record<string, string> = {
+  'En cours': 'st-cours',
+  'Acté': 'st-acte',
+  'Objection en cours': 'st-objection',
+  'Retiré': 'st-retire',
+};
+function dateFr(d: string): string {
+  if (!d) return '';
+  const [y, m, j] = d.split('-');
+  return j && m && y ? `${j}/${m}/${y}` : d;
+}
+---
+
+<Base
+  title="La gouvernance"
+  description="Le partage d'intention : comment on entre au Vivier, comment on réutilise ses données, comment on ouvre un canal."
+>
+  <section class="section">
+    <div class="wrap" style="max-width:820px">
+      <p class="eyebrow">La gouvernance · le partage d'intention</p>
+      <h1>Personne ne valide. Tout le monde voit.</h1>
+      <p class="lead">
+        Le Vivier n'a ni comité de sélection ni critères d'entrée. À la place, l'outil de décision
+        habituel du 47 : le <b>partage d'intention</b>, avec clarifications, bonifications et
+        ouverture des objections, sur le canal
+        <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>.
+      </p>
+
+      <div class="regles">
+        <div class="regle card">
+          <h2>Entrer au catalogue</h2>
+          <p>
+            Avant de déposer votre fiche ou une proposition, partagez votre intention sur le canal.
+            Puis déposez : la publication est directe, personne ne relit ni n'approuve.
+          </p>
+        </div>
+        <div class="regle card">
+          <h2>Réutiliser les données</h2>
+          <p>
+            Une entité qui souhaite utiliser les données du catalogue (par exemple pour les publier
+            sur un site grand public) partage son intention sur le canal et recueille le
+            <b>consentement des personnes concernées</b>. C'est la porte d'entrée des
+            <a href="/canaux">canaux</a>.
+          </p>
+        </div>
+        <div class="regle card">
+          <h2>Se retirer</h2>
+          <p>
+            Chacun·e garde la main : demandez à tout moment la modification ou le retrait de votre
+            fiche et de vos propositions, sur le canal ou auprès d'un·e mainteneur·se de l'outil.
+          </p>
+        </div>
+      </div>
+
+      <p style="margin-top:var(--sp-6)">
+        <a class="btn btn-primary" href={SLACK_CANAL_URL} rel="noopener">Partager mon intention sur {SLACK_CANAL_NOM}</a>
+        <a class="btn btn-ghost" href={SLACK_INVITE_URL} rel="noopener">Pas encore sur le Slack&nbsp;? Rejoignez-le ↗</a>
+      </p>
+    </div>
+  </section>
+
+  {intentions.length > 0 && (
+    <section class="section-tight" style="background:var(--blanc)">
+      <div class="wrap" style="max-width:820px">
+        <h2>Les intentions partagées</h2>
+        <p class="muted">Le registre public des intentions qui concernent le Vivier.</p>
+        <ul class="intentions">
+          {intentions.map((i) => (
+            <li class="intention card">
+              <div class="int-head">
+                <b>{i.objet}</b>
+                {i.statut && <span class={`pill ${STATUT_CLASSE[i.statut] ?? ''}`}>{i.statut}</span>}
+              </div>
+              <p class="int-meta">
+                {[i.porteur, i.type, dateFr(i.date)].filter(Boolean).join(' · ')}
+                {i.lienSlack && <> · <a href={i.lienSlack} rel="noopener">le fil Slack ↗</a></>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .regles { display: grid; gap: var(--sp-4); margin-top: var(--sp-8); }
+  .regle { padding: var(--sp-6); }
+  .regle h2 { font-size: 1.1rem; margin-bottom: var(--sp-2); }
+  .regle p { margin: 0; font-size: 0.97rem; }
+  .intentions { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: grid; gap: var(--sp-4); }
+  .intention { padding: var(--sp-4) var(--sp-6); }
+  .int-head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; justify-content: space-between; }
+  .int-meta { margin: var(--sp-2) 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+  .pill { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--bleu-nuit-06); color: var(--bleu-nuit-80); white-space: nowrap; }
+  .pill.st-acte { background: rgba(61, 122, 79, 0.14); color: var(--vert-sapin); }
+  .pill.st-cours { background: rgba(232, 150, 30, 0.16); color: #8a5a00; }
+  .pill.st-objection { background: rgba(201, 80, 15, 0.14); color: var(--orange-strong); }
+</style>

@@ -1,43 +1,53 @@
 ---
 import Base from '../layouts/Base.astro';
-import { FAMILLES, PUBLICS } from '../lib/theme';
+import FicheMembreFields from '../components/FicheMembreFields.astro';
+import {
+  POSTURES, TYPES_COACHING, FAMILLES_SOIN, MODALITES, PUBLICS, FORMATS, TARIFICATIONS,
+  POSTURES_COACHING, POSTURES_SOIN, POSTURES_MODALITES,
+  MAX_TITRE, MAX_SOUS_TITRE, MAX_DESCRIPTION,
+  SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL,
+} from '../lib/theme';
 
 export const prerender = false;
 
 const errorCode = Astro.url.searchParams.get('error');
 const ERRORS: Record<string, string> = {
-  identite: 'Il manque le prénom, le nom ou un email valide pour relier votre offre.',
-  titre: 'Un titre est nécessaire pour créer le brouillon.',
-  rgpd: 'Merci de cocher le consentement pour qu’on puisse publier votre offre.',
+  identite: 'Il manque le prénom, le nom ou un email valide pour relier votre proposition.',
+  titre: 'Un titre est nécessaire pour créer la fiche.',
+  rgpd: 'Merci de cocher le consentement pour que votre fiche puisse exister.',
   serveur: 'Un souci technique de notre côté. Réessayez dans un instant.',
-  format: 'La requête n’a pas pu être lue. Réessayez.',
+  format: "La requête n'a pas pu être lue. Réessayez.",
 };
 const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
 
-const reseaux = [
-  { v: 'Indépendant·e du 47', l: 'Indépendant·e du 47' },
-  { v: 'ADNV', l: 'Membre ADNV' },
-  { v: 'Ludofablab', l: 'Ludofablab' },
-  { v: 'Iroco', l: 'Iroco' },
-  { v: 'Officience', l: 'Officience' },
-  { v: 'Autre collectif', l: 'Autre collectif du 47' },
-];
+const condJson = JSON.stringify({
+  coaching: POSTURES_COACHING,
+  soin: POSTURES_SOIN,
+  modalites: POSTURES_MODALITES,
+});
 ---
 
 <Base
-  title="Proposer mon offre"
-  description="Déposez une offre au catalogue du 47. Elle arrive en brouillon : rien n'est publié sans votre accord."
-  noindex
+  title="Déposer ma proposition"
+  description="Déposez votre proposition au Vivier. Publication directe : personne ne valide, la communauté se régule par le partage d'intention."
 >
   <section class="section">
     <div class="wrap form-wrap">
-      <p class="eyebrow">Rejoindre la vitrine · 5–7 min</p>
-      <h1>Proposer mon offre</h1>
+      <p class="eyebrow">Le Vivier · déposer une proposition</p>
+      <h1>Ma fiche et ma proposition</h1>
       <p class="lead">
-        Deux minutes pour vous présenter, cinq de plus pour décrire votre offre.
-        Tout arrive en <b>brouillon</b> — rien n'est publié sans votre accord.
-        Un même membre peut proposer plusieurs offres&nbsp;: revenez quand vous voulez.
+        Trois volets : qui je suis, mes compétences, mon offre. Votre proposition est
+        <b>publiée directement</b> : personne ne la valide, personne ne la juge.
+        Vous pouvez en déposer plusieurs, et revenir la modifier quand vous voulez avec le même email.
       </p>
+
+      <div class="alert alert-info" role="note">
+        <b>⓪ Avant de déposer : le partage d'intention.</b>
+        En cohérence avec la gouvernance du 47, chacun·e est invité·e à partager son intention
+        d'entrer au catalogue sur le canal <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>
+        (clarifications, bonifications, objections). Ce n'est pas un contrôle : c'est notre manière
+        de décider ensemble. <a href={SLACK_INVITE_URL} rel="noopener">Pas encore sur le Slack&nbsp;? Rejoignez-le ↗</a>
+      </div>
 
       {errorMsg && <div class="alert alert-error" role="alert">{errorMsg}</div>}
 
@@ -47,161 +57,139 @@ const reseaux = [
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
-        <h2 class="form-sec">Qui êtes-vous&nbsp;?</h2>
-        <div class="grid-2">
-          <div class="field">
-            <label for="prenom">Prénom <span class="req">*</span></label>
-            <input type="text" id="prenom" name="prenom" required autocomplete="given-name" maxlength="80" />
-          </div>
-          <div class="field">
-            <label for="nom">Nom <span class="req">*</span></label>
-            <input type="text" id="nom" name="nom" required autocomplete="family-name" maxlength="80" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="email">Email <span class="req">*</span></label>
-            <input type="email" id="email" name="email" required autocomplete="email" maxlength="254" />
-          </div>
-          <div class="field">
-            <label for="metier">Votre métier</label>
-            <input type="text" id="metier" name="metier" maxlength="120" placeholder="ex. vidéaste, coach, développeuse…" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="reseau">Votre lien avec le 47</label>
-          <select id="reseau" name="reseau">
-            <option value="">— au choix —</option>
-            {reseaux.map((r) => <option value={r.v}>{r.l}</option>)}
-          </select>
-        </div>
+        <FicheMembreFields />
 
-        <h2 class="form-sec">Votre offre</h2>
+        <h2 class="form-sec">③ Mon offre</h2>
         <div class="field">
-          <label for="titre">Titre de l'offre <span class="req">*</span></label>
-          <input type="text" id="titre" name="titre" required maxlength="140" placeholder="ex. Films qui racontent votre collectif" />
+          <label for="titre">Nom / titre de l'offre <span class="req">*</span></label>
+          <input type="text" id="titre" name="titre" required maxlength={MAX_TITRE} data-counter placeholder="ex. Marche du temps profond" />
         </div>
         <div class="field">
-          <label for="sousTitre">Sous-titre</label>
-          <p class="hint">Une promesse simple, en une ligne.</p>
-          <input type="text" id="sousTitre" name="sousTitre" maxlength="200" />
+          <label for="sousTitre">Sous-titre <span class="muted">(intention, orientation)</span></label>
+          <input type="text" id="sousTitre" name="sousTitre" maxlength={MAX_SOUS_TITRE} data-counter />
         </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="famille">Famille de métier</label>
-            <select id="famille" name="famille">
-              <option value="">— au choix —</option>
-              {FAMILLES.map((f) => <option value={f.label}>{f.ico} {f.label}</option>)}
-            </select>
-          </div>
-          <div class="field">
-            <label for="format">Format</label>
-            <input type="text" id="format" name="format" maxlength="80" placeholder="ex. prestation, atelier, accompagnement…" />
+        <div class="field">
+          <label>Postures de cette offre <span class="muted">(ouvre les précisions utiles)</span></label>
+          <div class="choices">
+            {POSTURES.map((p) => (
+              <label class="filter-chip"><input type="checkbox" name="posturesOffre" value={p} /><span>{p}</span></label>
+            ))}
           </div>
         </div>
-        <div class="field">
-          <label>Pour qui <span class="muted">(un ou plusieurs)</span></label>
-          <div class="choices" id="publics">
-            {PUBLICS.map((p) => (
-              <label class="filter-chip">
-                <input type="checkbox" name="public" value={p} />
-                <span>{p}</span>
-              </label>
+        <div class="field cond" id="bloc-coaching" hidden>
+          <label>Type <span class="muted">(coaching & co-dev, facultatif)</span></label>
+          <div class="choices">
+            {TYPES_COACHING.map((t) => (
+              <label class="filter-chip"><input type="checkbox" name="typesCoaching" value={t} /><span>{t}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="field cond" id="bloc-soin" hidden>
+          <label>Famille de soin <span class="muted">(facultatif)</span></label>
+          <div class="choices">
+            {FAMILLES_SOIN.map((f) => (
+              <label class="filter-chip"><input type="checkbox" name="famillesSoin" value={f} /><span>{f}</span></label>
+            ))}
+          </div>
+        </div>
+        <div class="field cond" id="bloc-modalites" hidden>
+          <label>Modalités <span class="muted">(facultatif)</span></label>
+          <div class="choices">
+            {MODALITES.map((m) => (
+              <label class="filter-chip"><input type="checkbox" name="modalites" value={m} /><span>{m}</span></label>
             ))}
           </div>
         </div>
         <div class="field">
-          <label for="description">En quelques lignes, en quoi ça consiste</label>
-          <textarea id="description" name="description" maxlength="2000" placeholder="Le besoin auquel vous répondez, ce que vit la personne, ce qu'elle en retire."></textarea>
-        </div>
-        <div class="field">
-          <label for="benefices">Les bénéfices <span class="muted">(facultatif)</span></label>
-          <textarea id="benefices" name="benefices" maxlength="1500" placeholder="Ce que la personne repart avec."></textarea>
-        </div>
-
-        <h2 class="form-sec">Le tarif</h2>
-        <div class="field">
-          <label>Modèle de prix</label>
-          <div class="choices" role="radiogroup" aria-label="Modèle de prix">
-            <label class="filter-chip"><input type="radio" name="modele" value="fourchette" checked /><span>Fourchette</span></label>
-            <label class="filter-chip"><input type="radio" name="modele" value="fixe" /><span>Prix fixe</span></label>
-            <label class="filter-chip"><input type="radio" name="modele" value="devis" /><span>Sur devis</span></label>
+          <label>Public <span class="muted">(un ou plusieurs)</span></label>
+          <div class="choices">
+            {PUBLICS.map((p) => (
+              <label class="filter-chip"><input type="checkbox" name="publics" value={p} /><span>{p}</span></label>
+            ))}
           </div>
         </div>
-        <div class="price-block" data-for="fixe">
+        <div class="field">
+          <label for="description">Description de l'offre</label>
+          <textarea id="description" name="description" maxlength={MAX_DESCRIPTION} data-counter rows="7" placeholder="Le besoin auquel vous répondez, ce que vit la personne, ce qu'elle en retire."></textarea>
+        </div>
+        <div class="grid-2">
           <div class="field">
-            <label for="prixFixe">Prix fixe (€)</label>
-            <input type="number" id="prixFixe" name="prixFixe" min="0" step="50" inputmode="numeric" />
-          </div>
-        </div>
-        <div class="price-block" data-for="fourchette">
-          <div class="grid-2">
-            <div class="field">
-              <label for="prixPlancher">Prix plancher (€)</label>
-              <input type="number" id="prixPlancher" name="prixPlancher" min="0" step="50" inputmode="numeric" />
-            </div>
-            <div class="field">
-              <label for="prixPlafond">Prix plafond (€)</label>
-              <input type="number" id="prixPlafond" name="prixPlafond" min="0" step="50" inputmode="numeric" />
+            <label>Format de l'intervention</label>
+            <div class="choices">
+              {FORMATS.map((f) => (
+                <label class="filter-chip"><input type="checkbox" name="formats" value={f} /><span>{f}</span></label>
+              ))}
             </div>
           </div>
-        </div>
-        <div class="field">
-          <label for="noteTarifaire">Note tarifaire <span class="muted">(facultatif)</span></label>
-          <input type="text" id="noteTarifaire" name="noteTarifaire" maxlength="200" placeholder="ex. par groupe de 15 max, hors frais…" />
-        </div>
-
-        <h2 class="form-sec">Un visuel</h2>
-        <div class="field">
-          <label for="visuel">Lien vers un visuel <span class="muted">(facultatif)</span></label>
-          <p class="hint">URL d'image (Cloudinary du 47 ou autre). Sans visuel, un dégradé aux couleurs de votre famille prend le relais.</p>
-          <input type="url" id="visuel" name="visuel" maxlength="500" placeholder="https://…" />
-        </div>
-        <div class="field">
-          <label for="pageDetail">Page détail <span class="muted">(facultatif)</span></label>
-          <p class="hint">Une page qui en dit plus (site, portfolio…). Elle activera le bouton « En savoir plus ».</p>
-          <input type="url" id="pageDetail" name="pageDetail" maxlength="500" placeholder="https://…" />
+          <div class="field">
+            <label for="tarification">Type de tarification</label>
+            <select id="tarification" name="tarification">
+              <option value="">— au choix —</option>
+              {TARIFICATIONS.map((t) => <option value={t}>{t}</option>)}
+            </select>
+            <p class="hint">Aucun montant n'est affiché au catalogue : le reste se parle en direct.</p>
+          </div>
         </div>
 
+        <h2 class="form-sec">Visibilité &amp; consentement</h2>
+        <div class="field field-check">
+          <input type="checkbox" id="intention" name="intention" />
+          <label for="intention">J'ai partagé mon intention sur {SLACK_CANAL_NOM} (déclaratif, jamais bloquant).</label>
+        </div>
+        <div class="field field-check">
+          <input type="checkbox" id="ficheVisible" name="ficheVisible" checked />
+          <label for="ficheVisible">Ma fiche membre apparaît dans l'annuaire du Vivier.</label>
+        </div>
+        <div class="field field-check">
+          <input type="checkbox" id="emailVisible" name="emailVisible" />
+          <label for="emailVisible">Mon email peut être affiché comme moyen de contact.</label>
+        </div>
         <div class="field field-check">
           <input type="checkbox" id="rgpd" name="rgpd" required />
           <label for="rgpd">
-            <span class="req">*</span> J'accepte que le 47 conserve ces informations pour créer ma fiche et, si je le souhaite, publier mon offre.
+            <span class="req">*</span> J'accepte que le 47 conserve ces informations pour créer ma fiche
+            et publier ma proposition. Je peux demander leur modification ou leur suppression à tout moment.
           </label>
         </div>
 
-        <div class="alert alert-info" role="note">
-          🌱 <b>Garde-fou.</b> Tout dépôt arrive en <b>📋 Brouillon</b>, invisible au catalogue.
-          La publication reste un geste humain d'un référent — jamais automatique.
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-block">Déposer mon offre en brouillon</button>
+        <button type="submit" class="btn btn-primary btn-block">Publier ma proposition</button>
       </form>
     </div>
   </section>
 </Base>
 
-<script is:inline>
+<script is:inline define:vars={{ condJson }}>
   (function () {
+    var cond = JSON.parse(condJson);
     var form = document.getElementById('offre-form');
     if (!form) return;
-    // Prix : n'afficher que le bloc du modèle choisi.
-    var blocks = form.querySelectorAll('.price-block');
-    function syncPrice() {
-      var checked = form.querySelector('input[name="modele"]:checked');
-      var val = checked ? checked.value : '';
-      blocks.forEach(function (b) { b.style.display = b.getAttribute('data-for') === val ? '' : 'none'; });
+    var blocs = {
+      'bloc-coaching': cond.coaching,
+      'bloc-soin': cond.soin,
+      'bloc-modalites': cond.modalites,
+    };
+    function sync() {
+      var cochees = Array.prototype.slice
+        .call(form.querySelectorAll('input[name="posturesOffre"]:checked'))
+        .map(function (i) { return i.value; });
+      Object.keys(blocs).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = !blocs[id].some(function (p) { return cochees.indexOf(p) !== -1; });
+      });
     }
-    form.querySelectorAll('input[name="modele"]').forEach(function (r) { r.addEventListener('change', syncPrice); });
-    syncPrice();
+    form.querySelectorAll('input[name="posturesOffre"]').forEach(function (cb) {
+      cb.addEventListener('change', sync);
+    });
+    sync();
   })();
 </script>
 
 <style>
-  .form-wrap { max-width: 760px; }
+  .form-wrap { max-width: 820px; }
   .form-card { padding: var(--sp-8); margin-top: var(--sp-6); }
-  .form-sec { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin: var(--sp-8) 0 var(--sp-4); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--bleu-nuit-06); }
-  .form-sec:first-of-type { margin-top: 0; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
-  @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } .form-card { padding: var(--sp-6); } }
+  :global(.form-sec) { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin: var(--sp-8) 0 var(--sp-4); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--bleu-nuit-06); }
+  :global(.form-sec:first-of-type) { margin-top: 0; }
+  :global(.grid-2) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+  :global(.counter) { text-align: right; margin-top: var(--sp-1); }
+  @media (max-width: 620px) { :global(.grid-2) { grid-template-columns: 1fr; } .form-card { padding: var(--sp-6); } }
 </style>

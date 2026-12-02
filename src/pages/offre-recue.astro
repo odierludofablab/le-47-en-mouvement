@@ -1,23 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
 ---
 
-<Base title="Offre reçue — en brouillon" description="Votre offre a bien été déposée en brouillon." noindex>
+<Base title="Proposition publiée" description="Votre proposition est en ligne au catalogue du Vivier.">
   <section class="section">
     <div class="wrap confirm">
-      <div class="confirm-mark" aria-hidden="true">📋</div>
-      <h1>Votre offre est bien arrivée — en brouillon</h1>
+      <div class="confirm-mark" aria-hidden="true">🌊</div>
+      <h1>Votre proposition est en ligne</h1>
       <p class="lead">
-        Merci&nbsp;! Elle est enregistrée avec le statut <b>📋 Brouillon</b>, donc <b>invisible au catalogue</b> pour l'instant.
+        Publication directe : elle apparaît dans <a href="/offres">le catalogue</a> d'ici une minute,
+        telle que vous l'avez écrite. Personne ne l'a relue, personne ne la jugera.
       </p>
-      <div class="alert alert-info" style="text-align:left;max-width:560px;margin:var(--sp-6) auto">
-        <b>Ce qui se passe ensuite :</b> un référent du 47 la relit, la cadre avec vous si besoin,
-        puis la publie (<b>✅ Validée</b> ou <b>⏸ En prod</b>). La publication reste un geste humain — jamais automatique.
-      </div>
-      <p class="muted">Vous pouvez déposer autant d'offres que vous voulez.</p>
+      <p class="muted" style="max-width:560px;margin:0 auto var(--sp-6)">
+        Pour la modifier ou la retirer : passez par <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>
+        ou redéposez une version à jour. Vous pouvez proposer autant d'offres que vous voulez.
+      </p>
       <div class="row-center">
         <a class="btn btn-primary" href="/offres">Voir le catalogue</a>
-        <a class="btn btn-ghost" href="/proposer">Proposer une autre offre →</a>
+        <a class="btn btn-ghost" href="/proposer">Déposer une autre proposition →</a>
       </div>
     </div>
   </section>
@@ -25,6 +26,6 @@ import Base from '../layouts/Base.astro';
 
 <style>
   .confirm { max-width: 660px; text-align: center; margin: 0 auto; }
-  .confirm-mark { width: 84px; height: 84px; margin: 0 auto var(--sp-6); border-radius: 50%; display: grid; place-items: center; background: var(--bleu-nuit-06); font-size: 2rem; }
+  .confirm-mark { width: 84px; height: 84px; margin: 0 auto var(--sp-6); border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--vert-sapin), var(--cobalt)); color: #fff; font-size: 2rem; }
   .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
 </style>

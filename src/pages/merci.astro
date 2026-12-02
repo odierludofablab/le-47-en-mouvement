@@ -2,19 +2,19 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Merci — présentation reçue" description="On a bien reçu votre présentation." noindex>
+<Base title="Fiche enregistrée" description="Votre fiche membre est enregistrée.">
   <section class="section">
     <div class="wrap confirm">
       <div class="confirm-mark" aria-hidden="true">🌱</div>
-      <h1>C'est reçu&nbsp;!</h1>
+      <h1>Votre fiche est enregistrée</h1>
       <p class="lead">
-        Merci d'être passé·e par cette porte. Votre fiche est créée dans la base du 47, et un référent
-        vous revient <b>sous 48 h</b> pour faire connaissance.
+        Merci&nbsp;! Si vous avez coché « visible », elle apparaît dans
+        <a href="/membres">l'annuaire</a> d'ici une minute. Pour la modifier :
+        remplissez à nouveau le formulaire avec le même email.
       </p>
-      <p class="muted">En attendant, vous pouvez déjà explorer ce que le 47 propose — ou déposer une offre.</p>
       <div class="row-center">
-        <a class="btn btn-primary" href="/offres">Découvrir les offres</a>
-        <a class="btn btn-ghost" href="/proposer">Proposer une offre →</a>
+        <a class="btn btn-primary" href="/membres">Voir l'annuaire</a>
+        <a class="btn btn-ghost" href="/proposer">Déposer une proposition →</a>
       </div>
     </div>
   </section>

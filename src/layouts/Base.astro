@@ -1,23 +1,18 @@
 ---
 import '../styles/global.css';
-import { LIEU, OPENCOLLECTIVE } from '../lib/theme';
+import { SITE_NOM, SITE_BASELINE, LIEU, OPENCOLLECTIVE, SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
 
 export interface Props {
   title: string;
   description?: string;
-  ogImage?: string | null;
-  noindex?: boolean;
 }
 
 const {
   title,
-  description = "La vitrine des offres du 47 : formation, conseil, création, art, tech, soin… Un membre, une offre, une porte d'entrée. Porté par Ludofablab.",
-  ogImage = null,
-  noindex = false,
+  description = 'Le Vivier : les propositions des membres du 47. Un catalogue brut, sans filtre ni vitrine, sur lequel chacun peut construire.',
 } = Astro.props;
 
-const suffix = 'Le 47 en Mouvement';
-const fullTitle = title === suffix ? title : `${title} · ${suffix}`;
+const fullTitle = title === SITE_NOM ? title : `${title} · ${SITE_NOM}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://le-47-en-mouvement.netlify.app').href;
 const year = 2026;
 ---
@@ -30,18 +25,16 @@ const year = 2026;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <!-- noindex global tant que la visibilité du catalogue n'a pas été décidée collectivement -->
+    <meta name="robots" content="noindex, nofollow" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Le 47 en Mouvement" />
+    <meta property="og:site_name" content={SITE_NOM} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content="summary" />
 
-    <!-- Typo charte : Raleway -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&display=swap" />
@@ -52,15 +45,15 @@ const year = 2026;
 
     <header class="site-header">
       <div class="wrap">
-        <a href="/" class="brand" aria-label="Le 47 en Mouvement — accueil">
-          <span class="mark" aria-hidden="true">47</span>
-          <span>Le 47 en Mouvement<small>La vitrine des offres du 47</small></span>
+        <a href="/" class="brand" aria-label={`${SITE_NOM} : accueil`}>
+          <span>{SITE_NOM}<small>{SITE_BASELINE}</small></span>
         </a>
         <nav class="nav" aria-label="Navigation principale">
+          <a href="/membres" class="nav-link">Les membres</a>
           <a href="/offres" class="nav-link">Les offres</a>
-          <a href="/proposer" class="nav-link">Proposer une offre</a>
-          <a href="/#partenaires" class="nav-link">Le 47 &amp; ses partenaires</a>
-          <a href="/proposer" class="btn btn-primary">Proposer mon offre</a>
+          <a href="/intentions" class="nav-link">La gouvernance</a>
+          <a href="/canaux" class="nav-link">Les canaux</a>
+          <a href="/proposer" class="btn btn-primary">Déposer ma proposition</a>
         </nav>
       </div>
     </header>
@@ -74,20 +67,28 @@ const year = 2026;
         <div class="footer-grid">
           <div>
             <div class="brand" style="color:#fff">
-              <span class="mark" aria-hidden="true">47</span>
-              <span style="color:#fff">Le 47 en Mouvement</span>
+              <span style="color:#fff">{SITE_NOM}</span>
             </div>
-            <p style="margin-top:var(--sp-4);max-width:34ch;color:rgba(249,247,247,0.75)">
-              La vitrine des offres du 47 — un membre, une offre, une porte d'entrée.
+            <p style="margin-top:var(--sp-4);max-width:36ch;color:rgba(249,247,247,0.75)">
+              Le catalogue brut des propositions des membres du 47. Pas une vitrine :
+              une matière commune, sur laquelle chacun peut construire.
             </p>
           </div>
           <div>
-            <h4>La vitrine</h4>
+            <h4>Le catalogue</h4>
             <ul>
+              <li><a href="/membres">Les membres</a></li>
               <li><a href="/offres">Les offres</a></li>
-              <li><a href="/proposer">Proposer mon offre</a></li>
+              <li><a href="/proposer">Déposer ma proposition</a></li>
               <li><a href="/rejoindre">Me présenter</a></li>
-              <li><a href="/#partenaires">Partenaires du 47</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Le commun</h4>
+            <ul>
+              <li><a href="/intentions">Partages d'intention</a></li>
+              <li><a href="/canaux">Canaux &amp; flux de données</a></li>
+              <li><a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM} ↗</a></li>
             </ul>
           </div>
           <div>
@@ -99,8 +100,8 @@ const year = 2026;
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© {year} Le 47 · Les données vivent dans Airtable.</span>
-          <span class="lfl"><span class="lfl-dot" aria-hidden="true"></span> Une initiative portée par Ludofablab</span>
+          <span>© {year} Les membres du 47 · Les données vivent dans Airtable.</span>
+          <span class="lfl"><span class="lfl-dot" aria-hidden="true"></span> Outillage : Ludofablab</span>
         </div>
       </div>
     </footer>

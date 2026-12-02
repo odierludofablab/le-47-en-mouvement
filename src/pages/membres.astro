@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import MembreCard from '../components/MembreCard.astro';
+import { getMembresVisibles } from '../lib/airtable';
+import { parseMembreFilters, applyMembreFilters, hasMembreFilter } from '../lib/filter';
+import { COMPETENCES, POSTURES, CAUSES, categorieCourte } from '../lib/theme';
+
+export const prerender = false;
+
+const { membres, source } = await getMembresVisibles();
+const filters = parseMembreFilters(Astro.url.searchParams);
+const active = hasMembreFilter(filters);
+const results = active ? applyMembreFilters(membres, filters) : membres;
+---
+
+<Base
+  title="Les membres"
+  description="L'annuaire des membres du 47 : qui ils sont, leurs compétences, leurs causes, leurs manières d'intervenir."
+>
+  <section class="section-tight cat-head">
+    <div class="wrap">
+      <p class="eyebrow">L'annuaire · la matrice des compétences</p>
+      <h1>Les membres du 47</h1>
+      <p class="lead" style="max-width:680px">
+        L'entrée principale du Vivier, ce sont les humains. Chaque fiche est écrite et tenue à jour
+        par la personne elle-même, et n'apparaît ici qu'avec son accord.
+      </p>
+      {source === 'demo' && (
+        <div class="alert" role="status">
+          <b>Mode démonstration.</b> Aucun token Airtable détecté : ces fiches sont des exemples.
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-top:0">
+    <div class="wrap cat-layout">
+      <aside class="filters" aria-label="Filtres de l'annuaire">
+        <form method="GET" action="/membres" class="filters-form">
+          <div class="filters-top">
+            <h2>Filtrer</h2>
+            {active && <a href="/membres" class="clear">Tout effacer</a>}
+          </div>
+          <div class="field" style="margin-bottom:var(--sp-6)">
+            <label class="sr-legend" for="q">Rechercher</label>
+            <input type="search" id="q" name="q" value={filters.q} placeholder="Nom, métier, compétence…" />
+          </div>
+          <fieldset>
+            <legend>Compétences</legend>
+            <div class="choices">
+              {COMPETENCES.map((c) => (
+                <label class="filter-chip">
+                  <input type="checkbox" name="cat" value={c.categorie} checked={filters.cat.includes(c.categorie)} />
+                  <span>{categorieCourte(c.categorie)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Postures</legend>
+            <div class="choices">
+              {POSTURES.map((p) => (
+                <label class="filter-chip">
+                  <input type="checkbox" name="pos" value={p} checked={filters.pos.includes(p)} />
+                  <span>{p}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Causes</legend>
+            <div class="choices">
+              {CAUSES.map((c) => (
+                <label class="filter-chip">
+                  <input type="checkbox" name="cau" value={c} checked={filters.cau.includes(c)} />
+                  <span>{c}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button type="submit" class="btn btn-primary btn-block">Appliquer les filtres</button>
+        </form>
+      </aside>
+
+      <div class="results">
+        <p class="count" role="status" aria-live="polite">
+          <b>{results.length}</b> membre{results.length > 1 ? 's' : ''}{active ? ` sur ${membres.length}` : ''}
+        </p>
+        {results.length > 0 ? (
+          <div class="grid-cards">
+            {results.map((m) => <MembreCard membre={m} />)}
+          </div>
+        ) : (
+          <div class="empty card">
+            <h3>Personne ne correspond à ces critères</h3>
+            <p class="muted">Élargissez les filtres, ou soyez la première fiche à les remplir.</p>
+            <div class="row-center">
+              <a class="btn btn-secondary" href="/membres">Réinitialiser</a>
+              <a class="btn btn-primary" href="/rejoindre">Créer ma fiche</a>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cat-head { padding-top: var(--sp-12); }
+  .cat-layout { display: grid; grid-template-columns: 300px 1fr; gap: var(--sp-8); align-items: start; }
+  .filters { position: sticky; top: 82px; max-height: calc(100vh - 100px); overflow: auto; }
+  .filters-form { background: var(--blanc); border-radius: var(--radius-lg); padding: var(--sp-6); box-shadow: var(--ombre); }
+  .filters-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-4); }
+  .filters-top h2 { font-size: 1.12rem; margin: 0; }
+  .clear { font-size: 0.85rem; }
+  .filters fieldset { border: 0; padding: 0; margin: 0 0 var(--sp-6); }
+  .filters legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin-bottom: var(--sp-3); padding: 0; }
+  .sr-legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); }
+  .empty { text-align: center; padding: var(--sp-16) var(--sp-8); }
+  .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
+  @media (max-width: 900px) {
+    .cat-layout { grid-template-columns: 1fr; }
+    .filters { position: static; max-height: none; }
+  }
+</style>

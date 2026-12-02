@@ -1,8 +1,8 @@
 {
-  "name": "le-47-en-mouvement",
+  "name": "le-vivier-47",
   "type": "module",
   "version": "1.0.0",
-  "description": "La vitrine des offres du 47 — « Le 47 en Mouvement » (Astro + Netlify). Onboarding, catalogue élargi (tous métiers + synchro ADNV), dépôt d'offre. Porté par Ludofablab.",
+  "description": "Le Vivier : les propositions des membres du 47 (Astro + Netlify + Airtable). Catalogue brut sans validation, annuaire des membres, gouvernance par partage d'intention, flux JSON public pour les canaux.",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

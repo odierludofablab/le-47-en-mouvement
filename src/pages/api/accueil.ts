@@ -1,23 +1,18 @@
 import type { APIRoute } from 'astro';
 import { upsertMembre } from '../../lib/airtable';
-import { str, isEmail, isBot } from '../../lib/validation';
-import { RESEAUX_AIRTABLE } from '../../lib/theme';
+import { isBot } from '../../lib/validation';
+import { lireFiche } from '../../lib/formulaire';
 
 export const prerender = false;
-
-/** N'accepte que les réseaux connus (évite de créer une option Airtable parasite). */
-function reseauKnown(v: string): string {
-  return (RESEAUX_AIRTABLE as readonly string[]).includes(v) ? v : '';
-}
 
 function back(error: string): Response {
   return new Response(null, { status: 303, headers: { Location: `/rejoindre?error=${error}` } });
 }
 
 /**
- * POST /api/accueil — crée (ou réutilise) une fiche dans « Membres 47 ».
- * Écrit uniquement les champs du schéma : Nom, Email, Réseau, Métier,
- * Statut de validation. Le consentement RGPD est obligatoire (§2 règle 6).
+ * POST /api/accueil : crée ou met à jour une fiche « Membres 47 » (upsert par email).
+ * Le consentement RGPD est obligatoire ; la visibilité annuaire et l'affichage
+ * de l'email sont des opt-in distincts.
  */
 export const POST: APIRoute = async ({ request }) => {
   let form: FormData;
@@ -27,28 +22,16 @@ export const POST: APIRoute = async ({ request }) => {
     return back('format');
   }
 
-  // Anti-spam : honeypot silencieux (on répond « ok » sans rien écrire).
   if (isBot(form)) {
     return new Response(null, { status: 303, headers: { Location: '/merci' } });
   }
 
-  const prenom = str(form.get('prenom'), 80);
-  const nom = str(form.get('nom'), 80);
-  const email = str(form.get('email'), 254);
-  const reseau = reseauKnown(str(form.get('reseau'), 40));
-  const metier = str(form.get('metier'), 120);
-  const consent = form.get('rgpd');
-
-  if (!prenom || !nom || !isEmail(email)) return back('champs');
-  if (consent !== 'on' && consent !== 'true') return back('rgpd');
+  const fiche = lireFiche(form);
+  if (!fiche.ok) return back('champs');
+  if (!fiche.rgpd) return back('rgpd');
 
   try {
-    await upsertMembre({
-      nom: `${prenom} ${nom}`.trim(),
-      email,
-      reseau: reseau || undefined,
-      metier: metier || undefined,
-    });
+    await upsertMembre(fiche.membre);
   } catch (err) {
     console.error('[accueil] écriture Membres 47 échouée:', err);
     return back('serveur');

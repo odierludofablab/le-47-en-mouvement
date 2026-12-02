@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCanauxVisibles } from '../lib/airtable';
+import { SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
+
+export const prerender = false;
+
+const canaux = await getCanauxVisibles();
+---
+
+<Base
+  title="Les canaux"
+  description="Le Vivier est un socle de données ouvert : chaque canal construit sa propre vitrine par-dessus, via le flux JSON public."
+>
+  <section class="section">
+    <div class="wrap" style="max-width:820px">
+      <p class="eyebrow">Les canaux · construire par-dessus le Vivier</p>
+      <h1>Un socle commun, des vitrines libres</h1>
+      <p class="lead">
+        Le Vivier est le backend : une base commune, sans ligne éditoriale. Par-dessus, quiconque
+        le souhaite peut construire un <b>canal</b> : un site, une page, une sélection, qui reprend
+        tout ou partie des propositions en assumant sa propre ligne éditoriale.
+      </p>
+      <div class="alert alert-info" role="note">
+        <b>Ouvrir un canal, c'est un partenariat.</b> Il commence par un
+        <a href="/intentions">partage d'intention</a> sur {SLACK_CANAL_NOM}, et il suppose le
+        consentement des personnes dont il reprend les propositions.
+      </div>
+    </div>
+  </section>
+
+  {canaux.length > 0 && (
+    <section class="section-tight" style="background:var(--blanc)">
+      <div class="wrap" style="max-width:820px">
+        <h2>Les canaux déclarés</h2>
+        <ul class="canaux">
+          {canaux.map((k) => (
+            <li class="canal card">
+              <div class="int-head">
+                <b>{k.nom}</b>
+                {k.statut && <span class={`pill ${k.statut === 'Actif' ? 'st-acte' : 'st-cours'}`}>{k.statut}</span>}
+              </div>
+              {k.ligne && <p class="canal-ligne">{k.ligne}</p>}
+              <p class="int-meta">
+                {[k.porteur, k.donnees].filter(Boolean).join(' · ')}
+                {k.url && <> · <a href={k.url} rel="noopener">voir le canal ↗</a></>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section-tight">
+    <div class="wrap" style="max-width:820px">
+      <h2>Le flux de données public</h2>
+      <p>
+        Pour qu'un canal n'ait besoin ni d'un accès Airtable ni d'une clé, le Vivier expose un
+        flux JSON en <b>lecture seule</b>. Il ne contient que ce que les personnes ont consenti à
+        rendre public : fiches cochées « visible », propositions publiées, emails seulement en opt-in.
+      </p>
+      <div class="card api-doc">
+        <h3><code>GET /api/offres.json</code></h3>
+        <p>Les propositions publiées. Champs : <code>id, titre, sousTitre, description, postures,
+        typesCoaching, famillesSoin, modalites, publics, formats, tarification, membreId, prestataire</code>.</p>
+        <h3><code>GET /api/membres.json</code></h3>
+        <p>Les fiches membres visibles. Champs : <code>id, prenom, nom, metier, email (opt-in),
+        reseaux, causes, postures, competences, pratiques, raison, ingredients, references</code>.</p>
+        <p class="muted" style="margin:0">
+          Cache court (60 s) : les nouveaux dépôts apparaissent sans redéploiement. En réutilisant
+          ce flux, vous vous engagez sur le processus ci-dessus : intention partagée, consentements
+          recueillis, retrait honoré.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .canaux { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: grid; gap: var(--sp-4); }
+  .canal { padding: var(--sp-4) var(--sp-6); }
+  .canal-ligne { margin: var(--sp-2) 0 0; font-style: italic; }
+  .int-head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; justify-content: space-between; }
+  .int-meta { margin: var(--sp-2) 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+  .pill { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--bleu-nuit-06); color: var(--bleu-nuit-80); white-space: nowrap; }
+  .pill.st-acte { background: rgba(61, 122, 79, 0.14); color: var(--vert-sapin); }
+  .pill.st-cours { background: rgba(232, 150, 30, 0.16); color: #8a5a00; }
+  .api-doc { padding: var(--sp-6); margin-top: var(--sp-4); }
+  .api-doc h3 { font-size: 1rem; margin: var(--sp-4) 0 var(--sp-2); }
+  .api-doc h3:first-child { margin-top: 0; }
+  .api-doc code { background: var(--bleu-nuit-06); padding: 0.1em 0.4em; border-radius: 6px; font-size: 0.9em; }
+  .api-doc p { font-size: 0.95rem; }
+</style>
