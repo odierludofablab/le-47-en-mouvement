@@ -12,7 +12,7 @@ export const prerender = false;
 
 const errorCode = Astro.url.searchParams.get('error');
 const ERRORS: Record<string, string> = {
-  identite: 'Il manque le prénom, le nom ou un email valide pour relier votre proposition.',
+  identite: 'Il manque le prénom, le nom ou un email valide pour relier votre offre.',
   titre: 'Un titre est nécessaire pour créer la fiche.',
   rgpd: 'Merci de cocher le consentement pour que votre fiche puisse exister.',
   serveur: 'Un souci technique de notre côté. Réessayez dans un instant.',
@@ -28,25 +28,25 @@ const condJson = JSON.stringify({
 ---
 
 <Base
-  title="Déposer ma proposition"
-  description="Déposez votre proposition au Vivier. Publication directe : personne ne valide, la communauté se régule par le partage d'intention."
+  title="Déposer mes offres"
+  description="Déposez vos offres dans le Vivier du 47. Elles apparaissent directement, telles que vous les avez écrites."
 >
   <section class="section">
     <div class="wrap form-wrap">
-      <p class="eyebrow">Le Vivier · déposer une proposition</p>
-      <h1>Ma fiche et ma proposition</h1>
+      <p class="eyebrow">Le Vivier du 47 · déposer une offre</p>
+      <h1>Ma fiche et mon offre</h1>
       <p class="lead">
-        Trois volets : qui je suis, mes compétences, mon offre. Votre proposition est
-        <b>publiée directement</b> : personne ne la valide, personne ne la juge.
-        Vous pouvez en déposer plusieurs, et revenir la modifier quand vous voulez avec le même email.
+        Trois volets : qui je suis, mes compétences, mon offre. Votre offre
+        <b>apparaît directement</b> dans le Vivier, telle que vous l'avez écrite.
+        Vous pouvez en déposer plusieurs ; revenir avec le même email met votre fiche à jour.
       </p>
 
       <div class="alert alert-info" role="note">
         <b>⓪ Avant de déposer : le partage d'intention.</b>
-        En cohérence avec notre gouvernance, chacun·e est invité·e à partager son intention
-        d'entrer au catalogue sur le canal <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>
-        (clarifications, bonifications, objections). Ce n'est pas un contrôle : c'est notre manière
-        de décider ensemble. <a href={SLACK_INVITE_URL} rel="noopener">Pas encore sur le Slack&nbsp;? Rejoignez-le ↗</a>
+        Chacun est invité à partager son intention sur le canal
+        <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>. C'est notre façon
+        habituelle de décider ensemble : chacun peut poser une question, proposer une
+        amélioration ou exprimer une objection. <a href={SLACK_INVITE_URL} rel="noopener">Pas encore sur le Slack&nbsp;? Rejoignez-le ↗</a>
       </div>
 
       {errorMsg && <div class="alert alert-error" role="alert">{errorMsg}</div>}
@@ -127,7 +127,7 @@ const condJson = JSON.stringify({
               <option value="">— au choix —</option>
               {TARIFICATIONS.map((t) => <option value={t}>{t}</option>)}
             </select>
-            <p class="hint">Aucun montant n'est affiché au catalogue : le reste se parle en direct.</p>
+            <p class="hint">Aucun montant n'est affiché dans le Vivier : le reste se discute en direct.</p>
           </div>
         </div>
 
@@ -138,7 +138,7 @@ const condJson = JSON.stringify({
         </div>
         <div class="field field-check">
           <input type="checkbox" id="ficheVisible" name="ficheVisible" checked />
-          <label for="ficheVisible">Ma fiche membre apparaît dans l'annuaire du Vivier.</label>
+          <label for="ficheVisible">Ma fiche apparaît dans le Vivier, sur la page « Les amis ».</label>
         </div>
         <div class="field field-check">
           <input type="checkbox" id="emailVisible" name="emailVisible" />
@@ -148,11 +148,11 @@ const condJson = JSON.stringify({
           <input type="checkbox" id="rgpd" name="rgpd" required />
           <label for="rgpd">
             <span class="req">*</span> J'accepte que mes informations soient conservées pour créer ma fiche
-            et publier ma proposition. Je peux demander leur modification ou leur suppression à tout moment.
+            et publier mon offre. Je peux demander leur modification ou leur suppression à tout moment.
           </label>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block">Publier ma proposition</button>
+        <button type="submit" class="btn btn-primary btn-block">Publier mon offre</button>
       </form>
     </div>
   </section>

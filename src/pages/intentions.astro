@@ -22,41 +22,44 @@ function dateFr(d: string): string {
 
 <Base
   title="La gouvernance"
-  description="Le partage d'intention : comment on entre au Vivier, comment on réutilise ses données, comment on ouvre un canal."
+  description="Le partage d'intention : comment déposer ses offres dans le Vivier, comment les reprendre sur un autre site, comment se retirer."
 >
   <section class="section">
     <div class="wrap" style="max-width:820px">
       <p class="eyebrow">La gouvernance · le partage d'intention</p>
-      <h1>Personne ne valide. Tout le monde voit.</h1>
+      <h1>Le partage d'intention</h1>
       <p class="lead">
-        Le Vivier n'a ni comité de sélection ni critères d'entrée. À la place, notre outil de décision
-        habituel : le <b>partage d'intention</b>, avec clarifications, bonifications et
-        ouverture des objections, sur le canal
-        <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>.
+        Dans le Vivier, chacun publie librement. Ce qui concerne le groupe passe par le
+        <b>partage d'intention</b>, sur le canal
+        <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>. C'est notre façon
+        habituelle de décider ensemble : chacun peut poser une question, proposer une
+        amélioration ou exprimer une objection.
       </p>
 
       <div class="regles">
         <div class="regle card">
-          <h2>Entrer au catalogue</h2>
+          <h2>Déposer ses offres</h2>
           <p>
-            Avant de déposer votre fiche ou une proposition, partagez votre intention sur le canal.
-            Puis déposez : la publication est directe, personne ne relit ni n'approuve.
+            Avant de déposer votre fiche ou une offre, partagez votre intention sur le canal.
+            Vos offres apparaissent ensuite directement dans le Vivier, telles que vous les avez
+            écrites.
           </p>
         </div>
         <div class="regle card">
-          <h2>Réutiliser les données</h2>
+          <h2>Reprendre des offres sur son site</h2>
           <p>
-            Une entité qui souhaite utiliser les données du catalogue (par exemple pour les publier
-            sur un site grand public) partage son intention sur le canal et recueille le
-            <b>consentement des personnes concernées</b>. C'est la porte d'entrée des
-            <a href="/canaux">canaux</a>.
+            Un collectif, une structure ou une personne qui souhaite présenter certaines offres
+            sur son propre site partage son intention sur le canal, puis en convient avec
+            <b>les personnes concernées</b>.
+            <a href="/canaux">Comment faire →</a>
           </p>
         </div>
         <div class="regle card">
           <h2>Se retirer</h2>
           <p>
-            Chacun·e garde la main : demandez à tout moment la modification ou le retrait de votre
-            fiche et de vos propositions, sur le canal ou auprès d'un·e mainteneur·se de l'outil.
+            Chacun garde la main : vous pouvez demander à tout moment la modification ou le retrait
+            de votre fiche et de vos offres, sur le canal ou auprès d'une des personnes qui
+            maintiennent l'outil.
           </p>
         </div>
       </div>
@@ -72,7 +75,7 @@ function dateFr(d: string): string {
     <section class="section-tight" style="background:var(--blanc)">
       <div class="wrap" style="max-width:820px">
         <h2>Les intentions partagées</h2>
-        <p class="muted">Le registre public des intentions qui concernent le Vivier.</p>
+        <p class="muted">Le registre des intentions qui concernent le Vivier.</p>
         <ul class="intentions">
           {intentions.map((i) => (
             <li class="intention card">

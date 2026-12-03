@@ -9,7 +9,7 @@ export interface Props {
 
 const {
   title,
-  description = "Le Vivier : un catalogue brut d'offres et de talents. Des fiches écrites par celles et ceux qui les portent, une matière commune sur laquelle construire.",
+  description = "Le Vivier du 47 rassemble les offres et services des amis du 47, décrits par les personnes elles-mêmes.",
 } = Astro.props;
 
 const fullTitle = title === SITE_NOM ? title : `${title} · ${SITE_NOM}`;
@@ -52,11 +52,11 @@ const year = 2026;
           <span>{SITE_NOM}<small>{SITE_BASELINE}</small></span>
         </a>
         <nav class="nav" aria-label="Navigation principale">
-          <a href="/membres" class="nav-link">L'annuaire</a>
-          <a href="/offres" class="nav-link">Le catalogue</a>
+          <a href="/membres" class="nav-link">Les amis</a>
+          <a href="/offres" class="nav-link">Les offres et services</a>
           <a href="/intentions" class="nav-link">Les intentions</a>
-          <a href="/canaux" class="nav-link">Les amis</a>
-          <a href="/proposer" class="btn btn-primary">Déposer ma proposition</a>
+          <a href="/canaux" class="nav-link">Reprendre des offres</a>
+          <a href="/proposer" class="btn btn-primary">Déposer mes offres</a>
         </nav>
       </div>
     </header>
@@ -73,16 +73,15 @@ const year = 2026;
               <span style="color:#fff">{SITE_NOM}</span>
             </div>
             <p style="margin-top:var(--sp-4);max-width:36ch;color:rgba(249,247,247,0.75)">
-              Un catalogue brut, pas une vitrine : des fiches écrites par celles et ceux
-              qui les portent, une matière commune sur laquelle construire.
+              Les offres et services des amis du 47, décrits par les personnes elles-mêmes.
             </p>
           </div>
           <div>
             <h4>Explorer</h4>
             <ul>
-              <li><a href="/membres">L'annuaire</a></li>
-              <li><a href="/offres">Le catalogue des offres</a></li>
-              <li><a href="/proposer">Déposer ma proposition</a></li>
+              <li><a href="/membres">Les amis</a></li>
+              <li><a href="/offres">Les offres et services</a></li>
+              <li><a href="/proposer">Déposer mes offres</a></li>
               <li><a href="/rejoindre">Me présenter</a></li>
             </ul>
           </div>
@@ -90,7 +89,7 @@ const year = 2026;
             <h4>Le commun</h4>
             <ul>
               <li><a href="/intentions">Les partages d'intention</a></li>
-              <li><a href="/canaux">Les amis &amp; le flux de données</a></li>
+              <li><a href="/canaux">Reprendre des offres sur son site</a></li>
               <li><a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM} ↗</a></li>
             </ul>
           </div>
@@ -103,7 +102,7 @@ const year = 2026;
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© {year} {SITE_NOM} · Les données vivent dans Airtable.</span>
+          <span>© {year} {SITE_NOM} · Les données sont hébergées dans Airtable.</span>
           <span class="lfl"><span class="lfl-dot" aria-hidden="true"></span> Outillage : Ludofablab</span>
         </div>
       </div>

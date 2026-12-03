@@ -3,22 +3,22 @@ import Base from '../layouts/Base.astro';
 import { SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
 ---
 
-<Base title="Proposition publiée" description="Votre proposition est en ligne au catalogue du Vivier.">
+<Base title="Offre publiée" description="Votre offre est en ligne dans le Vivier du 47.">
   <section class="section">
     <div class="wrap confirm">
       <div class="confirm-mark" aria-hidden="true">🌊</div>
-      <h1>Votre proposition est en ligne</h1>
+      <h1>Votre offre est en ligne</h1>
       <p class="lead">
-        Publication directe : elle apparaît dans <a href="/offres">le catalogue</a> d'ici une minute,
-        telle que vous l'avez écrite. Personne ne l'a relue, personne ne la jugera.
+        Elle apparaît parmi <a href="/offres">les offres et services</a> d'ici une minute,
+        telle que vous l'avez écrite.
       </p>
       <p class="muted" style="max-width:560px;margin:0 auto var(--sp-6)">
         Pour la modifier ou la retirer : passez par <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>
-        ou redéposez une version à jour. Vous pouvez proposer autant d'offres que vous voulez.
+        ou redéposez une version à jour. Vous pouvez déposer autant d'offres que vous voulez.
       </p>
       <div class="row-center">
-        <a class="btn btn-primary" href="/offres">Voir le catalogue</a>
-        <a class="btn btn-ghost" href="/proposer">Déposer une autre proposition →</a>
+        <a class="btn btn-primary" href="/offres">Voir les offres</a>
+        <a class="btn btn-ghost" href="/proposer">Déposer une autre offre →</a>
       </div>
     </div>
   </section>

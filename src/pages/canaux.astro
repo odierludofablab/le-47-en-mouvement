@@ -9,22 +9,26 @@ const canaux = await getCanauxVisibles();
 ---
 
 <Base
-  title="Les amis"
-  description="Le Vivier est un socle de données ouvert : chaque canal construit sa propre vitrine par-dessus, via le flux JSON public."
+  title="Reprendre des offres"
+  description="Comment présenter certaines offres du Vivier sur son propre site : partage d'intention, accord des personnes, flux de données."
 >
   <section class="section">
     <div class="wrap" style="max-width:820px">
-      <p class="eyebrow">Les amis · construire par-dessus le Vivier</p>
-      <h1>Les amis du Vivier</h1>
+      <p class="eyebrow">Le Vivier du 47 · reprendre des offres</p>
+      <h1>Reprendre des offres sur son site</h1>
       <p class="lead">
-        Le Vivier est un socle commun, sans ligne éditoriale. Ses amis (collectifs, partenaires,
-        personnes) construisent par-dessus : un <b>canal</b> est un site, une page ou une sélection
-        qui reprend tout ou partie des propositions en assumant sa propre ligne éditoriale.
+        Le Vivier rassemble les offres sans les classer. Un collectif, une structure ou une
+        personne peut présenter certaines offres sur son propre site, avec sa sélection et sa
+        présentation, grâce à un flux de données.
+      </p>
+      <p>
+        Par exemple, un collectif qui a envie de travailler avec trois personnes partage son
+        intention de présenter leurs offres sur son site, puis en convient avec elles.
       </p>
       <div class="alert alert-info" role="note">
-        <b>Ouvrir un canal, c'est un partenariat.</b> Il commence par un
-        <a href="/intentions">partage d'intention</a> sur {SLACK_CANAL_NOM}, et il suppose le
-        consentement des personnes dont il reprend les propositions.
+        <b>Chaque reprise se décide avec les personnes.</b> Elle commence par un
+        <a href="/intentions">partage d'intention</a> sur {SLACK_CANAL_NOM}, puis se fait avec
+        l'accord de chaque personne dont les offres sont reprises.
       </div>
     </div>
   </section>
@@ -32,7 +36,7 @@ const canaux = await getCanauxVisibles();
   {canaux.length > 0 && (
     <section class="section-tight" style="background:var(--blanc)">
       <div class="wrap" style="max-width:820px">
-        <h2>Les amis déclarés</h2>
+        <h2>Les sites qui reprennent des offres</h2>
         <ul class="canaux">
           {canaux.map((k) => (
             <li class="canal card">
@@ -43,7 +47,7 @@ const canaux = await getCanauxVisibles();
               {k.ligne && <p class="canal-ligne">{k.ligne}</p>}
               <p class="int-meta">
                 {[k.porteur, k.donnees].filter(Boolean).join(' · ')}
-                {k.url && <> · <a href={k.url} rel="noopener">voir le canal ↗</a></>}
+                {k.url && <> · <a href={k.url} rel="noopener">voir le site ↗</a></>}
               </p>
             </li>
           ))}
@@ -54,23 +58,25 @@ const canaux = await getCanauxVisibles();
 
   <section class="section-tight">
     <div class="wrap" style="max-width:820px">
-      <h2>Le flux de données public</h2>
+      <h2>Le flux de données</h2>
       <p>
-        Pour qu'un canal n'ait besoin ni d'un accès Airtable ni d'une clé, le Vivier expose un
-        flux JSON en <b>lecture seule</b>. Il ne contient que ce que les personnes ont consenti à
-        rendre public : fiches cochées « visible », propositions publiées, emails seulement en opt-in.
+        Le Vivier met à disposition un flux JSON en <b>lecture seule</b>, utilisable sans accès
+        Airtable ni clé. Il contient ce que les personnes ont choisi d'afficher : fiches cochées
+        « visible », offres publiées, emails seulement si la personne l'a accepté. Ce flux est
+        techniquement lisible par qui en connaît l'adresse : l'accord des personnes repose sur la
+        démarche décrite plus haut.
       </p>
       <div class="card api-doc">
         <h3><code>GET /api/offres.json</code></h3>
-        <p>Les propositions publiées. Champs : <code>id, titre, sousTitre, description, postures,
+        <p>Les offres publiées. Champs : <code>id, titre, sousTitre, description, postures,
         typesCoaching, famillesSoin, modalites, publics, formats, tarification, membreId, prestataire</code>.</p>
         <h3><code>GET /api/membres.json</code></h3>
-        <p>Les fiches membres visibles. Champs : <code>id, prenom, nom, metier, email (opt-in),
+        <p>Les fiches visibles. Champs : <code>id, prenom, nom, metier, email (opt-in),
         reseaux, causes, postures, competences, pratiques, raison, ingredients, references</code>.</p>
         <p class="muted" style="margin:0">
-          Cache court (60 s) : les nouveaux dépôts apparaissent sans redéploiement. En réutilisant
-          ce flux, vous vous engagez sur le processus ci-dessus : intention partagée, consentements
-          recueillis, retrait honoré.
+          Cache court (60 s) : les nouveaux dépôts apparaissent sans redéploiement. En utilisant
+          ce flux, vous vous engagez sur cette démarche : intention partagée, accord des
+          personnes, retrait dès qu'il est demandé.
         </p>
       </div>
     </div>

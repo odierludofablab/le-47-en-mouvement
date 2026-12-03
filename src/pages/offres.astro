@@ -14,17 +14,17 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
 ---
 
 <Base
-  title="Le catalogue"
-  description="Le catalogue des offres : les propositions telles qu'elles ont été déposées, sans sélection ni mise en avant."
+  title="Les offres et services"
+  description="Les offres et services des amis du 47, tels qu'ils ont été déposés."
 >
   <section class="section-tight cat-head">
     <div class="wrap">
-      <p class="eyebrow">Le catalogue</p>
-      <h1>Le catalogue des offres</h1>
+      <p class="eyebrow">Le Vivier du 47</p>
+      <h1>Les offres et services</h1>
       <p class="lead" style="max-width:680px">
-        Tout ce qui a été déposé est visible, dans l'ordre alphabétique : le Vivier ne sélectionne
-        pas et ne met rien en avant. Les tarifs ne sont pas affichés ici : chaque fiche indique
-        seulement son type de tarification, le reste se parle de personne à personne.
+        Toutes les offres déposées sont visibles, dans l'ordre alphabétique, sans sélection ni mise
+        en avant. Les tarifs ne sont pas affichés : chaque offre indique seulement son type de
+        tarification, le reste se discute de personne à personne.
       </p>
       {source === 'demo' && (
         <div class="alert" role="status">
@@ -36,7 +36,7 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
 
   <section class="section-tight" style="padding-top:0">
     <div class="wrap cat-layout">
-      <aside class="filters" aria-label="Filtres du catalogue">
+      <aside class="filters" aria-label="Filtres des offres">
         <form method="GET" action="/offres" class="filters-form">
           <div class="filters-top">
             <h2>Filtrer</h2>
@@ -85,7 +85,7 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
 
       <div class="results">
         <p class="count" role="status" aria-live="polite">
-          <b>{results.length}</b> proposition{results.length > 1 ? 's' : ''}{active ? ` sur ${offres.length}` : ''}
+          <b>{results.length}</b> offre{results.length > 1 ? 's' : ''}{active ? ` sur ${offres.length}` : ''}
         </p>
         {results.length > 0 ? (
           <div class="grid-cards">
@@ -93,11 +93,11 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
           </div>
         ) : (
           <div class="empty card">
-            <h3>Aucune proposition ne correspond</h3>
+            <h3>Aucune offre ne correspond</h3>
             <p class="muted">Élargissez les critères, ou déposez la vôtre.</p>
             <div class="row-center">
               <a class="btn btn-secondary" href="/offres">Réinitialiser</a>
-              <a class="btn btn-primary" href="/proposer">Déposer ma proposition</a>
+              <a class="btn btn-primary" href="/proposer">Déposer mes offres</a>
             </div>
           </div>
         )}

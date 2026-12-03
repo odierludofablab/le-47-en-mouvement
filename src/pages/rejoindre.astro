@@ -17,21 +17,21 @@ const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
 
 <Base
   title="Me présenter"
-  description="Créez ou mettez à jour votre fiche membre du Vivier : identité, compétences, causes, postures. Pas de compte, pas de mot de passe."
+  description="Créez ou mettez à jour votre fiche dans le Vivier du 47 : identité, compétences, causes, postures. Sans compte ni mot de passe."
 >
   <section class="section">
     <div class="wrap form-wrap">
-      <p class="eyebrow">L'annuaire · ma fiche membre</p>
+      <p class="eyebrow">Les amis · ma fiche</p>
       <h1>Faisons connaissance</h1>
       <p class="lead">
         Votre fiche, sans offre pour l'instant : qui vous êtes, ce qui vous anime, ce que vous savez
-        faire. Pas de compte, pas de mot de passe : revenir avec le même email met votre fiche à jour.
-        Vous pourrez déposer une proposition quand vous voudrez.
+        faire. Elle se crée sans compte ni mot de passe : revenir avec le même email la met à jour.
+        Vous pourrez déposer une offre quand vous voudrez.
       </p>
 
       <div class="alert alert-info" role="note">
-        <b>⓪ Le réflexe de la maison : le partage d'intention.</b>
-        Avant d'entrer au catalogue, partagez votre intention sur
+        <b>⓪ D'abord, le partage d'intention.</b>
+        Avant de créer votre fiche, partagez votre intention sur
         <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>.
         <a href={SLACK_INVITE_URL} rel="noopener">Pas encore sur le Slack&nbsp;? Rejoignez-le ↗</a>
       </div>
@@ -53,7 +53,7 @@ const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
         </div>
         <div class="field field-check">
           <input type="checkbox" id="ficheVisible" name="ficheVisible" checked />
-          <label for="ficheVisible">Ma fiche apparaît dans l'annuaire du Vivier.</label>
+          <label for="ficheVisible">Ma fiche apparaît dans le Vivier, sur la page « Les amis ».</label>
         </div>
         <div class="field field-check">
           <input type="checkbox" id="emailVisible" name="emailVisible" />
