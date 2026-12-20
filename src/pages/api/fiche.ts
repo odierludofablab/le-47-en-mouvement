@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import {
   trouverAmiParEmail, trouverAmiParCle, creerFiche, majFiche, preparerLien, demandeRecente,
-  retirerFiche, remettreFiche, getCanauxVisibles,
+  retirerFiche, remettreFiche, getPortesVisibles,
 } from '../../lib/donnees';
 import { envoyerLien, envoyerBienvenue, notifierFiche, siteUrl } from '../../lib/emails';
 import { isBot, str } from '../../lib/validation';
@@ -49,7 +49,7 @@ export const POST: APIRoute = async (ctx) => {
         return vers('/modifier', locale, { envoye: 'nouveau' });
       }
 
-      const visibles = (await getCanauxVisibles()).map((c) => c.id);
+      const visibles = (await getPortesVisibles()).map((c) => c.id);
       const lu = lireFiche(form, visibles);
       // L'e-mail de la fiche ne change pas par ce formulaire.
       if (!lu.fiche.prenom || !lu.fiche.nom) return vers('/ma-fiche', locale, { k, error: 'champs' });
@@ -65,7 +65,7 @@ export const POST: APIRoute = async (ctx) => {
 
   // ── Sans clé : première visite ──────────────────────────────────────
   if (isBot(form)) return vers('/modifier', locale, { envoye: '1' });
-  const lu = lireFiche(form, (await getCanauxVisibles()).map((c) => c.id));
+  const lu = lireFiche(form, (await getPortesVisibles()).map((c) => c.id));
   if (!lu.ok) return vers('/commencer', locale, { error: 'champs' });
   if (!lu.rgpd) return vers('/commencer', locale, { error: 'rgpd' });
   if (!sousLaLimite('fiche:' + ipDe(ctx), 10, 3_600_000)) return vers('/commencer', locale, { error: 'trop' });
@@ -86,7 +86,7 @@ export const POST: APIRoute = async (ctx) => {
 
     const ami = await creerFiche(lu.fiche);
     await envoyerBienvenue({ prenom: ami.prenom, nomComplet: ami.nomComplet, email: ami.emailPrive }, ami.cle, locale, ctx.request);
-    await notifierFiche(ami, siteUrl(ctx.request) + '/membres#' + ami.id);
+    await notifierFiche(ami, siteUrl(ctx.request) + '/amis#' + ami.id);
     return vers('/mes-offres/nouvelle', locale, { k: ami.cle, bienvenue: '1' });
   } catch (err) {
     console.error('[fiche] création échouée :', err);

@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPortesVisibles } from '../lib/donnees';
+import { SLACK_CANAL_NOM } from '../lib/theme';
+
+export const prerender = false;
+
+const portes = await getPortesVisibles();
+---
+
+<Base
+  title="Reprendre des offres"
+  description="Les portes d'entrée du Vivier : comment présenter certaines offres sur son propre site, avec l'accord des personnes."
+>
+  <section class="section">
+    <div class="wrap" style="max-width:820px">
+      <p class="eyebrow">Le Vivier du 47 · les portes d'entrée</p>
+      <h1>Reprendre des offres sur son site</h1>
+      <p class="lead">
+        Le Vivier rassemble les offres sans les classer. Un collectif, une structure ou une
+        personne peut présenter certaines offres sur son propre site, avec sa sélection et sa
+        présentation. Chacun de ces sites est une porte d'entrée vers le Vivier.
+      </p>
+      <p>
+        Par exemple, un collectif qui a envie de travailler avec trois personnes partage son
+        intention de présenter leurs offres sur son site, puis en convient avec elles.
+      </p>
+      <div class="alert alert-info" role="note">
+        <b>Chaque reprise se décide avec les personnes.</b> Elle commence par un
+        <a href="/intentions">partage d'intention</a> sur {SLACK_CANAL_NOM}, puis se fait avec
+        l'accord de chaque personne dont les offres sont reprises.
+      </div>
+    </div>
+  </section>
+
+  {portes.length > 0 && (
+    <section class="section-tight" style="background:var(--blanc)">
+      <div class="wrap" style="max-width:820px">
+        <h2>Les portes d'entrée</h2>
+        <ul class="portes">
+          {portes.map((p) => (
+            <li class="porte card">
+              <div class="int-head">
+                <b>{p.nom}</b>
+                {p.statut && <span class={`pill ${p.statut === 'Actif' ? 'pill-ok' : 'pill-projet'}`}>{p.statut}</span>}
+              </div>
+              {p.ligne && <p class="porte-ligne">{p.ligne}</p>}
+              <p class="int-meta">
+                {[p.porteur, p.donnees].filter(Boolean).join(' · ')}
+                {p.url && <> · <a href={p.url} rel="noopener">voir le site ↗</a></>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section-tight">
+    <div class="wrap" style="max-width:820px">
+      <h2>Le flux de données</h2>
+      <p>
+        Le Vivier met à disposition un flux JSON en <b>lecture seule</b>, utilisable sans accès
+        Airtable ni clé. Il contient ce que les personnes ont choisi d'afficher&nbsp;: les fiches
+        et les offres visibles, l'e-mail seulement si la personne l'a accepté. Ce flux est
+        lisible par qui en connaît l'adresse&nbsp;: l'accord des personnes repose sur la
+        démarche décrite plus haut.
+      </p>
+      <div class="card api-doc">
+        <h3><code>GET /api/offres.json</code></h3>
+        <p>Les offres visibles. Champs&nbsp;: <code>id, titre, sousTitre, description, postures,
+        typesCoaching, famillesSoin, modalites, publics, formats, tarification, langue, structure,
+        visuel, prestataire, amiId, portes, page</code>.</p>
+        <h3><code>GET /api/amis.json</code></h3>
+        <p>Les fiches visibles. Champs&nbsp;: <code>id, prenom, nom, nomComplet, metier, email
+        (si la personne l'affiche), raison, ingredients, references, postures, causes, competences,
+        pratiques, reseaux, langues, lieux, portes, photo, page, nbOffres, maj</code>.</p>
+        <h3><code>?porte=&lt;slug&gt;</code></h3>
+        <p>Sur les deux adresses, ne garde que les personnes rattachées à une porte d'entrée,
+        et leurs offres. Exemple&nbsp;: <code>/api/offres.json?porte={portes[0]?.slug ?? 'le-47-paris'}</code>.</p>
+        <p class="muted">
+          <code>langue</code> et <code>langues</code> sont des codes (<code>fr</code>, <code>en</code>,
+          <code>vi</code>, <code>id</code>). <code>amiId</code> relie une offre à une fiche&nbsp;;
+          l'ancien nom <code>membreId</code> reste servi pendant une version, puis disparaîtra.
+          L'ancienne adresse <code>/api/membres.json</code> redirige vers <code>/api/amis.json</code>,
+          dont la liste s'appelle désormais <code>amis</code>.
+        </p>
+        <p class="muted" style="margin:0">
+          Cache court (60 s)&nbsp;: les nouveaux dépôts apparaissent sans redéploiement. En utilisant
+          ce flux, vous vous engagez sur cette démarche&nbsp;: intention partagée, accord des
+          personnes, retrait dès qu'il est demandé.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .portes { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: grid; gap: var(--sp-4); }
+  .porte { padding: var(--sp-4) var(--sp-6); }
+  .porte-ligne { margin: var(--sp-2) 0 0; font-style: italic; }
+  .int-head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; justify-content: space-between; }
+  .int-meta { margin: var(--sp-2) 0 0; font-size: 0.88rem; color: var(--ink-soft); }
+  .pill-projet { background: rgba(232, 150, 30, 0.16); color: #7a4f00; }
+  .api-doc { padding: var(--sp-6); margin-top: var(--sp-4); }
+  .api-doc h3 { font-size: 1rem; margin: var(--sp-4) 0 var(--sp-2); }
+  .api-doc h3:first-child { margin-top: 0; }
+  .api-doc code { background: var(--bleu-nuit-06); padding: 0.1em 0.4em; border-radius: 6px; font-size: 0.9em; }
+  .api-doc p { font-size: 0.95rem; }
+</style>

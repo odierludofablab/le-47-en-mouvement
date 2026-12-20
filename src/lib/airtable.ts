@@ -1,5 +1,5 @@
 /**
- * Accès bas niveau à la base Airtable « Le 47 : Offres & Membres » : SERVEUR UNIQUEMENT.
+ * Accès bas niveau à la base Airtable du Vivier : SERVEUR UNIQUEMENT.
  * Le token est lu en variable d'environnement et n'atteint jamais le navigateur.
  *
  * Sans token : mode démo. Les mêmes fonctions travaillent sur un jeu de fiches

@@ -19,7 +19,7 @@ const results = active ? applyAmiFilters(amis, filters) : amis;
 >
   <section class="section-tight cat-head">
     <div class="wrap">
-      <p class="eyebrow">Les amis · la matrice des compétences</p>
+      <p class="eyebrow">Le Vivier du 47 · les amis</p>
       <h1>Les amis du 47</h1>
       <p class="lead" style="max-width:680px">
         On entre dans le Vivier par les personnes. Chaque fiche est écrite et tenue à jour
@@ -36,10 +36,10 @@ const results = active ? applyAmiFilters(amis, filters) : amis;
   <section class="section-tight" style="padding-top:0">
     <div class="wrap cat-layout">
       <aside class="filters" aria-label="Filtres des fiches">
-        <form method="GET" action="/membres" class="filters-form">
+        <form method="GET" action="/amis" class="filters-form">
           <div class="filters-top">
             <h2>Filtrer</h2>
-            {active && <a href="/membres" class="clear">Tout effacer</a>}
+            {active && <a href="/amis" class="clear">Tout effacer</a>}
           </div>
           <div class="field" style="margin-bottom:var(--sp-6)">
             <label class="sr-legend" for="q">Rechercher</label>
@@ -94,7 +94,7 @@ const results = active ? applyAmiFilters(amis, filters) : amis;
           <div class="empty card">
             <p class="empty-txt">Aucune fiche ne correspond. Élargissez les filtres ou cherchez un autre mot.</p>
             <div class="row-center">
-              <a class="btn btn-primary" href="/membres">Tout afficher</a>
+              <a class="btn btn-primary" href="/amis">Tout afficher</a>
             </div>
           </div>
         )}

@@ -5,7 +5,7 @@
  * efface la valeur en base.
  */
 import type { AmiPrive } from '../lib/amis';
-import type { Canal } from '../lib/donnees';
+import type { Porte } from '../lib/donnees';
 import {
   RESEAUX, reseauCourt, CAUSES, POSTURES, COMPETENCES, PRATIQUES, LANGUES, LIEUX,
   MAX_RAISON, MAX_INGREDIENTS, MAX_REFERENCES, SLACK_CANAL_NOM,
@@ -15,7 +15,7 @@ import { tl } from '../i18n/listes';
 
 export interface Props {
   ami?: AmiPrive;
-  portes: Canal[];
+  portes: Porte[];
   locale: Locale;
   action: string;
 }

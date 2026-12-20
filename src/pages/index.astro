@@ -36,7 +36,7 @@ const banc = Array.from({ length: 16 }, (_, i) => {
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="/commencer">Déposer mes offres</a>
-          <a class="btn btn-secondary" href="/membres">Rencontrer les amis</a>
+          <a class="btn btn-secondary" href="/amis">Rencontrer les amis</a>
           <a class="btn btn-ghost" href="/offres">Voir les offres →</a>
         </div>
       </div>
@@ -69,9 +69,9 @@ const banc = Array.from({ length: 16 }, (_, i) => {
         <div class="parc card">
           <h3>🌊 Vous cherchez une compétence ou vous montez un projet</h3>
           <ol class="etapes">
-            <li><b>① Explorez</b> <a href="/membres">les fiches des amis</a> (filtres par compétence, posture, cause) ou <a href="/offres">les offres et services</a>.</li>
+            <li><b>① Explorez</b> <a href="/amis">les fiches des amis</a> (filtres par compétence, posture, cause) ou <a href="/offres">les offres et services</a>.</li>
             <li><b>② Contactez en direct</b> : chaque fiche porte son moyen de contact. Vous écrivez directement à la personne.</li>
-            <li><b>③ Montez des projets à plusieurs</b> : réunissez des offres complémentaires et proposez-les ensemble, portées par la structure de l'un d'entre vous. Vous pouvez aussi présenter certaines offres sur votre propre site grâce au <a href="/canaux">flux de données</a> : partagez d'abord votre intention sur <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>, puis convenez-en avec les personnes concernées.</li>
+            <li><b>③ Montez des projets à plusieurs</b> : réunissez des offres complémentaires et proposez-les ensemble, portées par la structure de l'un d'entre vous. Vous pouvez aussi présenter certaines offres sur votre propre site grâce au <a href="/portes">flux de données</a> : partagez d'abord votre intention sur <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>, puis convenez-en avec les personnes concernées.</li>
           </ol>
           <p class="parc-why"><b>Ce que vous y gagnez :</b> un accès rapide aux compétences des amis du 47, décrites par les personnes elles-mêmes.</p>
         </div>
@@ -93,7 +93,7 @@ const banc = Array.from({ length: 16 }, (_, i) => {
         <h2>Des offres proches, des regards différents</h2>
         <p>
           Plusieurs personnes peuvent proposer des offres voisines. Chaque fiche présente la
-          raison d'être et la façon de faire propres à la personne, ce qui aide à choisir. <a href="/membres">Les rencontrer →</a>
+          raison d'être et la façon de faire propres à la personne, ce qui aide à choisir. <a href="/amis">Les rencontrer →</a>
         </p>
       </div>
       <div class="pilier">
@@ -104,7 +104,7 @@ const banc = Array.from({ length: 16 }, (_, i) => {
           commence par un partage d'intention et se fait avec l'accord des personnes concernées.
           Par exemple, un collectif qui a envie de travailler avec trois personnes partage son
           intention de présenter leurs offres sur son site, puis en convient avec elles.
-          <a href="/canaux">Comment faire →</a>
+          <a href="/portes">Comment faire →</a>
         </p>
       </div>
     </div>

@@ -1,14 +1,16 @@
 import { defineConfig } from 'astro/config';
 import netlify from '@astrojs/netlify';
 
-// Rendu hybride : les pages de contenu sont pré-rendues (statiques) ;
-// le catalogue frais et les 3 routes API déclarent `export const prerender = false`
-// pour tourner en Function serverless (lecture Airtable à la requête, cache 60 s).
+// Rendu hybride : les pages qui lisent la base déclarent `export const prerender = false`
+// et tournent en fonction Netlify (lecture Airtable à la requête, cache de 60 s).
 export default defineConfig({
   site: 'https://le-vivier-47.netlify.app',
   output: 'hybrid',
   // Anciennes adresses : les formulaires de la v3 mènent au nouveau parcours.
   redirects: {
+    '/membres': '/amis',
+    '/canaux': '/portes',
+    '/api/membres.json': '/api/amis.json',
     '/proposer': '/commencer',
     '/rejoindre': '/commencer',
     '/merci': '/modifier',

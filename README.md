@@ -1,77 +1,92 @@
-# Le Vivier · les propositions des membres du 47
+# Le Vivier du 47
 
-Catalogue **brut** des propositions des membres du 47 : un backend commun (Airtable),
-une interface neutre de saisie et de consultation (ce site), et des **canaux** qui
-construisent leurs vitrines par-dessus via un flux JSON public.
-Pas de vitrine au premier niveau, pas de validation à l'entrée : la gouvernance passe
-par le **partage d'intention** sur Slack (#47-gt-catalogue-des-offres).
+Les offres et services des amis du 47, rassemblés au même endroit : chacun dépose sa fiche
+et ses offres, elles sont en ligne tout de suite, et chacun revient les modifier quand il
+veut avec son lien personnel.
 
-- Production : https://le-vivier-47.netlify.app
-- Données : base Airtable « Le 47 : Offres & Membres » `appjrK77qMEmaqHZm`
-- Dépôt : https://github.com/odierludofablab/le-47-en-mouvement (Netlify déploie `main`)
+- Site : https://le-vivier-47.netlify.app
+- Journal de la version en cours : [HANDOFF.md](HANDOFF.md)
+- Design et création : Ludofablab · Partenaire : ADNV
+
+## Comment ça marche
+
+- **Une fiche, un e-mail, une clé.** Pas de compte, pas de mot de passe. À la création de
+  sa fiche, la personne reçoit par e-mail un lien personnel (`/ma-fiche?k=<clé>`). Ce lien
+  ouvre sa fiche et ses offres. Il se redemande à tout moment sur `/modifier`.
+- **Publication directe.** Une offre déposée est en ligne tout de suite. La modération se
+  fait après, en décochant une case dans Airtable ; rien n'est jamais supprimé.
+- **Les portes d'entrée.** Un collectif peut présenter certaines offres sur son propre
+  site, à partir du flux JSON public, après un partage d'intention et avec l'accord des
+  personnes (`/portes`).
+
+## Adresses
+
+| Adresse | Rôle |
+|---|---|
+| `/` | Accueil |
+| `/amis` | Les amis du 47 |
+| `/offres` | Les offres et services |
+| `/commencer` | Créer sa fiche (2 minutes, sans compte) |
+| `/modifier` | Recevoir son lien personnel par e-mail |
+| `/ma-fiche?k=` | Sa fiche et ses offres |
+| `/mes-offres/nouvelle?k=`, `/mes-offres/<id>?k=` | Déposer ou modifier une offre |
+| `/intentions` | Les partages d'intention |
+| `/portes` | Les portes d'entrée et le flux de données |
+| `/api/offres.json`, `/api/amis.json` | Flux public, lecture seule, `?porte=<slug>` |
+| `/api/photo/<id>` | Portrait d'une personne (redirection vers Airtable) |
+
+Les anciennes adresses (`/membres`, `/canaux`, `/proposer`, `/rejoindre`,
+`/api/membres.json`) redirigent en 301 (`astro.config.mjs`).
 
 ## Architecture
 
-Astro 4 (rendu hybride) + adaptateur Netlify. Les pages de contenu sont statiques ;
-le catalogue, l'annuaire, la gouvernance et les API tournent en Functions (lecture
-Airtable à la requête, cache 60 s : un nouveau dépôt apparaît sans redéploiement).
+- **Astro 4**, sortie `hybrid`, adaptateur **Netlify**. Les pages qui lisent la base sont
+  rendues à la demande (`export const prerender = false`).
+- **Airtable** : base `appjrK77qMEmaqHZm`, lue et écrite côté serveur uniquement.
+- **Brevo** : e-mails transactionnels (lien personnel, bienvenue, notifications).
 
-| Route | Rôle |
-|---|---|
-| `/` | le projet et ses trois principes (entrée libre, diversité, construire par-dessus) |
-| `/membres` | l'annuaire : la matrice des compétences (filtres catégories / postures / causes) |
-| `/offres` | le catalogue brut (filtres postures / publics / formats, tri alphabétique, pas de montants) |
-| `/proposer` | fiche membre complète + dépôt d'offre, **publication directe** |
-| `/rejoindre` | fiche membre seule (création ou mise à jour par email) |
-| `/intentions` | la gouvernance : partage d'intention + registre public (table Airtable) |
-| `/canaux` | les canaux déclarés + documentation du flux JSON |
-| `/api/offres.json`, `/api/membres.json` | flux publics en lecture seule (CORS ouvert, consentements filtrés) |
+```
+src/lib/airtable.ts    accès bas niveau à la base, et jeu de démonstration en mémoire
+src/lib/donnees.ts     lectures et écritures métier (fiches, offres, portes, intentions)
+src/lib/amis.ts        une fiche : champs publics (liste blanche) et champs privés
+src/lib/offres.ts      une offre
+src/lib/flux.ts        ce que le flux JSON public contient, champ par champ
+src/lib/theme.ts       listes de choix : toute valeur écrite est vérifiée contre elles
+src/lib/formulaire.ts  lecture et contrôle des formulaires
+src/lib/cle.ts         clé de modification (32 caractères tirés au hasard)
+src/lib/brevo.ts       envoi des e-mails ; src/lib/emails.ts : leurs textes
+src/i18n/              dictionnaires des textes visibles
+src/pages/api/         fiche, offre, lien, flux JSON, photo
+```
 
-Tout le site est en `noindex` tant que la visibilité n'a pas été décidée collectivement
-(voir `src/layouts/Base.astro`).
+## Données
 
-## Données (Airtable, plan Free)
+| Table Airtable | Rôle | Règle de visibilité |
+|---|---|---|
+| Amis du 47 | une fiche par personne | `Fiche visible sur le site` |
+| Offres 47 | les offres, liées à une fiche par `Prestataire` | `Visible` |
+| Partages d'intention | qui souhaite reprendre quelles offres | `Visible sur le site` |
+| Canaux | les portes d'entrée | `Visible sur le site` |
+| Relecteurs | relecture des traductions | jamais publiée |
 
-4 tables dans `appjrK77qMEmaqHZm` :
-- **Membres 47** `tblU63chqIt7Kw57c` : identité (CDC bloc ①), compétences (bloc ② :
-  6 catégories + sous-catégories conditionnelles), singularité (raison d'être,
-  ingrédients, références), opt-ins (`Fiche visible sur le site`, `Email visible`),
-  `Partage d'intention fait` (déclaratif). Clé d'unicité : l'email (upsert serveur).
-- **Offres 47** `tblBqEsihZZ18JX6y` : bloc ③ du CDC (postures de l'offre + champs
-  conditionnels coaching / soin / modalités, publics, format, type de tarification).
-  Une offre déposée reçoit `Statut = ✅ Validée` (publication directe) ; pour masquer :
-  repasser en `📋 Brouillon` dans Airtable.
-- **Partages d'intention** `tblHZ2qtWWdHe9E8M` et **Canaux** `tblS59xhmgmTr8rgk` :
-  affichés sur le site quand `Visible sur le site` est coché.
+Le flux public ne contient jamais la clé de modification, ni un e-mail sans « Email
+visible », ni une fiche ou une offre non visible. Le code ne supprime et ne renomme aucun
+champ. La liste des champs hérités que le code ne lit plus est dans [HANDOFF.md](HANDOFF.md).
 
-Les noms de champs contenant un tiret cadratin (`Compétences — catégories`,
-`RGPD — date`…) sont des clés de jointure : ne jamais les renommer.
-Les limites de caractères du CDC (titre 250, sous-titre 300, description 3000)
-sont appliquées par le formulaire web (Airtable ne sait pas le faire).
+## Variables d'environnement
 
-### Reste à migrer (étapes 4-5 du chantier, après retours MOA)
-- Champs hérités v1 encore présents (lus en repli, plus écrits) : `Réseau`, `Famille`,
-  `Format`, `Publics`, prix ×3, `Note tarifaire`, `Bénéfices`, `Visuel`, `Page détail`,
-  `Thématique`, `Field 9`, `Statut de validation`. À supprimer une fois les offres migrées.
-- Supprimer les 5 offres et 5 membres `[EXEMPLE]` avant le lancement réel.
-- Activer les notifications Airtable « nouveau dépôt » (modération a posteriori).
+Voir [.env.example](.env.example). Les secrets (`AIRTABLE_TOKEN`, `BREVO_API_KEY`,
+`ADMIN_KEY`) vivent uniquement dans Netlify, côté serveur.
 
-## Variables d'environnement (Netlify)
-
-- `AIRTABLE_TOKEN` (secret) : PAT avec lecture/écriture sur la base 47 uniquement.
-  Sans token, le site sert des fixtures de démonstration.
-- Optionnels : `AIRTABLE_47_BASE`, `AIRTABLE_MEMBRES_TABLE`, `AIRTABLE_OFFRES47_TABLE`,
-  `AIRTABLE_INTENTIONS_TABLE`, `AIRTABLE_CANAUX_TABLE` (les IDs ci-dessus par défaut).
-
-## Développer, reprendre
+## Développer
 
 ```bash
 npm install
-npm run dev     # http://localhost:4321 (fixtures sans token)
-npm run build   # build de production (identique au build Netlify)
+npm run dev      # http://localhost:4321
+npm run build
 ```
 
-Le code utile tient dans `src/lib` (taxonomies du CDC dans `theme.ts`, client Airtable
-dans `airtable.ts`, lecture des formulaires dans `formulaire.ts`) et `src/pages`.
-Pour qu'une personne de plus puisse reprendre : accès au dépôt GitHub, au site Netlify
-et à la base Airtable : rien d'autre.
+Sans `AIRTABLE_TOKEN`, le site tourne en **mode démonstration** : trois fiches d'exemple en
+mémoire, en lecture et en écriture, rien n'est envoyé à Airtable. Sans `BREVO_API_KEY`,
+aucun e-mail ne part : le message est écrit dans la console (et le lien personnel s'affiche
+à l'écran tant qu'Airtable n'est pas branché non plus).

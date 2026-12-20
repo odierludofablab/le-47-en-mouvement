@@ -26,8 +26,11 @@ export interface Offre {
   structure: string;
   /** adresse d'une image, facultative */
   visuel: string | null;
-  /** id de la fiche liée, seulement si cette fiche est visible */
-  membreId: string | null;
+  /** id et slug de la fiche liée, seulement si cette fiche est visible */
+  amiId: string | null;
+  amiSlug: string | null;
+  /** slugs des portes d'entrée de la personne (filtre ?porte= du flux) */
+  portes: string[];
   /** prénom et nom de la personne qui porte l'offre */
   prestataire: string;
   prenom: string;
@@ -73,7 +76,9 @@ export function lireOffre(rec: Rec, ami: AmiPrive | undefined): Offre {
     langue: s(f["Langue de l'offre"]) || null,
     structure: s(f["Structure qui porte l'offre"]),
     visuel: urlImage(s(f['Visuel'])),
-    membreId: ami?.visible ? ami.id : null,
+    amiId: ami?.visible ? ami.id : null,
+    amiSlug: ami?.visible ? ami.slug : null,
+    portes: ami?.portes.map((p) => p.slug) ?? [],
     prestataire: ami?.nomComplet ?? '',
     prenom: ami?.prenom ?? '',
     accent: ami?.accent ?? personAccent(rec.id),

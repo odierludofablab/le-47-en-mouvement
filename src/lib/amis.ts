@@ -6,7 +6,7 @@
  *  - `AmiPrive` : la fiche complète, réservée au serveur (formulaire pré-rempli).
  */
 import type { Rec } from './airtable';
-import { personAccent, categorieCourte, reseauCourt, COMPETENCES, type Accent } from './theme';
+import { personAccent, categorieCourte, reseauCourt, reseauActuel, COMPETENCES, type Accent } from './theme';
 
 export interface CompetenceAffichee {
   categorie: string;
@@ -36,6 +36,12 @@ export interface Ami {
   references: string;
   langues: string[];
   lieux: string[];
+  /** portes d'entrée choisies par la personne, parmi celles qui sont affichées */
+  portes: { slug: string; nom: string }[];
+  /** vrai si un portrait est joint (servi par /api/photo/<id>) */
+  aPhoto: boolean;
+  /** date de dernière mise à jour de la fiche (AAAA-MM-JJ), si connue */
+  maj: string | null;
   nbOffres: number;
   accent: Accent;
 }
@@ -91,7 +97,8 @@ export function lireAmi(rec: Rec): AmiPrive {
     .split('\n')
     .map((l) => l.replace(/^[-•·*]\s*/, '').trim())
     .filter(Boolean);
-  const reseaux = arr(f['Réseaux']);
+  const reseaux = [...new Set(arr(f['Réseaux']).map(reseauActuel))];
+  const photos = f['Photo'];
 
   return {
     id: rec.id,
@@ -113,6 +120,9 @@ export function lireAmi(rec: Rec): AmiPrive {
     references: s(f['Références phares']),
     langues: arr(f['Langues']),
     lieux: arr(f["Où j'interviens"]),
+    portes: [],
+    aPhoto: Array.isArray(photos) && photos.length > 0,
+    maj: s(f['Dernière mise à jour']).slice(0, 10) || null,
     nbOffres: 0,
     accent: personAccent(emailPrive || nomComplet),
     cle: s(f['Clé de modification']),
@@ -134,7 +144,7 @@ export function versPublic(a: AmiPrive): Ami {
     metier: a.metier, email: a.email, reseaux: a.reseaux, reseauxCourts: a.reseauxCourts,
     causes: a.causes, postures: a.postures, competences: a.competences, categories: a.categories,
     pratiques: a.pratiques, raison: a.raison, ingredients: a.ingredients, references: a.references,
-    langues: a.langues, lieux: a.lieux,
+    langues: a.langues, lieux: a.lieux, portes: a.portes, aPhoto: a.aPhoto, maj: a.maj,
     nbOffres: a.nbOffres, accent: a.accent,
   };
 }

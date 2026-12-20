@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import FicheForm from '../components/FicheForm.astro';
 import FormScripts from '../components/FormScripts.astro';
-import { getCanauxVisibles } from '../lib/donnees';
+import { getPortesVisibles } from '../lib/donnees';
 import { hasAirtable } from '../lib/airtable';
 import { SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
 import { useT, localeDe, chemin, type Cle } from '../i18n';
@@ -11,7 +11,7 @@ export const prerender = false;
 
 const locale = localeDe(Astro);
 const t = useT(locale);
-const portes = await getCanauxVisibles();
+const portes = await getPortesVisibles();
 const code = Astro.url.searchParams.get('error');
 const ERREURS: Record<string, Cle> = {
   champs: 'erreur.champs', rgpd: 'erreur.rgpd', format: 'erreur.format', trop: 'erreur.trop', serveur: 'erreur.serveur',

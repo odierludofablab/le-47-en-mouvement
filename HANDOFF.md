@@ -6,7 +6,7 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 
 - Site : https://le-vivier-47.netlify.app
 - Dépôt : `odierludofablab/le-47-en-mouvement`
-- Base Airtable : « Le 47 : Offres & Membres » `appjrK77qMEmaqHZm`
+- Base Airtable : `appjrK77qMEmaqHZm`
 
 ## État des lots
 
@@ -14,7 +14,7 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 |---|---|---|
 | 1 | Urgences : menu mobile, consentement, prénom et nom, état vide, tournures | fait |
 | 2 | Lien personnel par e-mail (Brevo), `/commencer`, `/ma-fiche`, `/mes-offres` | fait |
-| 4 | Vocabulaire et schéma : `/amis`, `/portes`, clés JSON, champs hérités | à faire |
+| 4 | Vocabulaire et schéma : `/amis`, `/portes`, clés JSON, champs hérités | fait |
 | 3 | Pages par personne et par offre, cartes, filtres, photo, portes | à faire |
 | 5 | Quatre langues | à faire |
 | 6 | Compteurs, « Les coulisses », export | à faire |
@@ -109,6 +109,58 @@ Décisions prises :
 - La limite de 10 minutes s'applique aussi à l'envoi déclenché depuis /commencer (e-mail connu).
 - Pages personnelles : `Cache-Control: no-store` et `Referrer-Policy: no-referrer`.
 
+## Lot 4 : vocabulaire et schéma (20/12/2026)
+
+Fait :
+- **Adresses.** `/membres` → `/amis`, `/canaux` → `/portes`, `/api/membres.json` →
+  `/api/amis.json` (301, `astro.config.mjs`). Tous les liens internes suivent.
+- **Flux JSON** (`src/lib/flux.ts`, construit champ par champ) :
+  - `/api/amis.json` : la liste s'appelle `amis` (ex `membres`). Nouveaux champs `langues`
+    (codes `fr`, `en`, `vi`, `id`, sinon `autre`), `lieux`, `portes` (`{slug, nom}`),
+    `photo` (adresse `/api/photo/<id>` si la fiche a une photo, sinon `null`), `page`, `maj`.
+  - `/api/offres.json` : `amiId` (ex `membreId`), `langue` (code), `structure`, `portes`
+    (slugs des portes de la personne), `page`.
+  - `membreId` reste servi en double de `amiId` **pendant une version** (déprécié, documenté
+    sur `/portes`). À retirer à la version suivante.
+  - `?porte=<slug>` sur les deux flux.
+- **`/api/photo/<id>?w=`** : redirection 302 vers l'adresse temporaire d'Airtable (vignette
+  « large » jusqu'à 512 px, image entière au-delà), gardée 30 minutes, seulement pour une
+  fiche visible. L'affichage des photos arrive au lot 3.
+- **`theme.ts`** : « Amis du 47 (ADNV, i-WE, IROCO…) », listes `LANGUES`, `LIEUX`,
+  `LANGUES_OFFRE`, correspondances `LANGUE_PAR_CODE` / `CODE_PAR_LANGUE`.
+- **`/portes`** : la page reprend /canaux, liste les portes d'entrée visibles (actives puis
+  en projet) et documente le flux avec ses nouvelles clés.
+- README, `package.json` (description, version 4.0.0) et `.env.example` (ajout de
+  `ADMIN_KEY` et `RELECTURE_DOC_URL`) au vocabulaire du Vivier.
+
+Vérifié en local : les cinq anciennes adresses répondent 301 ; les flux sortent les nouvelles
+clés ; `?porte=le-47-paris` ne garde que la fiche et l'offre rattachées ; aucune clé ni
+e-mail privé dans les flux ; aucun « membres » ni tiret long dans le texte visible des pages.
+
+### Champs que le code ne lit plus et n'écrit plus
+
+Vérifié par recherche dans `src/`. Ils peuvent être supprimés dans Airtable **après** la mise
+en ligne de ce lot et un export de sauvegarde (le code, lui, ne supprime rien) :
+
+- **Amis du 47** : `Réseau`, `Statut de validation`, `Field 9`.
+- **Offres 47** : `Statut`, `Thématique`, `Réseau`, `Famille`, `Format`, `Publics`,
+  `Prix fixe (€)`, `Prix plancher (€)`, `Prix plafond (€)`, `Note tarifaire`, `Bénéfices`,
+  `Page détail`, et le lookup `Prestataire (nom)` (le nom est lu par le lien `Prestataire`).
+
+Toujours lus : `Statut` des tables **Canaux** et **Partages d'intention** (ce n'est pas le
+même champ que le `Statut` des offres).
+
+Décisions prises :
+- **Choix « Collectifs 47 (…) »** du champ `Réseaux` : le code écrit désormais « Amis du 47
+  (ADNV, i-WE, IROCO…) » et affiche l'ancien libellé sous le nouveau nom (`reseauActuel`).
+  Tant que le choix n'est pas renommé dans Airtable, `typecast` créerait un second choix à
+  la première écriture : **renommer le choix au moment de la mise en ligne** (voir plus bas).
+- Les noms des variables d'environnement `AIRTABLE_MEMBRES_TABLE` et `AIRTABLE_CANAUX_TABLE`
+  sont gardés (ce sont ceux du brief et de Netlify) ; la table Airtable « Canaux » garde son nom.
+- `page` pointe vers `/amis#<id>` et `/offres#<id>` en attendant les pages du lot 3.
+- `portes` d'une offre = les portes de la personne qui la porte (il n'y a pas de lien
+  offre → porte dans la base).
+
 ## Actions manuelles (Ludo)
 
 Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
@@ -120,3 +172,11 @@ Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
    règle lue depuis le lot 1.
 4. Après la mise en ligne : envoyer leur lien à Valérie, Mathieu, Alexandra, Stéphane,
    Morgane et Adrien depuis `/modifier`.
+
+À faire **au moment de mettre le lot 4 en ligne** :
+5. **Airtable, champ `Réseaux`** (table Amis du 47) : renommer le choix « Collectifs 47 (…) »
+   en « Amis du 47 (ADNV, i-WE, IROCO…) », à l'identique.
+6. **Airtable, table Canaux** : cocher « Visible sur le site » sur les portes à afficher.
+7. **Airtable** : après un export de sauvegarde, supprimer les champs hérités listés au lot 4.
+8. Prévenir les sites qui lisent le flux : `membres` devient `amis`, `membreId` devient `amiId`
+   (l'ancien nom reste servi une version).

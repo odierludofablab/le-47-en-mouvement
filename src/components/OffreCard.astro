@@ -19,8 +19,8 @@ const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.mod
     {offre.sousTitre && <p class="offre-sub">{offre.sousTitre}</p>}
     {offre.prestataire && (
       <p class="offre-qui">
-        par {offre.membreId
-          ? <a href={`/membres#${offre.membreId}`}>{offre.prestataire}</a>
+        par {offre.amiId
+          ? <a href={`/amis#${offre.amiId}`}>{offre.prestataire}</a>
           : <span>{offre.prestataire}</span>}
       </p>
     )}
@@ -50,9 +50,9 @@ const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.mod
       </details>
     )}
 
-    {offre.membreId && (
+    {offre.amiId && (
       <p class="offre-actions">
-        <a class="btn btn-secondary" href={`/membres#${offre.membreId}`}>Voir sa fiche</a>
+        <a class="btn btn-secondary" href={`/amis#${offre.amiId}`}>Voir sa fiche</a>
       </p>
     )}
   </div>

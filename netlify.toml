@@ -1,4 +1,4 @@
-# Configuration Netlify — le-47-en-mouvement
+# Configuration Netlify : Le Vivier du 47 (dépôt le-47-en-mouvement)
 # Le build Astro + l'adaptateur @astrojs/netlify produisent les Functions serverless.
 
 [build]

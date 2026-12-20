@@ -1,9 +1,9 @@
 /**
- * Référentiel Le Vivier : taxonomies du CDC « Catalogue offres des membres du 47 »
- * (remarques Corinne & Valérie sur le prototype, nov. 2026) + liens de gouvernance.
+ * Référentiel du Vivier : listes de choix du cahier des charges (Corinne et Valérie,
+ * nov. 2026) et liens de gouvernance.
  *
  * ⚠️ Les libellés doivent correspondre EXACTEMENT aux choix des champs Airtable
- * de la base « Le 47 : Offres & Membres » (appjrK77qMEmaqHZm). Les noms de champs
+ * de la base du Vivier (appjrK77qMEmaqHZm). Les noms de champs
  * contenant un tiret cadratin (« Compétences — catégories », « RGPD — date »…)
  * sont des clés de jointure : ne jamais les renommer.
  */
@@ -23,7 +23,7 @@ export const SLACK_INVITE_URL =
 // ── Bloc Identité ─────────────────────────────────────────────────────
 export const RESEAUX = [
   'Freelances',
-  'Collectifs 47 (ADNV, i-WE, IROCO…)',
+  'Amis du 47 (ADNV, i-WE, IROCO…)',
   'Réseaux des anciens : Ecole & Entreprises (CAC 40, CGE, IFS, etc.)',
   'Incubateurs & Accélérateurs (Agoranov, Makesense, Paris & Co, Station F, etc.)',
   'Associations & ESS (Fresque du climat, 2030 Glorieuses, Ticket For Change, etc.)',
@@ -35,7 +35,7 @@ export const RESEAUX = [
 /** Libellé court des réseaux (affichage chips et filtres). */
 export const RESEAU_COURT: Record<string, string> = {
   'Freelances': 'Freelances',
-  'Collectifs 47 (ADNV, i-WE, IROCO…)': 'Collectifs 47',
+  'Amis du 47 (ADNV, i-WE, IROCO…)': 'Amis du 47',
   'Réseaux des anciens : Ecole & Entreprises (CAC 40, CGE, IFS, etc.)': 'Réseaux des anciens',
   'Incubateurs & Accélérateurs (Agoranov, Makesense, Paris & Co, Station F, etc.)': 'Incubateurs & Accélérateurs',
   'Associations & ESS (Fresque du climat, 2030 Glorieuses, Ticket For Change, etc.)': 'Associations & ESS',
@@ -43,6 +43,13 @@ export const RESEAU_COURT: Record<string, string> = {
   'Territoires & Service Public (AATF, 2ACT, ACTAS, ANCTS, AITF, AMF, CNFPT, etc.)': 'Territoires & Service Public',
   'Autres': 'Autres',
 };
+/** Ancien libellé du choix (avant la v4), reconnu à la lecture tant qu'il traîne en base. */
+const RESEAU_ANCIEN: Record<string, string> = {
+  'Collectifs 47 (ADNV, i-WE, IROCO…)': 'Amis du 47 (ADNV, i-WE, IROCO…)',
+};
+export function reseauActuel(r: string): string {
+  return RESEAU_ANCIEN[r] ?? r;
+}
 export function reseauCourt(r: string): string {
   return RESEAU_COURT[r] ?? r;
 }
@@ -168,6 +175,9 @@ export const LIEUX = ['Paris et Île-de-France', 'France', 'Vietnam', 'Indonési
 export const LANGUES_OFFRE = ['Français', 'Anglais', 'Vietnamien', 'Indonésien'] as const;
 /** Code de langue des pages ↔ libellé écrit dans Airtable. */
 export const LANGUE_PAR_CODE: Record<string, string> = { fr: 'Français', en: 'Anglais', vi: 'Vietnamien', id: 'Indonésien' };
+export const CODE_PAR_LANGUE: Record<string, string> = Object.fromEntries(
+  Object.entries(LANGUE_PAR_CODE).map(([code, libelle]) => [libelle, code]),
+);
 
 // ── Limites de caractères (CDC) : appliquées par le formulaire web ────
 export const MAX_TITRE = 250;

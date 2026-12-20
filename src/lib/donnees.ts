@@ -7,7 +7,7 @@
  * Publication directe : une offre déposée reçoit `Visible` aussitôt, personne ne valide.
  */
 import { lister, lire, lireParIds, creer, modifier, hasAirtable, echapper, type Rec } from './airtable';
-import { lireAmi, versPublic, poserSlugs, type Ami, type AmiPrive } from './amis';
+import { lireAmi, versPublic, poserSlugs, slugifier, type Ami, type AmiPrive } from './amis';
 import { lireOffre, prestataireId, type Offre, type OffrePrivee } from './offres';
 import { genererCle, estCle, memeCle } from './cle';
 
@@ -21,6 +21,7 @@ const frais = <T>(c: Cache<T> | null): T | null => (c && Date.now() - c.at < TTL
 export interface Vivier {
   amis: Ami[];
   offres: Offre[];
+  portes: Porte[];
   source: Source;
 }
 let cacheVivier: Cache<Vivier> | null = null;
@@ -33,12 +34,20 @@ export async function getVivier(): Promise<Vivier> {
   const hit = frais(cacheVivier);
   if (hit) return hit;
   try {
-    const [recAmis, recOffres] = await Promise.all([
+    const [recAmis, recOffres, portes] = await Promise.all([
       lister('amis'),
       lister('offres', { formule: '{Visible}=TRUE()', filtre: (r) => r.fields['Visible'] === true }),
+      getPortesVisibles(),
     ]);
     const tous = recAmis.map(lireAmi);
     poserSlugs(tous);
+    const porteParId = new Map(portes.map((p) => [p.id, p]));
+    for (const a of tous) {
+      a.portes = a.portesIds.flatMap((id) => {
+        const p = porteParId.get(id);
+        return p ? [{ slug: p.slug, nom: p.nom }] : [];
+      });
+    }
     const parId = new Map(tous.map((a) => [a.id, a]));
 
     const offres = recOffres
@@ -53,17 +62,17 @@ export async function getVivier(): Promise<Vivier> {
       .map(versPublic)
       .sort((a, b) => a.nomComplet.localeCompare(b.nomComplet, 'fr'));
 
-    const data: Vivier = { amis, offres, source: hasAirtable() ? 'airtable' : 'demo' };
+    const data: Vivier = { amis, offres, portes, source: hasAirtable() ? 'airtable' : 'demo' };
     cacheVivier = { at: Date.now(), data };
     return data;
   } catch (err) {
     console.error('[vivier] lecture échouée, repli sur le dernier état connu :', err);
     if (cacheVivier) return cacheVivier.data;
-    return { amis: [], offres: [], source: hasAirtable() ? 'airtable' : 'demo' };
+    return { amis: [], offres: [], portes: [], source: hasAirtable() ? 'airtable' : 'demo' };
   }
 }
 
-// ── Gouvernance : intentions & canaux ─────────────────────────────────
+// ── Gouvernance : intentions et portes d'entrée ─────────────────────────────────
 export interface Intention {
   id: string;
   objet: string;
@@ -107,8 +116,11 @@ export async function getIntentionsVisibles(): Promise<Intention[]> {
   }
 }
 
-export interface Canal {
+/** Une porte d'entrée : un site partenaire qui reprend des offres (table « Canaux »). */
+export interface Porte {
   id: string;
+  /** adresse de la page : /portes/<slug> */
+  slug: string;
   nom: string;
   porteur: string;
   ligne: string;
@@ -117,16 +129,23 @@ export interface Canal {
   statut: string;
   contact: string | null;
 }
-let cacheCanaux: Cache<Canal[]> | null = null;
+let cachePortes: Cache<Porte[]> | null = null;
+const ORDRE_STATUT = ['Actif', 'En projet'];
+const rang = (statut: string) => {
+  const i = ORDRE_STATUT.indexOf(statut);
+  return i === -1 ? ORDRE_STATUT.length : i;
+};
 
-export async function getCanauxVisibles(): Promise<Canal[]> {
-  const hit = frais(cacheCanaux);
+/** Les portes cochées « Visible sur le site », hors portes fermées : actives d'abord, puis en projet. */
+export async function getPortesVisibles(): Promise<Porte[]> {
+  const hit = frais(cachePortes);
   if (hit) return hit;
   try {
     const recs = await lister('canaux', visibleSurLeSite);
     const data = recs
       .map((r) => ({
         id: r.id,
+        slug: slugifier(str(r.fields['Nom'])) || r.id.toLowerCase(),
         nom: str(r.fields['Nom']),
         porteur: str(r.fields['Porteur']),
         ligne: str(r.fields['Ligne éditoriale']),
@@ -135,12 +154,13 @@ export async function getCanauxVisibles(): Promise<Canal[]> {
         statut: str(r.fields['Statut']),
         contact: str(r.fields['Contact']) || null,
       }))
-      .filter((k) => k.nom);
-    cacheCanaux = { at: Date.now(), data };
+      .filter((p) => p.nom && p.statut !== 'Fermé')
+      .sort((a, b) => rang(a.statut) - rang(b.statut) || a.nom.localeCompare(b.nom, 'fr'));
+    cachePortes = { at: Date.now(), data };
     return data;
   } catch (err) {
-    console.error('[vivier] lecture canaux échouée :', err);
-    return cacheCanaux?.data ?? [];
+    console.error('[vivier] lecture des portes échouée :', err);
+    return cachePortes?.data ?? [];
   }
 }
 

@@ -1,22 +1,26 @@
 import type { APIRoute } from 'astro';
 import { getVivier } from '../../lib/donnees';
+import { offrePourFlux, reponseJson } from '../../lib/flux';
+import { siteUrl } from '../../lib/emails';
 
 export const prerender = false;
 
 /**
  * GET /api/offres.json : le flux public des offres (lecture seule, CORS ouvert).
  * Ne sort que les offres dont « Visible » est coché, sans aucun champ interne.
+ * `?porte=<slug>` ne garde que les offres des personnes rattachées à cette porte d'entrée.
  * Reprendre des offres sur un autre site suppose un partage d'intention et
- * l'accord des personnes concernées (voir /canaux).
+ * l'accord des personnes concernées (voir /portes).
  */
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ request, url }) => {
   const { offres, source } = await getVivier();
-  return new Response(JSON.stringify({ ok: true, source, count: offres.length, offres }, null, 2), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'public, max-age=60, s-maxage=60',
-    },
+  const porte = url.searchParams.get('porte');
+  const choisies = porte ? offres.filter((o) => o.portes.includes(porte)) : offres;
+  const origine = siteUrl(request);
+  return reponseJson({
+    ok: true,
+    source,
+    count: choisies.length,
+    offres: choisies.map((o) => offrePourFlux(o, origine)),
   });
 };
