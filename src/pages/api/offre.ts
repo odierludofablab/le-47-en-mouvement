@@ -47,7 +47,7 @@ export const POST: APIRoute = async (ctx) => {
     }
 
     const offre = await creerOffre(ami, fields);
-    await notifierOffre(offre, ami.nomComplet, siteUrl(ctx.request) + '/offres#' + offre.id);
+    await notifierOffre(offre, ami.nomComplet, siteUrl(ctx.request) + '/offres/' + offre.id);
     return vers('/ma-fiche', locale, { k, ok: 'offre', o: offre.id });
   } catch (err) {
     console.error('[offre] écriture échouée :', err);

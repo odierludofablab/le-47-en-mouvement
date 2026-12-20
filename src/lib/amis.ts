@@ -40,6 +40,8 @@ export interface Ami {
   portes: { slug: string; nom: string }[];
   /** vrai si un portrait est joint (servi par /api/photo/<id>) */
   aPhoto: boolean;
+  /** change quand la photo change : sert à renouveler le cache du navigateur */
+  photoV: string;
   /** date de dernière mise à jour de la fiche (AAAA-MM-JJ), si connue */
   maj: string | null;
   nbOffres: number;
@@ -122,6 +124,7 @@ export function lireAmi(rec: Rec): AmiPrive {
     lieux: arr(f["Où j'interviens"]),
     portes: [],
     aPhoto: Array.isArray(photos) && photos.length > 0,
+    photoV: Array.isArray(photos) && photos.length > 0 ? s((photos[0] as { id?: unknown }).id).slice(-6) : '',
     maj: s(f['Dernière mise à jour']).slice(0, 10) || null,
     nbOffres: 0,
     accent: personAccent(emailPrive || nomComplet),
@@ -144,7 +147,7 @@ export function versPublic(a: AmiPrive): Ami {
     metier: a.metier, email: a.email, reseaux: a.reseaux, reseauxCourts: a.reseauxCourts,
     causes: a.causes, postures: a.postures, competences: a.competences, categories: a.categories,
     pratiques: a.pratiques, raison: a.raison, ingredients: a.ingredients, references: a.references,
-    langues: a.langues, lieux: a.lieux, portes: a.portes, aPhoto: a.aPhoto, maj: a.maj,
+    langues: a.langues, lieux: a.lieux, portes: a.portes, aPhoto: a.aPhoto, photoV: a.photoV, maj: a.maj,
     nbOffres: a.nbOffres, accent: a.accent,
   };
 }

@@ -17,17 +17,23 @@ export function codeLangue(libelle: string | null): string | null {
 
 /** Adresse de la page d'une personne et d'une offre sur le site. */
 export function pageAmi(a: { id: string; slug: string }): string {
-  return '/amis#' + a.id;
+  return '/amis/' + a.slug;
 }
 export function pageOffre(o: { id: string }): string {
-  return '/offres#' + o.id;
+  return '/offres/' + o.id;
 }
-export function photoAmi(a: { id: string; aPhoto: boolean }): string | null {
-  return a.aPhoto ? '/api/photo/' + a.id : null;
+/** `largeur` : taille demandée en pixels (le double de la taille affichée, pour les écrans denses). */
+export function photoAmi(a: { id: string; aPhoto: boolean; photoV?: string }, largeur?: number): string | null {
+  if (!a.aPhoto) return null;
+  const q = new URLSearchParams();
+  if (largeur) q.set('w', String(largeur));
+  if (a.photoV) q.set('v', a.photoV);
+  const s = q.toString();
+  return '/api/photo/' + a.id + (s ? '?' + s : '');
 }
 
 export function amiPourFlux(a: Ami, origine: string) {
-  const photo = photoAmi(a);
+  const photo = a.aPhoto ? '/api/photo/' + a.id : null;
   return {
     id: a.id,
     prenom: a.prenom,

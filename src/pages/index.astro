@@ -1,6 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE_NOM, SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
+import { useT, localeDe, chemin } from '../i18n';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300');
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const L = (p: string) => chemin(p, locale);
+// Adresses et noms glissés dans les textes du dictionnaire.
+const liens = {
+  commencer: L('/commencer'), modifier: L('/modifier'), amis: L('/amis'), offres: L('/offres'),
+  portes: L('/portes'), intentions: L('/intentions'), slack: SLACK_CANAL_URL, canal: SLACK_CANAL_NOM,
+};
 
 // Le banc : une nuée de points colorés, un par « personne ». Purement décoratif.
 const banc = Array.from({ length: 16 }, (_, i) => {
@@ -20,24 +33,15 @@ const banc = Array.from({ length: 16 }, (_, i) => {
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow">Le Vivier du 47 · un outil de travail entre nous</p>
-        <h1>Le Vivier<br /><span class="hl">du 47</span></h1>
-        <p class="lead">
-          Le Vivier rassemble les offres et services des amis du 47, pour <b>mieux se
-          connaître</b> et créer des projets ensemble.
-        </p>
-        <p class="hero-txt">
-          Chacun y dépose librement ses offres, puis les met à jour
-          quand il le souhaite. Chaque offre est portée par son auteur, en son nom propre. Chacun
-          peut les consulter pour trouver une compétence, proposer une collaboration ou construire
-          une offre commune, portée par la structure de l'un d'entre eux. Si vous souhaitez
-          présenter certaines offres sur votre propre site, partagez votre intention et
-          convenez-en avec les personnes concernées.
-        </p>
+        <p class="eyebrow">{t('accueil.surtitre')}</p>
+        <h1 set:html={t('accueil.h1.html')} />
+        <p class="lead" set:html={t('accueil.lead.html')} />
+        <p class="hero-txt">{t('accueil.txt1')}</p>
+        <p class="hero-txt">{t('accueil.txt2')}</p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="/commencer">Déposer mes offres</a>
-          <a class="btn btn-secondary" href="/amis">Rencontrer les amis</a>
-          <a class="btn btn-ghost" href="/offres">Voir les offres →</a>
+          <a class="btn btn-primary" href={L('/commencer')}>{t('nav.deposer')}</a>
+          <a class="btn btn-secondary" href={L('/amis')}>{t('accueil.cta.amis')}</a>
+          <a class="btn btn-ghost" href={L('/offres')}>{t('accueil.cta.offres')}</a>
         </div>
       </div>
       <div class="banc" aria-hidden="true">
@@ -53,27 +57,26 @@ const banc = Array.from({ length: 16 }, (_, i) => {
 
   <section class="section-tight" style="background:var(--blanc)">
     <div class="wrap">
-      <p class="eyebrow center">Mode d'emploi</p>
-      <h2 class="center">Deux façons d'utiliser le Vivier</h2>
+      <p class="eyebrow center">{t('accueil.mode.surtitre')}</p>
+      <h2 class="center">{t('accueil.mode.h2')}</h2>
       <div class="parcours">
         <div class="parc card">
-          <h3>🫧 Vous avez des offres à partager</h3>
+          <h3>{t('accueil.partager.h3')}</h3>
           <ol class="etapes">
-            <li><b>⓪ Partagez votre intention</b> sur <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>. C'est notre façon habituelle de décider ensemble : chacun peut poser une question, proposer une amélioration ou exprimer une objection.</li>
-            <li><b>① Créez votre fiche</b> (<a href="/commencer">2 minutes, sans compte</a>) : qui vous êtes, vos causes, vos postures, vos compétences, et ce qui caractérise votre façon de faire.</li>
-            <li><b>② Déposez vos offres</b> (5 minutes chacune) : elles apparaissent aussitôt dans le Vivier, telles que vous les avez écrites.</li>
-            <li><b>③ Revenez quand vous voulez</b>&nbsp;: <a href="/modifier">votre lien personnel</a> ouvre votre fiche. Vous pouvez la retirer à tout moment.</li>
+            <li set:html={t('accueil.partager.1.html', liens)} />
+            <li set:html={t('accueil.partager.2.html', liens)} />
+            <li set:html={t('accueil.partager.3.html', liens)} />
           </ol>
-          <p class="parc-why"><b>Ce que vous y gagnez :</b> les autres amis du 47 découvrent ce que vous savez faire et peuvent vous proposer des projets. L'un d'eux, ou un collectif, peut aussi vous proposer de présenter vos offres sur son site : cela se décide toujours avec vous.</p>
+          <p class="parc-why" set:html={t('accueil.partager.gain.html', liens)} />
         </div>
         <div class="parc card">
-          <h3>🌊 Vous cherchez une compétence ou vous montez un projet</h3>
+          <h3>{t('accueil.chercher.h3')}</h3>
           <ol class="etapes">
-            <li><b>① Explorez</b> <a href="/amis">les fiches des amis</a> (filtres par compétence, posture, cause) ou <a href="/offres">les offres et services</a>.</li>
-            <li><b>② Contactez en direct</b> : chaque fiche porte son moyen de contact. Vous écrivez directement à la personne.</li>
-            <li><b>③ Montez des projets à plusieurs</b> : réunissez des offres complémentaires et proposez-les ensemble, portées par la structure de l'un d'entre vous. Vous pouvez aussi présenter certaines offres sur votre propre site grâce au <a href="/portes">flux de données</a> : partagez d'abord votre intention sur <a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM}</a>, puis convenez-en avec les personnes concernées.</li>
+            <li set:html={t('accueil.chercher.1.html', liens)} />
+            <li set:html={t('accueil.chercher.2.html', liens)} />
+            <li set:html={t('accueil.chercher.3.html', liens)} />
           </ol>
-          <p class="parc-why"><b>Ce que vous y gagnez :</b> un accès rapide aux compétences des amis du 47, décrites par les personnes elles-mêmes.</p>
+          <p class="parc-why" set:html={t('accueil.chercher.gain.html', liens)} />
         </div>
       </div>
     </div>
@@ -82,42 +85,25 @@ const banc = Array.from({ length: 16 }, (_, i) => {
   <section class="section-tight">
     <div class="wrap grid-3">
       <div class="pilier">
-        <h2>Chacun publie librement</h2>
-        <p>
-          Les offres déposées apparaissent directement. Si besoin, une modération a lieu après
-          publication, et chacun peut retirer sa fiche sur simple demande.
-          <a href="/intentions">Notre gouvernance →</a>
-        </p>
+        <h2>{t('accueil.pilier1.h2')}</h2>
+        <p set:html={t('accueil.pilier1.html', liens)} />
       </div>
       <div class="pilier">
-        <h2>Des offres proches, des regards différents</h2>
-        <p>
-          Plusieurs personnes peuvent proposer des offres voisines. Chaque fiche présente la
-          raison d'être et la façon de faire propres à la personne, ce qui aide à choisir. <a href="/amis">Les rencontrer →</a>
-        </p>
+        <h2>{t('accueil.pilier2.h2')}</h2>
+        <p set:html={t('accueil.pilier2.html', liens)} />
       </div>
       <div class="pilier">
-        <h2>Reprendre des offres sur son site</h2>
-        <p>
-          Le Vivier rassemble les offres sans les classer. Un flux de données permet à ceux qui
-          le souhaitent de présenter certaines offres sur leur propre site. Chaque reprise
-          commence par un partage d'intention et se fait avec l'accord des personnes concernées.
-          Par exemple, un collectif qui a envie de travailler avec trois personnes partage son
-          intention de présenter leurs offres sur son site, puis en convient avec elles.
-          <a href="/portes">Comment faire →</a>
-        </p>
+        <h2>{t('accueil.pilier3.h2')}</h2>
+        <p set:html={t('accueil.pilier3.html', liens)} />
       </div>
     </div>
   </section>
 
   <section class="section-tight" style="background:var(--blanc)">
     <div class="wrap center" style="max-width:640px">
-      <h2>Pas encore sur notre Slack&nbsp;?</h2>
-      <p class="muted">
-        Tout commence par le partage d'intention, sur le canal {SLACK_CANAL_NOM}.
-        Si vous n'y êtes pas encore, rejoignez-le ici.
-      </p>
-      <a class="btn btn-secondary" href={SLACK_INVITE_URL} rel="noopener">Rejoindre le Slack ↗</a>
+      <h2>{t('accueil.slack.h2')}</h2>
+      <p class="muted">{t('accueil.slack.txt', liens)}</p>
+      <a class="btn btn-secondary" href={SLACK_INVITE_URL} rel="noopener">{t('accueil.slack.bouton')}</a>
     </div>
   </section>
 </Base>
@@ -125,9 +111,9 @@ const banc = Array.from({ length: 16 }, (_, i) => {
 <style>
   .hero { padding: var(--sp-16) 0; overflow: hidden; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: var(--sp-8); align-items: center; }
-    h1 { margin-bottom: var(--sp-6); }
-  .hero-txt { max-width: 62ch; margin-top: var(--sp-4); }
-  .hl { color: var(--vert-sapin); }
+  h1 { margin-bottom: var(--sp-6); }
+  .hero-txt { max-width: 58ch; margin: var(--sp-3) 0 0; }
+  .hero :global(.hl) { color: var(--vert-sapin); }
   .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin-top: var(--sp-8); }
 
   .banc { position: relative; min-height: 320px; }
@@ -141,16 +127,23 @@ const banc = Array.from({ length: 16 }, (_, i) => {
     to { transform: translate(14px, -18px); }
   }
   @media (prefers-reduced-motion: reduce) { .poisson { animation: none; } }
-  @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } .banc { min-height: 140px; } }
+  /* Sur téléphone : un bandeau de points réduit, au-dessus du texte. */
+  @media (max-width: 760px) {
+    .hero { padding: var(--sp-8) 0 var(--sp-12); }
+    .hero-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
+    .banc { order: -1; min-height: 72px; }
+    .poisson { width: calc(var(--s) * 0.7); height: calc(var(--s) * 0.7); }
+    .poisson:nth-child(n + 10) { display: none; }
+  }
 
   .parcours { display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: var(--sp-8); }
   .parc { padding: var(--sp-8); }
   .parc h3 { font-size: 1.2rem; margin-bottom: var(--sp-4); }
-  .etapes { margin: 0; padding-left: 1.1em; display: grid; gap: var(--sp-3); font-size: 0.97rem; }
-  .etapes li { padding-left: var(--sp-1); }
+  .etapes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); font-size: 0.97rem; }
   .parc-why { margin: var(--sp-5) 0 0; padding: var(--sp-3) var(--sp-4); background: var(--bleu-nuit-06); border-radius: var(--radius); font-size: 0.92rem; }
 
   .grid-3 { display: grid; gap: var(--sp-8); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .pilier h2 { font-size: 1.15rem; margin-bottom: var(--sp-3); }
   .pilier p { font-size: 0.97rem; }
+  @media (max-width: 520px) { .parc { padding: var(--sp-6); } }
 </style>

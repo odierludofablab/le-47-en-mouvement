@@ -1,0 +1,27 @@
+---
+/** Un groupe de cases dans le panneau de filtres. Rien n'est rendu sous deux choix si `siPlusieurs`. */
+export interface Props {
+  titre: string;
+  nom: string;
+  options: { valeur: string; libelle: string }[];
+  cochees: string[];
+  /** n'afficher le groupe que s'il y a au moins deux choix */
+  siPlusieurs?: boolean;
+}
+const { titre, nom, options, cochees, siPlusieurs = false } = Astro.props;
+const afficher = options.length > 0 && (!siPlusieurs || options.length >= 2);
+---
+
+{afficher && (
+  <fieldset>
+    <legend>{titre}</legend>
+    <div class="choices">
+      {options.map((o) => (
+        <label class="filter-chip">
+          <input type="checkbox" name={nom} value={o.valeur} checked={cochees.includes(o.valeur)} />
+          <span>{o.libelle}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+)}

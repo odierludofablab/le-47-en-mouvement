@@ -164,3 +164,31 @@ export async function modifier(t: TableKey, id: string, fields: Record<string, u
   }
   return appel<Rec>(`${tableId(t)}/${id}`, { method: 'PATCH', body: JSON.stringify({ fields, typecast: true }) });
 }
+
+/**
+ * Pose un portrait dans le champ « Photo » d'une fiche (il remplace le précédent).
+ * `base64` : le fichier encodé. En démo, l'image reste en mémoire.
+ */
+export async function poserPhoto(id: string, fichier: { nom: string; type: string; base64: string }): Promise<void> {
+  if (!estIdRec(id)) throw new Error('identifiant invalide');
+  if (!hasAirtable()) {
+    const rec = demo().amis.find((x) => x.id === id);
+    if (!rec) throw new Error('enregistrement introuvable');
+    poser(rec, { Photo: [{ id: 'attDemo' + Date.now().toString(36), type: fichier.type, url: `data:${fichier.type};base64,${fichier.base64}` }] });
+    return;
+  }
+  const token = env('AIRTABLE_TOKEN');
+  const res = await fetch(`https://content.airtable.com/v0/${baseId()}/${id}/Photo/uploadAttachment`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contentType: fichier.type, file: fichier.base64, filename: fichier.nom }),
+  });
+  if (!res.ok) throw new Error(`Airtable ${res.status} uploadAttachment ${(await res.text().catch(() => '')).slice(0, 200)}`);
+  // L'envoi ajoute la pièce à la suite : on ne garde que la nouvelle, pour qu'elle soit la première.
+  const json = (await res.json()) as { fields?: Record<string, unknown> };
+  const liste = Object.values(json.fields ?? {}).find(Array.isArray) as { id: string }[] | undefined;
+  const derniere = liste?.[liste.length - 1];
+  if (derniere && liste && liste.length > 1) {
+    await appel<Rec>(`${tableId('amis')}/${id}`, { method: 'PATCH', body: JSON.stringify({ fields: { Photo: [{ id: derniere.id }] } }) });
+  }
+}

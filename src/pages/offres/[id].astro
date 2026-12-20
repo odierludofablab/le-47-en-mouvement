@@ -1,0 +1,108 @@
+---
+/**
+ * La page d'une offre : /offres/<id>. N'existe que pour une offre « Visible ».
+ */
+import Base from '../../layouts/Base.astro';
+import Introuvable from '../../components/Introuvable.astro';
+import Portrait from '../../components/Portrait.astro';
+import Contact from '../../components/Contact.astro';
+import { getVivier } from '../../lib/donnees';
+import { useT, localeDe, chemin } from '../../i18n';
+import { tl } from '../../i18n/listes';
+
+export const prerender = false;
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const { amis, offres } = await getVivier();
+const offre = offres.find((o) => o.id === Astro.params.id);
+if (!offre) Astro.response.status = 404;
+// La fiche de la personne, si elle est affichée : lien, portrait, e-mail si elle l'a choisi.
+const ami = offre?.amiId ? amis.find((a) => a.id === offre.amiId) : undefined;
+const specialites = offre ? [...offre.typesCoaching, ...offre.famillesSoin, ...offre.modalites] : [];
+const description = offre
+  ? offre.sousTitre || t('pOffre.desc', { titre: offre.titre, nom: offre.prestataire || 'un ami du 47' })
+  : '';
+---
+
+{!offre ? (
+  <Introuvable titre={t('pOffre.introuvable.titre')} texte={t('pOffre.introuvable.txt')}
+    retour={{ href: chemin('/offres', locale), libelle: t('pOffre.retour') }} />
+) : (
+  <Base title={offre.titre} description={description} image={offre.visuel ?? undefined}>
+    <section class="section" style={`--acc:${offre.accent.fg};--accbg:${offre.accent.bg}`}>
+      <div class="wrap page-etroite">
+        <a class="retour" href={chemin('/offres', locale)}>{t('pOffre.retour')}</a>
+
+        <p class="eyebrow">{t('pOffre.surtitre')}</p>
+        {offre.postures.length > 0 && (
+          <ul class="tags" style="margin-bottom:var(--sp-4)">
+            {offre.postures.map((p) => <li class="tag tag-posture">{tl(p, locale)}</li>)}
+          </ul>
+        )}
+        <h1>{offre.titre}</h1>
+        {offre.sousTitre && <p class="lead">{offre.sousTitre}</p>}
+
+        {offre.prestataire && (
+          <p class="porteur">
+            {ami && <Portrait ami={ami} taille={56} />}
+            <span>
+              {t('carte.par')}{' '}
+              {ami
+                ? <a href={chemin('/amis/' + ami.slug, locale)}>{offre.prestataire}</a>
+                : <b>{offre.prestataire}</b>}
+              {offre.structure && <small>{t('pOffre.structure', { structure: offre.structure })}</small>}
+            </span>
+          </p>
+        )}
+        {!offre.prestataire && offre.structure && <p class="porteur"><span>{t('pOffre.structure', { structure: offre.structure })}</span></p>}
+
+        {offre.visuel && (
+          <img class="visuel" src={offre.visuel} alt={t('pOffre.imageAlt', { titre: offre.titre })} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        )}
+
+        <dl class="infos bloc">
+          {offre.publics.length > 0 && (
+            <div><dt>{t('carte.pourQui')}</dt><dd>{offre.publics.map((p) => tl(p, locale)).join(', ')}</dd></div>
+          )}
+          {offre.formats.length > 0 && (
+            <div><dt>{t('carte.format')}</dt><dd>{offre.formats.map((p) => tl(p, locale)).join(' · ')}</dd></div>
+          )}
+          {offre.tarification && (
+            <div><dt>{t('carte.tarification')}</dt><dd>{tl(offre.tarification, locale)}</dd></div>
+          )}
+          {offre.langue && (
+            <div><dt>{t('carte.langue')}</dt><dd><span class="tag tag-neutre">{tl(offre.langue, locale)}</span></dd></div>
+          )}
+        </dl>
+
+        {specialites.length > 0 && (
+          <ul class="tags bloc">{specialites.map((s) => <li class="tag tag-comp">{tl(s, locale)}</li>)}</ul>
+        )}
+
+        {offre.description && (
+          <div class="bloc">
+            <h2>{t('pOffre.description')}</h2>
+            <p class="pre">{offre.description}</p>
+          </div>
+        )}
+
+        <div class="bloc">
+          <h2>{t('pOffre.contact')}</h2>
+          <p class="contact-ligne">
+            <Contact prenom={offre.prenom || offre.prestataire} email={ami?.email ?? null} principal />
+            {ami && <a class="btn btn-secondary" href={chemin('/amis/' + ami.slug, locale)}>{t('pOffre.voirFiche', { prenom: ami.prenom || ami.nomComplet })}</a>}
+          </p>
+        </div>
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .porteur { display: flex; align-items: center; gap: var(--sp-3); font-weight: 600; margin: var(--sp-4) 0 var(--sp-8); }
+  .porteur a, .porteur b { color: var(--acc); }
+  .porteur small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 0.9rem; }
+  .visuel { display: block; width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--radius-lg); margin-bottom: var(--sp-8); background: var(--bleu-nuit-06); }
+  .contact-ligne { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+</style>

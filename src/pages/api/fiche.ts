@@ -5,6 +5,8 @@ import {
 } from '../../lib/donnees';
 import { envoyerLien, envoyerBienvenue, notifierFiche, siteUrl } from '../../lib/emails';
 import { isBot, str } from '../../lib/validation';
+import { enregistrerPhoto, retirerPhoto } from '../../lib/photo';
+import { oublierVivier } from '../../lib/donnees';
 import { lireFiche } from '../../lib/formulaire';
 import { sousLaLimite, ipDe } from '../../lib/limite';
 import { localeDuFormulaire, vers } from '../../lib/reponses';
@@ -56,6 +58,17 @@ export const POST: APIRoute = async (ctx) => {
       // Les portes choisies qui ne sont pas proposées dans le formulaire sont conservées.
       lu.fiche.portes = [...lu.fiche.portes, ...ami.portesIds.filter((id) => !visibles.includes(id))];
       await majFiche(ami, lu.fiche);
+      // La photo : envoyée, retirée, ou laissée telle quelle.
+      let photo: string = 'rien';
+      try {
+        photo = await enregistrerPhoto(ami.id, form.get('photo'));
+        if (photo === 'rien' && form.get('photoRetirer') === 'on' && ami.aPhoto) await retirerPhoto(ami.id);
+      } catch (err) {
+        console.error('[fiche] photo non enregistrée :', err);
+        photo = 'refus';
+      }
+      oublierVivier();
+      if (photo === 'refus') return vers('/ma-fiche', locale, { k, ok: 'enregistre', error: 'photo' });
       return vers('/ma-fiche', locale, { k, ok: 'enregistre' });
     } catch (err) {
       console.error('[fiche] modification échouée :', err);
@@ -85,8 +98,14 @@ export const POST: APIRoute = async (ctx) => {
     }
 
     const ami = await creerFiche(lu.fiche);
+    try {
+      await enregistrerPhoto(ami.id, form.get('photo'));
+      oublierVivier();
+    } catch (err) {
+      console.error('[fiche] photo non enregistrée :', err);
+    }
     await envoyerBienvenue({ prenom: ami.prenom, nomComplet: ami.nomComplet, email: ami.emailPrive }, ami.cle, locale, ctx.request);
-    await notifierFiche(ami, siteUrl(ctx.request) + '/amis#' + ami.id);
+    await notifierFiche(ami, siteUrl(ctx.request) + '/amis/' + ami.slug);
     return vers('/mes-offres/nouvelle', locale, { k: ami.cle, bienvenue: '1' });
   } catch (err) {
     console.error('[fiche] création échouée :', err);

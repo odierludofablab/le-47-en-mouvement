@@ -1,24 +1,33 @@
 ---
 import '../styles/global.css';
-import { SITE_NOM, SITE_BASELINE, LIEU, OPENCOLLECTIVE, SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
+import { SITE_NOM, LIEU, OPENCOLLECTIVE, SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
+import { getPortesVisibles, type Porte } from '../lib/donnees';
+import { useT, localeDe, chemin } from '../i18n';
 
 export interface Props {
   title: string;
   description?: string;
+  /** image de partage (adresse absolue ou chemin du site) ; à défaut, l'image du Vivier */
+  image?: string;
+  /** faux sur une page figée à la construction (404) : le pied de page ne liste pas les portes */
+  portes?: boolean;
 }
 
-const {
-  title,
-  description = "Le Vivier du 47 rassemble les offres et services des amis du 47, décrits par les personnes elles-mêmes.",
-} = Astro.props;
+const locale = localeDe(Astro);
+const t = useT(locale);
+const L = (p: string) => chemin(p, locale);
+const { title, description = t('site.desc'), image = '/og-vivier.png', portes: avecPortes = true } = Astro.props;
 
 const fullTitle = title === SITE_NOM ? title : `${title} · ${SITE_NOM}`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://le-vivier-47.netlify.app').href;
+const origine = Astro.site ?? new URL('https://le-vivier-47.netlify.app');
+const canonical = new URL(Astro.url.pathname, origine).href;
+const ogImage = new URL(image, origine).href;
+const portes: Porte[] = avecPortes ? await getPortesVisibles() : [];
 const year = 2026;
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={locale}>
   <head>
     <script is:inline>document.documentElement.classList.add('js');</script>
     <meta charset="utf-8" />
@@ -26,7 +35,7 @@ const year = 2026;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <!-- noindex global tant que la visibilité du catalogue n'a pas été décidée collectivement -->
+    <!-- noindex global tant que la visibilité du Vivier n'a pas été décidée collectivement -->
     <meta name="robots" content="noindex, nofollow" />
 
     <meta property="og:type" content="website" />
@@ -34,34 +43,37 @@ const year = 2026;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&display=swap" />
     <meta name="theme-color" content="#253543" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
   </head>
   <body>
-    <a href="#main" class="skip-link">Aller au contenu</a>
+    <a href="#main" class="skip-link">{t('nav.contenu')}</a>
 
     <header class="site-header">
       <div class="wrap">
-        <a href="/" class="brand" aria-label={`${SITE_NOM} : accueil`}>
+        <a href={L('/')} class="brand" aria-label={`${SITE_NOM} : ${t('nav.accueil')}`}>
           <span class="brand-dots" aria-hidden="true">
             <i style="background:hsl(16,42%,44%)"></i><i style="background:hsl(153,42%,38%)"></i><i style="background:hsl(290,42%,44%)"></i>
           </span>
-          <span>{SITE_NOM}<small>{SITE_BASELINE}</small></span>
+          <span>{SITE_NOM}<small>{t('site.baseline')}</small></span>
         </a>
-        <nav class="nav" id="nav-principale" aria-label="Navigation principale">
-          <a href="/amis" class="nav-link">Les amis</a>
-          <a href="/offres" class="nav-link">Les offres et services</a>
-          <a href="/intentions" class="nav-link">Les intentions</a>
-          <a href="/portes" class="nav-link">Reprendre des offres</a>
-          <a href="/modifier" class="nav-link">Ma fiche</a>
+        <nav class="nav" id="nav-principale" aria-label={t('nav.label')}>
+          <a href={L('/amis')} class="nav-link">{t('nav.amis')}</a>
+          <a href={L('/offres')} class="nav-link">{t('nav.offres')}</a>
+          <a href={L('/intentions')} class="nav-link">{t('nav.intentions')}</a>
+          <a href={L('/portes')} class="nav-link">{t('nav.portes')}</a>
+          <a href={L('/modifier')} class="nav-link">{t('nav.maFiche')}</a>
         </nav>
         <div class="header-actions">
-          <a href="/commencer" class="btn btn-primary">Déposer mes offres</a>
-          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-principale">Menu</button>
+          <a href={L('/commencer')} class="btn btn-primary">{t('nav.deposer')}</a>
+          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-principale">{t('nav.menu')}</button>
         </div>
       </div>
     </header>
@@ -74,42 +86,48 @@ const year = 2026;
       <div class="wrap">
         <div class="footer-grid">
           <div>
-            <div class="brand" style="color:#fff">
-              <span style="color:#fff">{SITE_NOM}</span>
-            </div>
-            <p style="margin-top:var(--sp-4);max-width:36ch;color:rgba(249,247,247,0.75)">
-              Les offres et services des amis du 47, décrits par les personnes elles-mêmes.
-            </p>
+            <p class="footer-nom">{SITE_NOM}</p>
+            <p class="footer-phrase">{t('pied.phrase')}</p>
           </div>
           <div>
-            <h4>Explorer</h4>
+            <h2>{t('pied.explorer')}</h2>
             <ul>
-              <li><a href="/amis">Les amis</a></li>
-              <li><a href="/offres">Les offres et services</a></li>
-              <li><a href="/commencer">Commencer</a></li>
-              <li><a href="/modifier">Ma fiche</a></li>
+              <li><a href={L('/amis')}>{t('nav.amis')}</a></li>
+              <li><a href={L('/offres')}>{t('nav.offres')}</a></li>
+              <li><a href={L('/commencer')}>{t('pied.commencer')}</a></li>
+              <li><a href={L('/modifier')}>{t('nav.maFiche')}</a></li>
             </ul>
           </div>
           <div>
-            <h4>Le commun</h4>
+            <h2>{t('pied.commun')}</h2>
             <ul>
-              <li><a href="/intentions">Les partages d'intention</a></li>
-              <li><a href="/portes">Reprendre des offres sur son site</a></li>
+              <li><a href={L('/intentions')}>{t('pied.intentions')}</a></li>
+              <li><a href={L('/portes')}>{t('pied.reprendre')}</a></li>
               <li><a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM} ↗</a></li>
             </ul>
           </div>
+          {portes.length > 0 && (
+            <div>
+              <h2>{t('pied.portes')}</h2>
+              <ul>
+                {portes.map((p) => (
+                  <li>
+                    <a href={L('/portes/' + p.slug)}>{p.nom}</a>
+                    {p.statut === 'En projet' && <small>{t('pied.enProjet')}</small>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div>
-            <h4>Autour</h4>
+            <h2>{t('pied.autour')}</h2>
             <ul>
               <li>{LIEU}</li>
               <li><a href={OPENCOLLECTIVE} rel="noopener">Open Collective ↗</a></li>
             </ul>
           </div>
         </div>
-        <div class="footer-bottom">
-          <span>© {year} {SITE_NOM} · Données hébergées dans Airtable</span>
-          <span class="lfl"><span class="lfl-dot" aria-hidden="true"></span> Outillage : Ludofablab</span>
-        </div>
+        <p class="footer-bottom">© {year} {SITE_NOM} · {t('pied.donnees')} · {t('pied.credit')}</p>
       </div>
     </footer>
     <script is:inline>
@@ -139,4 +157,8 @@ const year = 2026;
   .brand-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
   .brand-dots i:nth-child(2) { transform: translateY(-5px); }
   .brand-dots i:nth-child(3) { width: 7px; height: 7px; transform: translateY(3px); }
+  .footer-nom { font-weight: 800; font-size: 1.05rem; color: #fff; margin: 0; }
+  .footer-phrase { margin-top: var(--sp-4); max-width: 36ch; color: rgba(249, 247, 247, 0.8); }
+  .site-footer h2 { color: #fff; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .footer-bottom { display: block; }
 </style>

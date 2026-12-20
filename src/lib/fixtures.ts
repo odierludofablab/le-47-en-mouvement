@@ -19,6 +19,7 @@ const amis: Rec[] = [
       'Références phares': 'Fresque du climat, Makesense',
       Langues: ['Français', 'Anglais'], "Où j'interviens": ['Paris et Île-de-France', 'À distance'],
       "Portes d'entrée": ['recDemoPorte00001'],
+      Photo: [{ id: 'attDemoCamille', type: 'image/svg+xml', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2Q5ZTZkYyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9Ijc4IiByPSIzOCIgZmlsbD0iIzNkN2E0ZiIvPjxwYXRoIGQ9Ik0zMCAyMDBjMC00NCAzMS03MiA3MC03MnM3MCAyOCA3MCA3MnoiIGZpbGw9IiMzZDdhNGYiLz48L3N2Zz4=' }],
       'Fiche visible sur le site': true, 'Email visible': true, RGPD: true, 'RGPD — date': '2026-11-03',
       Offres: ['recDemoOffre00001'],
     },

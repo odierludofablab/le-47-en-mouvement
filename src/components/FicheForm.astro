@@ -12,6 +12,8 @@ import {
 } from '../lib/theme';
 import { useT, type Locale } from '../i18n';
 import { tl } from '../i18n/listes';
+import Portrait from './Portrait.astro';
+import { PHOTO_MAX_OCTETS } from '../lib/photo';
 
 export interface Props {
   ami?: AmiPrive;
@@ -28,7 +30,7 @@ const trouveOuvert = Boolean(
 );
 ---
 
-<form method="POST" action={action} class="card form-card" data-form-fiche>
+<form method="POST" action={action} class="card form-card" data-form-fiche enctype="multipart/form-data">
   <input type="hidden" name="lang" value={locale} />
   <input type="hidden" name="action" value="enregistrer" />
   <div class="hp" aria-hidden="true">
@@ -77,6 +79,20 @@ const trouveOuvert = Boolean(
         ))}
       </div>
     </fieldset>
+  </div>
+
+  <div class="field champ-photo">
+    <label for="photo">{t('fiche.photo')} <span class="muted">({t('commun.facultatif')})</span></label>
+    <div class="champ-photo-ligne">
+      {ami && <Portrait ami={ami.visible ? ami : { ...ami, aPhoto: false }} taille={72} />}
+      <div>
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-aide" data-max={PHOTO_MAX_OCTETS} data-trop={t('fiche.photo.trop')} />
+        <p class="hint" id="photo-aide">{t('fiche.photo.aide')}</p>
+        {ami?.aPhoto && (
+          <label class="photo-retirer"><input type="checkbox" name="photoRetirer" /> {t('fiche.photo.retirer')}</label>
+        )}
+      </div>
+    </div>
   </div>
 
   <h2 class="form-sec">{t('fiche.sec.facon')}</h2>

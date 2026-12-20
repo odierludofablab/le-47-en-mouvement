@@ -1,0 +1,22 @@
+---
+/**
+ * Le portrait d'une personne : sa photo si elle en a posé une, sinon ses initiales
+ * sur sa couleur. `taille` : côté affiché en pixels (96 sur les cartes, 240 sur la page).
+ */
+import { photoAmi } from '../lib/flux';
+
+export interface Props {
+  ami: { id: string; prenom: string; nom: string; nomComplet: string; aPhoto: boolean; photoV?: string };
+  taille: number;
+  /** vrai pour l'image principale d'une page : chargée tout de suite */
+  prioritaire?: boolean;
+}
+const { ami, taille, prioritaire = false } = Astro.props;
+const src = photoAmi(ami, taille * 2);
+const initiales = ((ami.prenom || ami.nomComplet).slice(0, 1) + ami.nom.slice(0, 1)).toUpperCase();
+const cote = `width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.36)}px`;
+---
+
+{src
+  ? <img class="portrait" src={src} width={taille} height={taille} alt={ami.nomComplet} loading={prioritaire ? 'eager' : 'lazy'} decoding="async" />
+  : <span class="portrait portrait-ini" style={cote} aria-hidden="true">{initiales}</span>}

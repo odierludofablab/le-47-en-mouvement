@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import FicheForm from '../components/FicheForm.astro';
 import FormScripts from '../components/FormScripts.astro';
 import DemandeLien from '../components/DemandeLien.astro';
-import { trouverAmiParCle, offresDe, getPortesVisibles } from '../lib/donnees';
+import { trouverAmiParCle, offresDe, getPortesVisibles, getVivier } from '../lib/donnees';
 import { useT, localeDe, chemin, type Cle } from '../i18n';
 
 export const prerender = false;
@@ -27,11 +27,13 @@ const OKS: Record<string, Cle> = {
 const message = ok && OKS[ok] ? t(OKS[ok]) : null;
 const code = Astro.url.searchParams.get('error');
 const ERREURS: Record<string, Cle> = {
-  champs: 'erreur.champs', format: 'erreur.format', offre: 'erreur.offre', trop: 'erreur.trop', serveur: 'erreur.serveur',
+  champs: 'erreur.champs', format: 'erreur.format', offre: 'erreur.offre', photo: 'erreur.photo', trop: 'erreur.trop', serveur: 'erreur.serveur',
 };
 const erreur = code ? t(ERREURS[code] ?? 'erreur.serveur') : null;
 const offreConcernee = offres.find((o) => o.id === Astro.url.searchParams.get('o'));
 const q = '?k=' + k;
+// L'adresse de la fiche affichée (le slug peut porter un suffixe en cas d'homonyme).
+const publique = ami?.visible ? (await getVivier()).amis.find((a) => a.id === ami.id) : undefined;
 ---
 
 {!ami ? (
@@ -52,6 +54,7 @@ const q = '?k=' + k;
         <p class="eyebrow">{t('maFiche.surtitre')}</p>
         <h1>{t('maFiche.bonjour', { prenom: ami.prenom || ami.nomComplet })}</h1>
         <p class="lead">{t('maFiche.intro')}</p>
+        {publique && <p><a href={chemin('/amis/' + publique.slug, locale)}>{t('maFiche.voirPublique')} →</a></p>}
 
         {message && (
           <div class="alert alert-info" role="status">
@@ -60,7 +63,7 @@ const q = '?k=' + k;
               <p class="alert-actions">
                 <a class="btn btn-primary" href={chemin('/mes-offres/nouvelle', locale) + q}>{t('maFiche.offres.autre')}</a>
                 <a class="btn btn-secondary" href="#fiche">{t('maFiche.offres.voirFiche')}</a>
-                {offreConcernee?.visible && <a class="btn btn-secondary" href={chemin('/offres', locale) + '#' + offreConcernee.id}>{t('maFiche.offres.voirOffre')}</a>}
+                {offreConcernee?.visible && <a class="btn btn-secondary" href={chemin('/offres/' + offreConcernee.id, locale)}>{t('maFiche.offres.voirOffre')}</a>}
               </p>
             )}
           </div>

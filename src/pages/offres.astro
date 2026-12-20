@@ -1,100 +1,78 @@
 ---
 import Base from '../layouts/Base.astro';
 import OffreCard from '../components/OffreCard.astro';
+import FiltreGroupe from '../components/FiltreGroupe.astro';
 import { getVivier } from '../lib/donnees';
-import { parseOffreFilters, applyOffreFilters, hasOffreFilter } from '../lib/filter';
-import { POSTURES, PUBLICS, FORMATS } from '../lib/theme';
+import { parseOffreFilters, applyOffreFilters, hasOffreFilter, valeursPresentes, SEUIL_FILTRES } from '../lib/filter';
+import { POSTURES, PUBLICS, FORMATS, LANGUES_OFFRE, LIEUX } from '../lib/theme';
+import { useT, localeDe, chemin } from '../i18n';
+import { tl } from '../i18n/listes';
 
 export const prerender = false;
 
+const locale = localeDe(Astro);
+const t = useT(locale);
 const { offres, source } = await getVivier();
 const filters = parseOffreFilters(Astro.url.searchParams);
 const active = hasOffreFilter(filters);
 const results = active ? applyOffreFilters(offres, filters) : offres;
+
+const opt = (valeurs: readonly string[]) => valeurs.map((v) => ({ valeur: v, libelle: tl(v, locale) }));
+const langues = valeursPresentes(LANGUES_OFFRE, offres.flatMap((o) => (o.langue ? [o.langue] : [])));
+const lieux = valeursPresentes(LIEUX, offres.flatMap((o) => o.lieux));
+// Sous 8 offres, le panneau reste replié : il s'ouvre si un filtre est déjà posé.
+const casesActives = filters.pos.length + filters.pub.length + filters.fmt.length + filters.lng.length + filters.ou.length > 0;
+const voletOuvert = offres.length >= SEUIL_FILTRES || casesActives;
+const page = chemin('/offres', locale);
 ---
 
-<Base
-  title="Les offres et services"
-  description="Les offres et services des amis du 47, tels qu'ils ont été déposés."
->
+<Base title={t('offres.titre')} description={t('offres.desc')}>
   <section class="section-tight cat-head">
     <div class="wrap">
-      <p class="eyebrow">Le Vivier du 47</p>
-      <h1>Les offres et services</h1>
-      <p class="lead" style="max-width:680px">
-        Toutes les offres déposées sont visibles, par ordre alphabétique. Chaque offre indique
-        son type de tarification&nbsp;; le montant se discute de personne à personne.
-      </p>
-      {source === 'demo' && (
-        <div class="alert" role="status">
-          <b>Mode démonstration.</b> Ces offres sont des exemples.
-        </div>
-      )}
+      <p class="eyebrow">{t('offres.surtitre')}</p>
+      <h1>{t('offres.h1')}</h1>
+      <p class="lead" style="max-width:680px">{t('offres.intro')}</p>
+      {source === 'demo' && <div class="alert" role="status" set:html={t('liste.demo.html')} />}
     </div>
   </section>
 
   <section class="section-tight" style="padding-top:0">
     <div class="wrap cat-layout">
-      <aside class="filters" aria-label="Filtres des offres">
-        <form method="GET" action="/offres" class="filters-form">
+      <aside class="filters" aria-label={t('filtre.label.offres')}>
+        <form method="GET" action={page} class="filters-form">
           <div class="filters-top">
-            <h2>Filtrer</h2>
-            {active && <a href="/offres" class="clear">Tout effacer</a>}
+            <label class="sr-legend" for="q">{t('filtre.chercher')}</label>
+            {active && <a href={page} class="clear">{t('filtre.effacer')}</a>}
           </div>
-          <div class="field" style="margin-bottom:var(--sp-6)">
-            <label class="sr-legend" for="q">Rechercher</label>
-            <input type="search" id="q" name="q" value={filters.q} placeholder="Mot-clé, prénom, nom…" />
+          <div class="field" style="margin-bottom:var(--sp-4)">
+            <input type="search" id="q" name="q" value={filters.q} placeholder={t('offres.chercher.ex')} />
           </div>
-          <fieldset>
-            <legend>Posture</legend>
-            <div class="choices">
-              {POSTURES.map((p) => (
-                <label class="filter-chip">
-                  <input type="checkbox" name="pos" value={p} checked={filters.pos.includes(p)} />
-                  <span>{p}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Pour qui</legend>
-            <div class="choices">
-              {PUBLICS.map((p) => (
-                <label class="filter-chip">
-                  <input type="checkbox" name="pub" value={p} checked={filters.pub.includes(p)} />
-                  <span>{p}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Format</legend>
-            <div class="choices">
-              {FORMATS.map((f) => (
-                <label class="filter-chip">
-                  <input type="checkbox" name="fmt" value={f} checked={filters.fmt.includes(f)} />
-                  <span>{f}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <button type="submit" class="btn btn-primary btn-block">Appliquer les filtres</button>
+          <details class="filtres-volet" open={voletOuvert}>
+            <summary>{t('filtre.titre')}</summary>
+            <FiltreGroupe titre={t('filtre.postures')} nom="pos" cochees={filters.pos} options={opt(POSTURES)} />
+            <FiltreGroupe titre={t('filtre.pourQui')} nom="pub" cochees={filters.pub} options={opt(PUBLICS)} />
+            <FiltreGroupe titre={t('filtre.format')} nom="fmt" cochees={filters.fmt} options={opt(FORMATS)} />
+            <FiltreGroupe titre={t('filtre.langue')} nom="lng" cochees={filters.lng} options={opt(langues)} siPlusieurs />
+            <FiltreGroupe titre={t('filtre.ou')} nom="ou" cochees={filters.ou} options={opt(lieux)} siPlusieurs />
+          </details>
+          <button type="submit" class="btn btn-primary btn-block">{t('filtre.appliquer')}</button>
         </form>
       </aside>
 
       <div class="results">
         <p class="count" role="status" aria-live="polite">
-          <b>{results.length}</b> offre{results.length > 1 ? 's' : ''}{active ? ` sur ${offres.length}` : ''}
+          <Fragment set:html={t(results.length > 1 ? 'offres.compte.plusieurs.html' : 'offres.compte.une.html', { n: results.length })} />
+          {active && ' ' + t('liste.sur', { total: offres.length })}
         </p>
         {results.length > 0 ? (
           <div class="grid-cards">
-            {results.map((o) => <OffreCard offre={o} />)}
+            {results.map((o) => <OffreCard offre={o} niveau={2} />)}
           </div>
         ) : (
           <div class="empty card">
-            <p class="empty-txt">Aucune offre ne correspond. Élargissez les filtres ou cherchez un autre mot.</p>
+            <p class="empty-txt">{t('offres.vide')}</p>
             <div class="row-center">
-              <a class="btn btn-primary" href="/offres">Tout afficher</a>
+              <a class="btn btn-primary" href={page}>{t('liste.toutAfficher')}</a>
             </div>
           </div>
         )}
@@ -102,23 +80,3 @@ const results = active ? applyOffreFilters(offres, filters) : offres;
     </div>
   </section>
 </Base>
-
-<style>
-  .cat-head { padding-top: var(--sp-12); }
-  .cat-layout { display: grid; grid-template-columns: 300px 1fr; gap: var(--sp-8); align-items: start; }
-  .filters { position: sticky; top: 82px; max-height: calc(100vh - 100px); overflow: auto; }
-  .filters-form { background: var(--blanc); border-radius: var(--radius-lg); padding: var(--sp-6); box-shadow: var(--ombre); }
-  .filters-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-4); }
-  .filters-top h2 { font-size: 1.12rem; margin: 0; }
-  .clear { font-size: 0.85rem; }
-  .filters fieldset { border: 0; padding: 0; margin: 0 0 var(--sp-6); }
-  .filters legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin-bottom: var(--sp-3); padding: 0; }
-  .sr-legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); }
-  .empty { text-align: center; padding: var(--sp-16) var(--sp-8); }
-  .empty-txt { font-size: 1.1rem; font-weight: 500; margin: 0; }
-  .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
-  @media (max-width: 900px) {
-    .cat-layout { grid-template-columns: 1fr; }
-    .filters { position: static; max-height: none; }
-  }
-</style>

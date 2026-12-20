@@ -1,23 +1,34 @@
 ---
+/**
+ * Carte d'une personne, allégée : l'essentiel pour choisir, le reste sur sa page.
+ */
 import type { Ami } from '../lib/amis';
-import Contact from './Contact.astro';
+import Portrait from './Portrait.astro';
+import { useT, localeDe, chemin } from '../i18n';
+import { tl } from '../i18n/listes';
 
 export interface Props {
   ami: Ami;
+  /** niveau du titre de la carte dans la page (3 par défaut) */
+  niveau?: 2 | 3;
 }
-const { ami: m } = Astro.props;
+const { ami: m, niveau = 3 } = Astro.props;
+const locale = localeDe(Astro);
+const t = useT(locale);
+const Titre = `h${niveau}` as 'h2' | 'h3';
+const page = chemin('/amis/' + m.slug, locale);
 ---
 
 <article class="card fiche" id={m.id} style={`--acc:${m.accent.fg};--accbg:${m.accent.bg}`}>
   <header class="m-head">
-    <span class="m-initiale" aria-hidden="true">{(m.prenom || m.nomComplet).slice(0, 1)}</span>
+    <Portrait ami={m} taille={m.aPhoto ? 96 : 56} />
     <div>
-      <h3>{m.nomComplet}</h3>
+      <Titre class="m-nom"><a href={page}>{m.nomComplet}</a></Titre>
       {m.metier && <p class="m-metier">{m.metier}</p>}
     </div>
   </header>
 
-  {m.raison && <blockquote class="m-raison">« {m.raison} »</blockquote>}
+  {m.raison && <p class="m-raison">« {m.raison} »</p>}
 
   {m.ingredients.length > 0 && (
     <ul class="m-ingredients">
@@ -26,49 +37,30 @@ const { ami: m } = Astro.props;
   )}
 
   {m.postures.length > 0 && (
-    <p class="m-chips">{m.postures.map((p) => <span class="badge chip-acc">{p}</span>)}</p>
+    <ul class="tags">
+      {m.postures.slice(0, 4).map((p) => <li class="tag tag-posture">{tl(p, locale)}</li>)}
+    </ul>
   )}
-
-  {m.competences.length > 0 && (
-    <dl class="m-comp">
-      {m.competences.map((c) => (
-        <div>
-          <dt>{c.categorieCourte}</dt>
-          <dd>{c.sous.length ? c.sous.join(' · ') : '…'}</dd>
-        </div>
-      ))}
-    </dl>
-  )}
-
-  {m.causes.length > 0 && (
-    <p class="m-chips m-causes">{m.causes.map((c) => <span class="badge badge-outline">{c}</span>)}</p>
-  )}
-
-  {m.references && <p class="m-refs">Références&nbsp;: {m.references}</p>}
 
   <footer class="m-foot">
-    {m.reseauxCourts.length > 0 && <span class="m-reseaux">{m.reseauxCourts.join(' · ')}</span>}
-    <Contact prenom={m.prenom || m.nomComplet} email={m.email} />
+    <span class="m-compte">
+      {m.nbOffres === 1 ? t('carte.offres.une') : m.nbOffres > 1 ? t('carte.offres.plusieurs', { n: m.nbOffres }) : ''}
+    </span>
+    <a class="btn btn-secondary" href={page} aria-label={t('carte.voirFicheDe', { nom: m.nomComplet })}>{t('carte.voirFiche')}</a>
   </footer>
 </article>
 
 <style>
   .fiche { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); border-top: 4px solid var(--acc); scroll-margin-top: 90px; }
   .m-head { display: flex; gap: var(--sp-4); align-items: center; }
-  .m-initiale { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #fff; font-weight: 800; font-size: 1.2rem; flex: 0 0 auto; }
-  .m-head h3 { font-size: 1.15rem; margin: 0; }
-  .m-metier { margin: 0; color: var(--ink-soft); font-size: 0.9rem; font-weight: 600; }
-  .m-raison { margin: 0; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--acc); background: var(--accbg); border-radius: 0 var(--radius) var(--radius) 0; font-style: italic; color: var(--bleu-nuit); }
+  .m-nom { font-size: 1.15rem; margin: 0; }
+  .m-nom a { color: inherit; text-decoration: none; }
+  .m-nom a:hover { text-decoration: underline; }
+  .m-metier { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.9rem; font-weight: 600; }
+  .m-raison { margin: 0; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--acc); background: var(--accbg); border-radius: 0 var(--radius) var(--radius) 0; font-style: italic; }
   .m-ingredients { margin: 0; padding-left: 1.2em; font-size: 0.92rem; }
   .m-ingredients li { margin-bottom: 2px; }
-  .m-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
-  .chip-acc { background: var(--accbg); color: var(--acc); font-weight: 600; }
-  .m-comp { margin: 0; display: grid; gap: var(--sp-1); font-size: 0.88rem; }
-  .m-comp div { display: flex; gap: var(--sp-2); }
-  .m-comp dt { font-weight: 700; color: var(--acc); min-width: 110px; flex: 0 0 auto; }
-  .m-comp dd { margin: 0; color: var(--bleu-nuit-80); }
-  .m-causes .badge { font-size: 0.72rem; }
-  .m-refs { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
   .m-foot { margin-top: auto; padding-top: var(--sp-3); border-top: 1px solid var(--bleu-nuit-06); display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; justify-content: space-between; }
-  .m-reseaux { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
+  .m-compte { font-size: 0.88rem; font-weight: 700; color: var(--acc); }
+  .m-foot .btn { min-height: 44px; padding: 0.55rem 1.1rem; }
 </style>

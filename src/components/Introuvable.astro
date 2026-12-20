@@ -1,0 +1,21 @@
+---
+/** Page « pas affichée » (fiche, offre ou porte retirée) : même gabarit partout. */
+import Base from '../layouts/Base.astro';
+
+export interface Props {
+  titre: string;
+  texte: string;
+  retour: { href: string; libelle: string };
+}
+const { titre, texte, retour } = Astro.props;
+---
+
+<Base title={titre}>
+  <section class="section">
+    <div class="wrap page-etroite">
+      <h1>{titre}</h1>
+      <p class="lead">{texte}</p>
+      <p><a class="btn btn-secondary" href={retour.href}>{retour.libelle}</a></p>
+    </div>
+  </section>
+</Base>

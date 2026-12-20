@@ -15,7 +15,7 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 | 1 | Urgences : menu mobile, consentement, prénom et nom, état vide, tournures | fait |
 | 2 | Lien personnel par e-mail (Brevo), `/commencer`, `/ma-fiche`, `/mes-offres` | fait |
 | 4 | Vocabulaire et schéma : `/amis`, `/portes`, clés JSON, champs hérités | fait |
-| 3 | Pages par personne et par offre, cartes, filtres, photo, portes | à faire |
+| 3 | Pages par personne et par offre, cartes, filtres, photo, portes | fait |
 | 5 | Quatre langues | à faire |
 | 6 | Compteurs, « Les coulisses », export | à faire |
 
@@ -160,6 +160,71 @@ Décisions prises :
 - `page` pointe vers `/amis#<id>` et `/offres#<id>` en attendant les pages du lot 3.
 - `portes` d'une offre = les portes de la personne qui la porte (il n'y a pas de lien
   offre → porte dans la base).
+
+## Lot 3 : pages, cartes, formulaires (20/12/2026)
+
+Fait :
+- **Page par personne `/amis/<prenom-nom>`** : photo ou initiales, nom, métier, raison d'être
+  en exergue, ingrédients, langues, lieux, portes d'entrée, ses offres, puis le détail
+  (postures, compétences par catégorie, pratiques, causes, réseaux, références), contact,
+  « Fiche mise à jour en décembre 2026 ». Slug sans accent ; en cas d'homonyme la fiche la
+  plus ancienne garde le slug nu, les suivantes prennent `-2`, `-3`. Une fiche non visible
+  répond 404 (« Cette fiche n'est pas affichée »).
+- **Page par offre `/offres/<id>`** : titre, sous-titre, porteur (lien vers sa page si elle
+  est visible), structure, publics, format, tarification, langue, description, image, contact.
+- **Cartes allégées** (`AmiCard`, `OffreCard`) avec « Voir la fiche » / « Voir l'offre ».
+  La langue d'une offre n'est signalée que si elle diffère de celle de la page.
+- **Étiquettes** : une règle par famille dans `global.css` (`.tag-posture`, `.tag-cause`,
+  `.tag-comp`, `.tag-neutre`), appliquée sur les cartes et les pages.
+- **Filtres** : « Langue » et « Où » apparaissent dès que deux valeurs existent dans les
+  données ; état dans l'URL (`lng`, `ou`).
+- **Photo** : champ « Photo » dans le formulaire de fiche (JPEG, PNG ou WebP, 3 Mo au plus),
+  « Retirer ma photo », envoi vers le champ `Photo` d'Airtable ; `/api/photo/<id>?w=` la
+  sert (96 px sur les cartes, 240 px sur la page, `alt` = prénom et nom).
+- **Image de partage** `public/og-vivier.png` (1200 × 630) et `og:image` sur toutes les
+  pages ; la page d'une personne utilise sa photo, celle d'une offre son visuel.
+- **Accueil** : bandeau en deux phrases courtes, trois étapes du nouveau parcours, bandeau
+  de points réduit et placé au-dessus du texte sur téléphone.
+- **Pied de page** : colonnes « Explorer », « Le commun », « Portes d'entrée » (actives puis
+  en projet), « Autour », et la ligne de crédit demandée.
+- **`/portes/<slug>`** : nom, porteur, ligne éditoriale, statut, lien vers le site, fiches et
+  offres rattachées, adresse du flux filtré.
+- Favicon (`public/favicon.svg`) : plus d'erreur 404 dans la console.
+- Le flux donne maintenant les vraies adresses dans `page` (`/amis/<slug>`, `/offres/<id>`).
+
+Vérifié en local : toutes les pages répondent ; fiche non visible et offre inconnue en 404 ;
+photo envoyée, refusée (trop lourde, mauvais format) puis retirée ; filtres « Langue » et
+« Où » ; aucun défilement horizontal à 375 px ; en-tête sur une ligne ; aucune image sans
+`alt` ; aucun tiret long ni « membres » dans le texte visible.
+
+**Lighthouse** (serveur de développement local, mobile) : accessibilité **100** sur l'accueil,
+`/amis`, `/offres`, une page de personne et une page d'offre ; bonnes pratiques 96 avant le
+favicon. Deux mesures restent à faire sur le site en ligne :
+- **Performance** : la mesure locale (57 à 63) porte sur le serveur de développement, non
+  minifié ; elle ne dit rien du site construit. À mesurer après la mise en ligne.
+- **SEO : 63 à 66**, à cause de `noindex, nofollow`, gardé volontairement tant que la
+  visibilité du Vivier n'a pas été décidée. Le critère « ≥ 90 » ne peut pas être atteint
+  sur ce point sans retirer cette balise : décision à prendre par Ludo.
+
+Décisions prises :
+- **« Filtres repliés sous 8 éléments »** : compris comme « sous 8 fiches (ou 8 offres), le
+  panneau de filtres est replié » ; la recherche reste visible, et le panneau s'ouvre seul
+  dès qu'un filtre est posé. Le seuil est `SEUIL_FILTRES` dans `src/lib/filter.ts`.
+- **Étapes de l'accueil** : les trois étapes du brief remplacent les quatre de la v3 ;
+  l'étape « ⓪ Partagez votre intention » ne figure plus dans le parcours de dépôt (le
+  partage d'intention reste demandé pour reprendre des offres sur un autre site).
+- **Photo** : limite à 3 Mo (une fonction Netlify n'accepte pas plus de 6 Mo, encodage
+  compris). La nouvelle photo remplace l'ancienne dans le champ `Photo`. Elle n'est servie
+  que si la fiche est visible. L'envoi utilise l'API de contenu d'Airtable
+  (`content.airtable.com`) : **non testé contre la vraie base** (pas de jeton en local).
+- **Filtre « Où » des offres** : il porte sur les lieux de la personne qui porte l'offre
+  (une offre n'a pas de lieu propre). Ces lieux ne sortent pas dans le flux des offres.
+- **Menu** : le bouton « Menu » remplace les liens sous 1040 px (au lieu de 900), pour
+  garder l'en-tête sur une ligne ; l'accent de couleur des personnes est un peu plus sombre
+  (contraste AA des étiquettes).
+- Le lien « Les coulisses » du pied de page arrive avec la page, au lot 6.
+- Les textes des pages touchées sont dans `src/i18n/fr.ts`. Restent en dur pour le lot 5 :
+  `/intentions`, `/portes`, 404.
 
 ## Actions manuelles (Ludo)
 

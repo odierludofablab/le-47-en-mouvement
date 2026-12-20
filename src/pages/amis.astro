@@ -1,100 +1,80 @@
 ---
 import Base from '../layouts/Base.astro';
 import AmiCard from '../components/AmiCard.astro';
+import FiltreGroupe from '../components/FiltreGroupe.astro';
 import { getVivier } from '../lib/donnees';
-import { parseAmiFilters, applyAmiFilters, hasAmiFilter } from '../lib/filter';
-import { COMPETENCES, POSTURES, CAUSES, categorieCourte } from '../lib/theme';
+import { parseAmiFilters, applyAmiFilters, hasAmiFilter, valeursPresentes, SEUIL_FILTRES } from '../lib/filter';
+import { COMPETENCES, POSTURES, CAUSES, LANGUES, LIEUX, categorieCourte } from '../lib/theme';
+import { useT, localeDe, chemin } from '../i18n';
+import { tl } from '../i18n/listes';
 
 export const prerender = false;
 
+const locale = localeDe(Astro);
+const t = useT(locale);
 const { amis, source } = await getVivier();
 const filters = parseAmiFilters(Astro.url.searchParams);
 const active = hasAmiFilter(filters);
 const results = active ? applyAmiFilters(amis, filters) : amis;
+
+const opt = (valeurs: readonly string[], libelle = (v: string) => tl(v, locale)) =>
+  valeurs.map((v) => ({ valeur: v, libelle: libelle(v) }));
+const langues = valeursPresentes(LANGUES, amis.flatMap((a) => a.langues));
+const lieux = valeursPresentes(LIEUX, amis.flatMap((a) => a.lieux));
+// Sous 8 fiches, le panneau reste replié : il s'ouvre si un filtre est déjà posé.
+const casesActives = filters.cat.length + filters.pos.length + filters.cau.length + filters.lng.length + filters.ou.length > 0;
+const voletOuvert = amis.length >= SEUIL_FILTRES || casesActives;
+const page = chemin('/amis', locale);
 ---
 
-<Base
-  title="Les amis"
-  description="Les amis du 47 : leurs compétences, leurs causes, leurs manières d'intervenir."
->
+<Base title={t('amis.titre')} description={t('amis.desc')}>
   <section class="section-tight cat-head">
     <div class="wrap">
-      <p class="eyebrow">Le Vivier du 47 · les amis</p>
-      <h1>Les amis du 47</h1>
-      <p class="lead" style="max-width:680px">
-        On entre dans le Vivier par les personnes. Chaque fiche est écrite et tenue à jour
-        par la personne elle-même, et n'apparaît ici qu'avec son accord.
-      </p>
-      {source === 'demo' && (
-        <div class="alert" role="status">
-          <b>Mode démonstration.</b> Ces fiches sont des exemples.
-        </div>
-      )}
+      <p class="eyebrow">{t('amis.surtitre')}</p>
+      <h1>{t('amis.h1')}</h1>
+      <p class="lead" style="max-width:680px">{t('amis.intro')}</p>
+      {source === 'demo' && <div class="alert" role="status" set:html={t('liste.demo.html')} />}
     </div>
   </section>
 
   <section class="section-tight" style="padding-top:0">
     <div class="wrap cat-layout">
-      <aside class="filters" aria-label="Filtres des fiches">
-        <form method="GET" action="/amis" class="filters-form">
+      <aside class="filters" aria-label={t('filtre.label.fiches')}>
+        <form method="GET" action={page} class="filters-form">
           <div class="filters-top">
-            <h2>Filtrer</h2>
-            {active && <a href="/amis" class="clear">Tout effacer</a>}
+            <label class="sr-legend" for="q">{t('filtre.chercher')}</label>
+            {active && <a href={page} class="clear">{t('filtre.effacer')}</a>}
           </div>
-          <div class="field" style="margin-bottom:var(--sp-6)">
-            <label class="sr-legend" for="q">Rechercher</label>
-            <input type="search" id="q" name="q" value={filters.q} placeholder="Nom, métier, compétence…" />
+          <div class="field" style="margin-bottom:var(--sp-4)">
+            <input type="search" id="q" name="q" value={filters.q} placeholder={t('amis.chercher.ex')} />
           </div>
-          <fieldset>
-            <legend>Compétences</legend>
-            <div class="choices">
-              {COMPETENCES.map((c) => (
-                <label class="filter-chip">
-                  <input type="checkbox" name="cat" value={c.categorie} checked={filters.cat.includes(c.categorie)} />
-                  <span>{categorieCourte(c.categorie)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Postures</legend>
-            <div class="choices">
-              {POSTURES.map((p) => (
-                <label class="filter-chip">
-                  <input type="checkbox" name="pos" value={p} checked={filters.pos.includes(p)} />
-                  <span>{p}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Causes</legend>
-            <div class="choices">
-              {CAUSES.map((c) => (
-                <label class="filter-chip">
-                  <input type="checkbox" name="cau" value={c} checked={filters.cau.includes(c)} />
-                  <span>{c}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <button type="submit" class="btn btn-primary btn-block">Appliquer les filtres</button>
+          <details class="filtres-volet" open={voletOuvert}>
+            <summary>{t('filtre.titre')}</summary>
+            <FiltreGroupe titre={t('filtre.competences')} nom="cat" cochees={filters.cat}
+              options={COMPETENCES.map((c) => ({ valeur: c.categorie, libelle: tl(categorieCourte(c.categorie), locale) }))} />
+            <FiltreGroupe titre={t('filtre.postures')} nom="pos" cochees={filters.pos} options={opt(POSTURES)} />
+            <FiltreGroupe titre={t('filtre.causes')} nom="cau" cochees={filters.cau} options={opt(CAUSES)} />
+            <FiltreGroupe titre={t('filtre.langue')} nom="lng" cochees={filters.lng} options={opt(langues)} siPlusieurs />
+            <FiltreGroupe titre={t('filtre.ou')} nom="ou" cochees={filters.ou} options={opt(lieux)} siPlusieurs />
+          </details>
+          <button type="submit" class="btn btn-primary btn-block">{t('filtre.appliquer')}</button>
         </form>
       </aside>
 
       <div class="results">
         <p class="count" role="status" aria-live="polite">
-          <b>{results.length}</b> fiche{results.length > 1 ? 's' : ''}{active ? ` sur ${amis.length}` : ''}
+          <Fragment set:html={t(results.length > 1 ? 'amis.compte.plusieurs.html' : 'amis.compte.une.html', { n: results.length })} />
+          {active && ' ' + t('liste.sur', { total: amis.length })}
         </p>
         {results.length > 0 ? (
           <div class="grid-cards">
-            {results.map((m) => <AmiCard ami={m} />)}
+            {results.map((m) => <AmiCard ami={m} niveau={2} />)}
           </div>
         ) : (
           <div class="empty card">
-            <p class="empty-txt">Aucune fiche ne correspond. Élargissez les filtres ou cherchez un autre mot.</p>
+            <p class="empty-txt">{t('amis.vide')}</p>
             <div class="row-center">
-              <a class="btn btn-primary" href="/amis">Tout afficher</a>
+              <a class="btn btn-primary" href={page}>{t('liste.toutAfficher')}</a>
             </div>
           </div>
         )}
@@ -102,23 +82,3 @@ const results = active ? applyAmiFilters(amis, filters) : amis;
     </div>
   </section>
 </Base>
-
-<style>
-  .cat-head { padding-top: var(--sp-12); }
-  .cat-layout { display: grid; grid-template-columns: 300px 1fr; gap: var(--sp-8); align-items: start; }
-  .filters { position: sticky; top: 82px; max-height: calc(100vh - 100px); overflow: auto; }
-  .filters-form { background: var(--blanc); border-radius: var(--radius-lg); padding: var(--sp-6); box-shadow: var(--ombre); }
-  .filters-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-4); }
-  .filters-top h2 { font-size: 1.12rem; margin: 0; }
-  .clear { font-size: 0.85rem; }
-  .filters fieldset { border: 0; padding: 0; margin: 0 0 var(--sp-6); }
-  .filters legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin-bottom: var(--sp-3); padding: 0; }
-  .sr-legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); }
-  .empty { text-align: center; padding: var(--sp-16) var(--sp-8); }
-  .empty-txt { font-size: 1.1rem; font-weight: 500; margin: 0; }
-  .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
-  @media (max-width: 900px) {
-    .cat-layout { grid-template-columns: 1fr; }
-    .filters { position: static; max-height: none; }
-  }
-</style>

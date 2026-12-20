@@ -4,14 +4,19 @@
  * « Écrire à Prénom » si elle affiche son e-mail, sinon « Contacter via Slack ».
  */
 import { SLACK_CANAL_URL, SLACK_CANAL_NOM } from '../lib/theme';
+import { useT, localeDe } from '../i18n';
 
 export interface Props {
   prenom: string;
   email: string | null;
+  /** bouton plein (page d'une personne ou d'une offre) */
+  principal?: boolean;
 }
-const { prenom, email } = Astro.props;
+const { prenom, email, principal = false } = Astro.props;
+const t = useT(localeDe(Astro));
+const classe = 'btn ' + (principal ? 'btn-primary' : 'btn-secondary');
 ---
 
 {email
-  ? <a class="btn btn-secondary" href={`mailto:${email}`}>Écrire à {prenom}</a>
-  : <a class="btn btn-secondary" href={SLACK_CANAL_URL} rel="noopener" title={`Canal ${SLACK_CANAL_NOM}`}>Contacter via Slack</a>}
+  ? <a class={classe} href={`mailto:${email}`}>{t('contact.ecrire', { prenom })}</a>
+  : <a class={classe} href={SLACK_CANAL_URL} rel="noopener" title={t('contact.canal', { canal: SLACK_CANAL_NOM })}>{t('contact.slack')}</a>}

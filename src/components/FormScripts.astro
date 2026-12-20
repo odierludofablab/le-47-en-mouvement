@@ -48,6 +48,15 @@
       el.addEventListener('input', sync);
       sync();
     });
+    // Photo : un fichier trop lourd est refusé avant l'envoi.
+    document.querySelectorAll('input[type="file"][data-max]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var f = el.files && el.files[0];
+        var trop = f && f.size > Number(el.getAttribute('data-max'));
+        el.setCustomValidity(trop ? el.getAttribute('data-trop') : '');
+        if (trop) el.reportValidity();
+      });
+    });
     // Confirmation avant un retrait.
     document.querySelectorAll('form[data-confirmer]').forEach(function (f) {
       f.addEventListener('submit', function (e) {

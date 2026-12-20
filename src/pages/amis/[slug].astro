@@ -1,0 +1,158 @@
+---
+/**
+ * La page d'une personne : /amis/<prenom-nom>.
+ * N'existe que pour une fiche « visible sur le site ».
+ */
+import Base from '../../layouts/Base.astro';
+import Introuvable from '../../components/Introuvable.astro';
+import Portrait from '../../components/Portrait.astro';
+import OffreCard from '../../components/OffreCard.astro';
+import Contact from '../../components/Contact.astro';
+import { getVivier } from '../../lib/donnees';
+import { photoAmi } from '../../lib/flux';
+import { useT, localeDe, chemin } from '../../i18n';
+import { tl } from '../../i18n/listes';
+
+export const prerender = false;
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const { amis, offres } = await getVivier();
+const slug = (Astro.params.slug ?? '').toLowerCase();
+// L'ancienne adresse par identifiant (/amis/rec…) reste acceptée.
+const ami = amis.find((a) => a.slug === slug) ?? amis.find((a) => a.id === Astro.params.slug);
+if (!ami) Astro.response.status = 404;
+const sesOffres = ami ? offres.filter((o) => o.amiId === ami.id) : [];
+const prenom = ami ? ami.prenom || ami.nomComplet : '';
+const maj = ami?.maj
+  ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(ami.maj + 'T12:00:00Z'))
+  : null;
+const description = ami ? [ami.metier, ami.raison].filter(Boolean).join(' · ') || t('pAmi.desc', { nom: ami.nomComplet }) : '';
+const aDetail = ami ? ami.postures.length + ami.competences.length + ami.pratiques.length + ami.causes.length + ami.reseaux.length > 0 || Boolean(ami.references) : false;
+---
+
+{!ami ? (
+  <Introuvable titre={t('pAmi.introuvable.titre')} texte={t('pAmi.introuvable.txt')}
+    retour={{ href: chemin('/amis', locale), libelle: t('pAmi.retour') }} />
+) : (
+  <Base title={ami.nomComplet} description={description} image={photoAmi(ami, 1200) ?? undefined}>
+    <section class="section" style={`--acc:${ami.accent.fg};--accbg:${ami.accent.bg}`}>
+      <div class="wrap page-etroite">
+        <a class="retour" href={chemin('/amis', locale)}>{t('pAmi.retour')}</a>
+
+        <header class="entete-personne">
+          <Portrait ami={ami} taille={ami.aPhoto ? 240 : 120} prioritaire />
+          <div>
+            <p class="eyebrow">{t('pAmi.surtitre')}</p>
+            <h1>{ami.nomComplet}</h1>
+            {ami.metier && <p class="metier">{ami.metier}</p>}
+          </div>
+        </header>
+
+        {ami.raison && <p class="exergue">« {ami.raison} »</p>}
+
+        {ami.ingredients.length > 0 && (
+          <div class="bloc">
+            <h2>{t('pAmi.ingredients')}</h2>
+            <ul class="puces">{ami.ingredients.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        )}
+
+        {(ami.langues.length > 0 || ami.lieux.length > 0 || ami.portes.length > 0) && (
+          <dl class="infos bloc">
+            {ami.langues.length > 0 && (
+              <div>
+                <dt>{t('pAmi.langues')}</dt>
+                <dd><ul class="tags">{ami.langues.map((l) => <li class="tag tag-neutre">{tl(l, locale)}</li>)}</ul></dd>
+              </div>
+            )}
+            {ami.lieux.length > 0 && (
+              <div>
+                <dt>{t('pAmi.lieux')}</dt>
+                <dd><ul class="tags">{ami.lieux.map((l) => <li class="tag tag-neutre">{tl(l, locale)}</li>)}</ul></dd>
+              </div>
+            )}
+            {ami.portes.length > 0 && (
+              <div>
+                <dt>{t('pAmi.portes')}</dt>
+                <dd>{ami.portes.map((p, i) => <>{i > 0 && ' · '}<a href={chemin('/portes/' + p.slug, locale)}>{p.nom}</a></>)}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        <p class="bloc"><Contact prenom={prenom} email={ami.email} principal /></p>
+      </div>
+
+      {sesOffres.length > 0 && (
+        <div class="wrap bloc">
+          <h2 class="titre-offres">{t('pAmi.offres', { prenom })}</h2>
+          <div class="grid-cards">
+            {sesOffres.map((o) => <OffreCard offre={o} niveau={3} porteur={false} />)}
+          </div>
+        </div>
+      )}
+
+      <div class="wrap page-etroite">
+        {aDetail && (
+          <div class="bloc">
+            <h2>{t('pAmi.detail')}</h2>
+            <dl class="infos">
+              {ami.postures.length > 0 && (
+                <div>
+                  <dt>{t('pAmi.postures')}</dt>
+                  <dd><ul class="tags">{ami.postures.map((p) => <li class="tag tag-posture">{tl(p, locale)}</li>)}</ul></dd>
+                </div>
+              )}
+              {ami.competences.map((c) => (
+                <div>
+                  <dt>{tl(c.categorieCourte, locale)}</dt>
+                  <dd>
+                    {c.sous.length > 0
+                      ? <ul class="tags">{c.sous.map((s) => <li class="tag tag-comp">{tl(s, locale)}</li>)}</ul>
+                      : <span class="tag tag-comp">{tl(c.categorie, locale)}</span>}
+                  </dd>
+                </div>
+              ))}
+              {ami.pratiques.length > 0 && (
+                <div>
+                  <dt>{t('pAmi.pratiques')}</dt>
+                  <dd><ul class="tags">{ami.pratiques.map((p) => <li class="tag tag-comp">{tl(p, locale)}</li>)}</ul></dd>
+                </div>
+              )}
+              {ami.causes.length > 0 && (
+                <div>
+                  <dt>{t('pAmi.causes')}</dt>
+                  <dd><ul class="tags">{ami.causes.map((c) => <li class="tag tag-cause">{tl(c, locale)}</li>)}</ul></dd>
+                </div>
+              )}
+              {ami.reseaux.length > 0 && (
+                <div>
+                  <dt>{t('pAmi.reseaux')}</dt>
+                  <dd>{ami.reseaux.map((r) => tl(r, locale)).join(' · ')}</dd>
+                </div>
+              )}
+              {ami.references && (
+                <div>
+                  <dt>{t('pAmi.references')}</dt>
+                  <dd class="pre">{ami.references}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+
+        <div class="bloc">
+          <h2>{t('pAmi.contact')}</h2>
+          <p><Contact prenom={prenom} email={ami.email} /></p>
+        </div>
+
+        {maj && <p class="maj">{t('pAmi.maj', { date: maj })}</p>}
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .titre-offres { font-size: 1.35rem; margin-bottom: var(--sp-6); }
+</style>

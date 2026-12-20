@@ -209,7 +209,7 @@ export interface Accent {
 export function personAccent(seed: string): Accent {
   const h = hashCode(seed.trim().toLowerCase() || 'vivier') % 360;
   return {
-    fg: `hsl(${h}, 42%, 34%)`,
+    fg: `hsl(${h}, 42%, 30%)`,
     bg: `hsl(${h}, 45%, 95%)`,
   };
 }

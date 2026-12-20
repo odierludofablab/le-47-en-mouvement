@@ -31,6 +31,8 @@ export interface Offre {
   amiSlug: string | null;
   /** slugs des portes d'entrée de la personne (filtre ?porte= du flux) */
   portes: string[];
+  /** lieux d'intervention de la personne (filtre « Où ») */
+  lieux: string[];
   /** prénom et nom de la personne qui porte l'offre */
   prestataire: string;
   prenom: string;
@@ -79,6 +81,7 @@ export function lireOffre(rec: Rec, ami: AmiPrive | undefined): Offre {
     amiId: ami?.visible ? ami.id : null,
     amiSlug: ami?.visible ? ami.slug : null,
     portes: ami?.portes.map((p) => p.slug) ?? [],
+    lieux: ami?.lieux ?? [],
     prestataire: ami?.nomComplet ?? '',
     prenom: ami?.prenom ?? '',
     accent: ami?.accent ?? personAccent(rec.id),

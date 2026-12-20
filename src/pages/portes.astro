@@ -41,7 +41,7 @@ const portes = await getPortesVisibles();
           {portes.map((p) => (
             <li class="porte card">
               <div class="int-head">
-                <b>{p.nom}</b>
+                <b><a href={'/portes/' + p.slug}>{p.nom}</a></b>
                 {p.statut && <span class={`pill ${p.statut === 'Actif' ? 'pill-ok' : 'pill-projet'}`}>{p.statut}</span>}
               </div>
               {p.ligne && <p class="porte-ligne">{p.ligne}</p>}

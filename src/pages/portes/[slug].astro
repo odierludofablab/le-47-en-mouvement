@@ -1,0 +1,77 @@
+---
+/**
+ * La page d'une porte d'entrée : /portes/<slug>.
+ * Les personnes qui l'ont choisie dans leur fiche, et leurs offres.
+ */
+import Base from '../../layouts/Base.astro';
+import Introuvable from '../../components/Introuvable.astro';
+import AmiCard from '../../components/AmiCard.astro';
+import OffreCard from '../../components/OffreCard.astro';
+import { getVivier } from '../../lib/donnees';
+import { useT, localeDe, chemin } from '../../i18n';
+
+export const prerender = false;
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const { amis, offres, portes } = await getVivier();
+const porte = portes.find((p) => p.slug === Astro.params.slug);
+if (!porte) Astro.response.status = 404;
+const sesAmis = porte ? amis.filter((a) => a.portes.some((p) => p.slug === porte.slug)) : [];
+const sesOffres = porte ? offres.filter((o) => o.portes.includes(porte.slug)) : [];
+const flux = porte ? `/api/offres.json?porte=${porte.slug}` : '';
+---
+
+{!porte ? (
+  <Introuvable titre={t('porte.introuvable.titre')} texte={t('porte.introuvable.txt')}
+    retour={{ href: chemin('/portes', locale), libelle: t('porte.retour') }} />
+) : (
+  <Base title={porte.nom} description={porte.ligne || t('porte.desc', { nom: porte.nom })}>
+    <section class="section-tight" style="padding-top:var(--sp-12)">
+      <div class="wrap page-etroite">
+        <a class="retour" href={chemin('/portes', locale)}>{t('porte.retour')}</a>
+        <p class="eyebrow">{t('porte.surtitre')}</p>
+        <h1>{porte.nom}</h1>
+        <p class="porte-meta">
+          <span class={'pill ' + (porte.statut === 'Actif' ? 'pill-ok' : 'pill-projet')}>
+            {porte.statut === 'Actif' ? t('porte.statut.actif') : porte.statut === 'En projet' ? t('porte.statut.projet') : porte.statut}
+          </span>
+          {porte.porteur && <span>{t('porte.porteur', { porteur: porte.porteur })}</span>}
+        </p>
+        {porte.ligne && <p class="exergue">{porte.ligne}</p>}
+        {porte.url && <p><a class="btn btn-secondary" href={porte.url} rel="noopener">{t('porte.site')}</a></p>}
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap">
+        <h2>{t('porte.fiches')}</h2>
+        {sesAmis.length > 0
+          ? <div class="grid-cards">{sesAmis.map((a) => <AmiCard ami={a} niveau={3} />)}</div>
+          : <p class="muted">{t('porte.vide')} {t('porte.choisir')}</p>}
+      </div>
+    </section>
+
+    {sesOffres.length > 0 && (
+      <section class="section-tight">
+        <div class="wrap">
+          <h2>{t('porte.offres')}</h2>
+          <div class="grid-cards">{sesOffres.map((o) => <OffreCard offre={o} niveau={3} />)}</div>
+        </div>
+      </section>
+    )}
+
+    <section class="section-tight">
+      <div class="wrap page-etroite">
+        <p class="muted">{t('porte.flux')} <a href={flux}><code>{flux}</code></a></p>
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .porte-meta { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; font-weight: 600; color: var(--ink-soft); margin-bottom: var(--sp-6); }
+  .pill-projet { background: rgba(232, 150, 30, 0.16); color: #7a4f00; }
+  h2 { font-size: 1.35rem; margin-bottom: var(--sp-6); }
+  code { background: var(--bleu-nuit-06); padding: 0.1em 0.4em; border-radius: 6px; font-size: 0.9em; }
+</style>

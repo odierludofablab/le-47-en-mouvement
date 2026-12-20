@@ -1,83 +1,80 @@
 ---
+/**
+ * Carte d'une offre : de quoi choisir, le détail est sur la page de l'offre.
+ */
 import type { Offre } from '../lib/offres';
+import { LANGUE_PAR_CODE } from '../lib/theme';
+import { useT, localeDe, chemin } from '../i18n';
+import { tl } from '../i18n/listes';
 
 export interface Props {
   offre: Offre;
+  niveau?: 2 | 3;
+  /** faux sur la page de la personne : son nom n'est pas répété */
+  porteur?: boolean;
 }
-const { offre } = Astro.props;
-const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.modalites];
+const { offre, niveau = 3, porteur = true } = Astro.props;
+const locale = localeDe(Astro);
+const t = useT(locale);
+const Titre = `h${niveau}` as 'h2' | 'h3';
+const page = chemin('/offres/' + offre.id, locale);
+// La langue n'est signalée que si elle diffère de celle de la page.
+const langueAutre = offre.langue && offre.langue !== LANGUE_PAR_CODE[locale] ? offre.langue : null;
 ---
 
 <article class="card offre" id={offre.id} style={`--acc:${offre.accent.fg};--accbg:${offre.accent.bg}`}>
-  <div class="offre-top">
-    {offre.postures.length > 0 && (
-      <p class="offre-postures">
-        {offre.postures.map((p) => <span class="badge chip-acc">{p}</span>)}
-      </p>
-    )}
-    <h3>{offre.titre}</h3>
-    {offre.sousTitre && <p class="offre-sub">{offre.sousTitre}</p>}
-    {offre.prestataire && (
-      <p class="offre-qui">
-        par {offre.amiId
-          ? <a href={`/amis#${offre.amiId}`}>{offre.prestataire}</a>
-          : <span>{offre.prestataire}</span>}
-      </p>
-    )}
+  {offre.postures.length > 0 && (
+    <ul class="tags">
+      {offre.postures.map((p) => <li class="tag tag-posture">{tl(p, locale)}</li>)}
+    </ul>
+  )}
+  <div>
+    <Titre class="o-titre"><a href={page}>{offre.titre}</a></Titre>
+    {offre.sousTitre && <p class="o-sub">{offre.sousTitre}</p>}
   </div>
-
-  <div class="offre-body">
-    {specialites.length > 0 && (
-      <p class="offre-specs">{specialites.map((s) => <span class="badge badge-outline">{s}</span>)}</p>
-    )}
-
-    <dl class="offre-infos">
-      {offre.publics.length > 0 && (
-        <div><dt>Pour qui</dt><dd>{offre.publics.join(', ')}</dd></div>
+  {(porteur && offre.prestataire || langueAutre) && (
+    <p class="o-qui">
+      {porteur && offre.prestataire && (
+        <span>
+          {t('carte.par')}{' '}
+          {offre.amiSlug
+            ? <a href={chemin('/amis/' + offre.amiSlug, locale)}>{offre.prestataire}</a>
+            : <b>{offre.prestataire}</b>}
+        </span>
       )}
-      {offre.formats.length > 0 && (
-        <div><dt>Format</dt><dd>{offre.formats.join(' · ')}</dd></div>
-      )}
-      {offre.tarification && (
-        <div><dt>Tarification</dt><dd>{offre.tarification}</dd></div>
-      )}
-    </dl>
+      {langueAutre && <span class="tag tag-neutre">{tl(langueAutre, locale)}</span>}
+    </p>
+  )}
 
-    {offre.description && (
-      <details class="offre-more">
-        <summary>En quoi ça consiste</summary>
-        <p class="pre">{offre.description}</p>
-      </details>
+  <dl class="o-infos">
+    {offre.publics.length > 0 && (
+      <div><dt>{t('carte.pourQui')}</dt><dd>{offre.publics.map((p) => tl(p, locale)).join(', ')}</dd></div>
     )}
+    {offre.formats.length > 0 && (
+      <div><dt>{t('carte.format')}</dt><dd>{offre.formats.map((p) => tl(p, locale)).join(' · ')}</dd></div>
+    )}
+    {offre.tarification && (
+      <div><dt>{t('carte.tarification')}</dt><dd>{tl(offre.tarification, locale)}</dd></div>
+    )}
+  </dl>
 
-    {offre.amiId && (
-      <p class="offre-actions">
-        <a class="btn btn-secondary" href={`/amis#${offre.amiId}`}>Voir sa fiche</a>
-      </p>
-    )}
-  </div>
+  <p class="o-actions">
+    <a class="btn btn-secondary" href={page} aria-label={t('carte.voirOffreDe', { titre: offre.titre })}>{t('carte.voirOffre')}</a>
+  </p>
 </article>
 
 <style>
-  .offre { display: flex; flex-direction: column; border-top: 4px solid var(--acc); scroll-margin-top: 90px; }
-  .offre-top { padding: var(--sp-6) var(--sp-6) 0; }
-  .offre-postures { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
-  .chip-acc { background: var(--accbg); color: var(--acc); font-weight: 600; }
-  .offre h3 { font-size: 1.18rem; margin: 0 0 var(--sp-2); }
-  .offre-sub { color: var(--bleu-nuit-80); font-size: 0.96rem; margin: 0 0 var(--sp-2); }
-  .offre-qui { font-size: 0.88rem; font-weight: 600; margin: 0 0 var(--sp-2); }
-  .offre-qui a, .offre-qui span { color: var(--acc); }
-
-  .offre-body { padding: 0 var(--sp-6) var(--sp-6); display: flex; flex-direction: column; flex: 1; gap: var(--sp-3); }
-  .offre-specs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
-  .offre-infos { margin: 0; display: grid; gap: var(--sp-1); font-size: 0.92rem; }
-  .offre-infos div { display: flex; gap: var(--sp-2); }
-  .offre-infos dt { font-weight: 600; color: var(--ink-soft); min-width: 92px; }
-  .offre-infos dd { margin: 0; }
-
-  .offre-more { border-top: 1px solid var(--bleu-nuit-06); padding-top: var(--sp-3); }
-  .offre-more summary { cursor: pointer; font-weight: 600; color: var(--cobalt); font-size: 0.92rem; }
-  .offre-more p { padding-top: var(--sp-3); font-size: 0.95rem; margin: 0; }
-  .pre { white-space: pre-line; }
-  .offre-actions { margin: auto 0 0; }
+  .offre { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); border-top: 4px solid var(--acc); scroll-margin-top: 90px; }
+  .o-titre { font-size: 1.18rem; margin: 0 0 var(--sp-2); }
+  .o-titre a { color: inherit; text-decoration: none; }
+  .o-titre a:hover { text-decoration: underline; }
+  .o-sub { color: var(--bleu-nuit-80); font-size: 0.96rem; margin: 0; }
+  .o-qui { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; font-size: 0.9rem; font-weight: 600; margin: 0; }
+  .o-qui a, .o-qui b { color: var(--acc); }
+  .o-infos { margin: 0; display: grid; gap: var(--sp-1); font-size: 0.92rem; }
+  .o-infos div { display: flex; gap: var(--sp-2); }
+  .o-infos dt { font-weight: 600; color: var(--ink-soft); min-width: 92px; flex: 0 0 auto; }
+  .o-infos dd { margin: 0; }
+  .o-actions { margin: auto 0 0; padding-top: var(--sp-2); }
+  .o-actions .btn { min-height: 44px; padding: 0.55rem 1.1rem; }
 </style>
