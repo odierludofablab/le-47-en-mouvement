@@ -1,0 +1,20 @@
+---
+/**
+ * « Bienvenue aux amis d'Officience » : affiché sur l'accueil en anglais, et en tête
+ * de page en vietnamien et en indonésien.
+ */
+import { useT, localeDe, chemin } from '../i18n';
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+---
+
+<aside class="encart-officience" aria-labelledby="officience-titre">
+  <p class="eyebrow">{t('officience.surtitre')}</p>
+  <h2 id="officience-titre">{t('officience.titre')}</h2>
+  <p>{t('officience.txt')}</p>
+  <p class="actions">
+    <a class="btn btn-primary" href={chemin('/commencer', locale)}>{t('officience.commencer')}</a>
+    <a class="btn btn-secondary" href={chemin('/offres', locale)}>{t('officience.offres')}</a>
+  </p>
+</aside>

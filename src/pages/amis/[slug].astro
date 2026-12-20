@@ -21,7 +21,10 @@ const { amis, offres } = await getVivier();
 const slug = (Astro.params.slug ?? '').toLowerCase();
 // L'ancienne adresse par identifiant (/amis/rec…) reste acceptée.
 const ami = amis.find((a) => a.slug === slug) ?? amis.find((a) => a.id === Astro.params.slug);
-if (!ami) Astro.response.status = 404;
+if (!ami) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Astro-Reroute', 'no');
+}
 const sesOffres = ami ? offres.filter((o) => o.amiId === ami.id) : [];
 const prenom = ami ? ami.prenom || ami.nomComplet : '';
 const maj = ami?.maj

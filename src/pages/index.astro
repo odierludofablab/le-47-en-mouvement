@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE_NOM, SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
+import EncartOfficience from '../components/EncartOfficience.astro';
 import { useT, localeDe, chemin } from '../i18n';
 
 export const prerender = false;
@@ -30,6 +31,13 @@ const banc = Array.from({ length: 16 }, (_, i) => {
 ---
 
 <Base title={SITE_NOM}>
+  {/* Encart Officience : en tête de page en vietnamien et en indonésien, avant le mode d'emploi. */}
+  {(locale === 'vi' || locale === 'id') && (
+    <section class="section-tight" style="padding-bottom:0">
+      <div class="wrap"><EncartOfficience /></div>
+    </section>
+  )}
+
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -98,6 +106,12 @@ const banc = Array.from({ length: 16 }, (_, i) => {
       </div>
     </div>
   </section>
+
+  {locale === 'en' && (
+    <section class="section-tight" style="padding-top:0">
+      <div class="wrap"><EncartOfficience /></div>
+    </section>
+  )}
 
   <section class="section-tight" style="background:var(--blanc)">
     <div class="wrap center" style="max-width:640px">

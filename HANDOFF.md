@@ -16,7 +16,7 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 | 2 | Lien personnel par e-mail (Brevo), `/commencer`, `/ma-fiche`, `/mes-offres` | fait |
 | 4 | Vocabulaire et schéma : `/amis`, `/portes`, clés JSON, champs hérités | fait |
 | 3 | Pages par personne et par offre, cartes, filtres, photo, portes | fait |
-| 5 | Quatre langues | à faire |
+| 5 | Quatre langues | fait |
 | 6 | Compteurs, « Les coulisses », export | à faire |
 
 ## Lot 1 : urgences (20/12/2026)
@@ -225,6 +225,109 @@ Décisions prises :
 - Le lien « Les coulisses » du pied de page arrive avec la page, au lot 6.
 - Les textes des pages touchées sont dans `src/i18n/fr.ts`. Restent en dur pour le lot 5 :
   `/intentions`, `/portes`, 404.
+
+## Lot 5 : quatre langues (20/12/2026)
+
+Fait :
+- **Adresses** : le français reste à la racine ; `/en/…`, `/vi/…`, `/id/…` rendent les mêmes
+  pages. Une page n'existe qu'une fois : la route `src/pages/[lang]/[...chemin].astro` note
+  la langue (`Astro.locals.locale`) puis rend la page française correspondante.
+  `astro.config.mjs` déclare `i18n` (`defaultLocale: 'fr'`, quatre langues,
+  `prefixDefaultLocale: false`).
+- **Dictionnaires** `src/i18n/fr.ts` (source, 334 clés), `en.ts`, `vi.ts`, `id.ts` ; `t(cle, locale)`.
+  Une clé absente d'une langue retombe sur le français. Toutes les pages et tous les
+  formulaires passent par le dictionnaire.
+- **Listes de choix** : `src/i18n/listes.ts` et `listes-en.ts`, `listes-vi.ts`, `listes-id.ts`
+  (173 libellés par langue). Les valeurs écrites en base restent les libellés français.
+- **`hreflang`** (quatre langues et `x-default`) et adresse canonique sur chaque page.
+- **Sélecteur « FR · EN · VI · ID »** dans l'en-tête (dans le panneau « Menu » sur petit
+  écran) et en pied de page ; il garde la page courante et ses paramètres.
+- **Formulaires** : le champ caché `lang` porte la langue ; les redirections, le lien
+  personnel et les e-mails (lien, bienvenue) suivent la langue de la page.
+- **`Langue de l'offre`** proposée d'après la langue de la page, modifiable.
+- **Recherche** : accents ignorés dans les quatre langues (« tu van » trouve « Tư vấn »,
+  « tran » trouve « Trần »).
+- **Accueil** : inchangé en français ; encart « Friends of Officience » en anglais ; encart
+  Officience tout en haut de la page en vietnamien et en indonésien.
+- **Page introuvable** rendue à la demande, dans la langue de l'adresse ; une fiche, une
+  offre ou une porte non affichée garde sa propre page (« Cette fiche n'est pas affichée »).
+
+Vérifié : sur le site construit (fonction Netlify appelée en local), les quatre langues
+répondent sur l'accueil, les listes, les pages par personne, par offre et par porte, les
+formulaires et la page introuvable. Parcours complet en vietnamien en mode démo : fiche
+créée depuis `/vi/commencer` → `/vi/mes-offres/nouvelle` (langue « Vietnamien » présélectionnée)
+→ offre en ligne avec `langue: "vi"` dans le flux → e-mail de bienvenue en vietnamien avec
+un lien `/vi/ma-fiche`. Diacritiques vietnamiens empilés (ấ, ễ, ở, ữ, ặ) présents dans
+Raleway en gras : pas de police de repli nécessaire.
+
+Décisions prises :
+- **Notifications aux mainteneurs** : toujours en français.
+- **Contenus saisis par les personnes** (fiches, offres, portes, intentions) : affichés tels
+  quels, jamais traduits.
+- **`/portes`, documentation du flux** : traduite ; les noms de champs restent tels quels.
+- **`/intentions`, « Déposer ses offres »** : le texte ne demande plus de partager son
+  intention avant un dépôt (publication directe) ; il invite à annoncer son arrivée.
+- **En développement seulement** : une page à adresse variable (`/vi/amis/<slug>`,
+  `/en/offres/<id>`, `/id/portes/<slug>`) répond 500 tant que sa version française n'a pas
+  été ouverte une fois depuis le démarrage du serveur local (limite d'`astro dev`). Le
+  site construit n'a pas ce défaut.
+
+### Traductions à relire
+
+Le vietnamien et l'indonésien sont une première traduction complète : chaque chaîne de
+`vi.ts` et `id.ts` porte `// à relire`. Termes les moins sûrs, à soumettre aux relecteurs :
+
+| Clé ou valeur | Français | Anglais | Vietnamien | Indonésien |
+|---|---|---|---|---|
+| `fiche.postures` | Postures | Roles | Vai trò | Peran |
+| `filtre.causes` | Causes | Causes | Lĩnh vực tâm huyết | Kepedulian |
+| `fiche.raison` | Ma raison d'être | My purpose | Lý do tồn tại của tôi | Tujuan saya |
+| `fiche.ingredients` | Mes ingrédients | My ingredients | Nguyên liệu của tôi | Bahan-bahan saya |
+| `pied.intentions` | Les partages d'intention | Shared intentions | Các chia sẻ ý định | Berbagi niat |
+| `nav.portes` | Reprendre des offres | Feature offers | Giới thiệu lại đề xuất | Menampilkan penawaran |
+| `nav.deposer` | Déposer mes offres | Post my offers | Đăng đề xuất của tôi | Pasang penawaran saya |
+| `maFiche.offre.retirer` | Retirer | Take down | Gỡ xuống | Tarik |
+| `maFiche.offre.remettre` | Remettre en ligne | Put back online | Hiển thị lại | Tayangkan lagi |
+| `pied.portes` | Portes d'entrée | Entry doors | Cửa vào | Pintu masuk |
+| `portes.flux.h2` | Le flux de données | The data feed | Luồng dữ liệu | Umpan data |
+| `intentions.titre` | La gouvernance | Governance | Quản trị | Tata kelola |
+| `pied.commun` | Le commun | The commons | Của chung | Milik bersama |
+| `pied.autour` | Autour | Around us | Xung quanh | Seputar |
+| `carte.voirFiche` | Voir la fiche | View the profile | Xem hồ sơ | Lihat profil |
+| `carte.voirOffre` | Voir l'offre | View the offer | Xem đề xuất | Lihat penawaran |
+| `pOffre.structure` | Offre portée par {structure} | Offer carried by {structure} | Đề xuất do {structure} đứng tên | Penawaran dibawa oleh {structure} |
+| `porte.porteur` | Portée par {porteur} | Carried by {porteur} | Do {porteur} phụ trách | Dibawa oleh {porteur} |
+| `porte.statut.projet` | En projet | Planned | Đang chuẩn bị | Direncanakan |
+| `liste.demo.html` | Mode démonstration. Ces contenus sont des exemples. | Demo mode. This content is made of examples. | Chế độ minh họa. Các nội dung này là ví dụ. | Mode demonstrasi. Isi ini hanya contoh. |
+| `officience.titre` | Bienvenue aux amis d'Officience. | Welcome, friends of Officience. | Chào mừng những người bạn của Officience. | Selamat datang, teman-teman Officience. |
+| `nav.amis` | Les amis | The friends | Những người bạn | Teman-teman |
+| `nav.offres` | Les offres et services | Offers and services | Đề xuất và dịch vụ | Penawaran dan layanan |
+| liste | Libre | Pay what you want | Tự chọn mức phí | Bebas |
+| liste | En conscience | Pay what feels right | Trả theo mức bạn thấy xứng đáng | Bayar sesuai yang Anda rasa pantas |
+| liste | Réglementé | Regulated | Theo quy định | Diatur oleh peraturan |
+| liste | Gouvernance Opale | Teal governance | Quản trị Opale (tổ chức Teal) | Tata kelola Teal (Opale) |
+| liste | Altérité | Otherness | Tôn trọng sự khác biệt | Keberbedaan (menghargai yang lain) |
+| liste | Technologies AIC | AV & ICT | Công nghệ nghe nhìn & ICT | Teknologi AIK |
+| liste | Accompagnement | Support | Đồng hành | Pendampingan |
+| liste | Coaching & Co-dev' | Coaching & peer co-development | Coaching & Đồng phát triển (co-dev) | Coaching & pengembangan bersama (co-development) |
+| liste | Facilitation graphique | Graphic facilitation | Điều phối bằng hình ảnh | Fasilitasi grafis |
+| liste | Sophrologie | Sophrology | Sophrology (thư giãn thân tâm) | Sofrologi |
+| liste | Fasciathérapie | Fascia therapy | Trị liệu cân mạc | Terapi fasia |
+| liste | Énergétique traditionnelle chinoise | Traditional Chinese energetics | Khí học cổ truyền Trung Hoa | Pengobatan energi tradisional Tiongkok |
+| liste | Associations & ESS | Nonprofits & social economy | Hiệp hội & Kinh tế xã hội | Perkumpulan & ekonomi sosial |
+| liste | Groupes de place & assos pro | Industry groups & pro associations | Nhóm ngành & hiệp hội nghề nghiệp | Kelompok sektor & asosiasi profesi |
+| liste | Institutionnels | Public institutions | Cơ quan, tổ chức công | Lembaga publik |
+| liste | Objection en cours | Objection under discussion | Đang có ý kiến phản đối | Ada keberatan yang sedang dibahas |
+
+Les valeurs ci-dessus sont extraites des dictionnaires. Les traducteurs ont signalé ces
+doutes : « postures » rendu par « rôles » en anglais, vietnamien et indonésien ; « une offre »
+en vietnamien (« đề xuất » se lit aussi « proposition ») ; « niat » (intention) a une couleur
+religieuse en indonésien ; « Libre » et « En conscience » peuvent sembler trop proches ;
+« Le commun » et « La gouvernance » n'ont pas d'équivalent direct ; « Technologies AIC » est
+un sigle sans équivalent ; les termes de soin (sophrologie, fasciathérapie, énergétique
+chinoise) et les notions françaises (ESS, groupes de place, institutionnels) sont approchés.
+« Coaching » est laissé en anglais en vietnamien et en indonésien. En anglais, « le Vivier »
+seul est rendu par « the Vivier ».
 
 ## Actions manuelles (Ludo)
 

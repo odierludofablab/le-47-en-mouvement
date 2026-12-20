@@ -1,16 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import { useT, localeDe, chemin } from '../i18n';
+
+// Rendue à la demande : la route des langues (/en/…) y renvoie les adresses inconnues.
+export const prerender = false;
+Astro.response.status = 404;
+
+const locale = localeDe(Astro);
+const t = useT(locale);
 ---
 
-<Base portes={false} title="Page introuvable" description="Cette page n'existe pas (ou plus).">
+<Base title={t('p404.titre')} description={t('p404.desc')}>
   <section class="section">
     <div class="wrap confirm">
       <div class="confirm-mark" aria-hidden="true">🧭</div>
-      <h1>Page introuvable</h1>
-      <p class="lead">La page que vous cherchez a été déplacée ou n'existe pas.</p>
+      <h1>{t('p404.titre')}</h1>
+      <p class="lead">{t('p404.txt')}</p>
       <div class="row-center">
-        <a class="btn btn-primary" href="/">Retour à l'accueil</a>
-        <a class="btn btn-ghost" href="/offres">Voir les offres →</a>
+        <a class="btn btn-primary" href={chemin('/', locale)}>{t('p404.accueil')}</a>
+        <a class="btn btn-ghost" href={chemin('/offres', locale)}>{t('p404.offres')}</a>
       </div>
     </div>
   </section>
@@ -19,5 +27,5 @@ import Base from '../layouts/Base.astro';
 <style>
   .confirm { max-width: 620px; text-align: center; margin: 0 auto; }
   .confirm-mark { width: 84px; height: 84px; margin: 0 auto var(--sp-6); border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--cobalt), var(--vert-sapin)); color: #fff; font-size: 2.2rem; }
-  .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-8); }
+  .row-center { margin-top: var(--sp-8); }
 </style>

@@ -1,0 +1,17 @@
+---
+/**
+ * Les versions /en/, /vi/ et /id/ de toutes les pages.
+ * Une page n'existe qu'une fois (à la racine, en français) : cette route note la langue
+ * demandée puis rend la même page. Les textes viennent des dictionnaires de `src/i18n`.
+ */
+import { estLocale, LOCALE_DEFAUT } from '../../i18n';
+
+export const prerender = false;
+
+const { lang, chemin = '' } = Astro.params;
+if (!estLocale(lang) || lang === LOCALE_DEFAUT || chemin.startsWith('api/')) {
+  return Astro.rewrite('/404');
+}
+Astro.locals.locale = lang;
+return Astro.rewrite('/' + chemin + Astro.url.search);
+---

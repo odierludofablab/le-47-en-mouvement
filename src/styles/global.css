@@ -375,3 +375,23 @@ fieldset.field legend { font-weight: 600; margin-bottom: var(--sp-2); padding: 0
   .infos div { grid-template-columns: 1fr; gap: 2px; }
   .exergue { font-size: 1.1rem; padding: var(--sp-3) var(--sp-4); }
 }
+
+/* ── Sélecteur de langue : FR · EN · VI · ID ────────────────────── */
+.langues { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; }
+.langues li + li::before { content: "·"; color: var(--ink-soft); margin: 0 0.1rem; }
+.nav .langues a, .nav .langues span { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; min-height: 30px; padding: 0 0.2rem; font-size: 0.82rem; font-weight: 700; border: 0; }
+.langues [aria-current] { color: var(--bleu-nuit); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.langues-pied { margin-top: var(--sp-8); font-size: 0.88rem; font-weight: 500; letter-spacing: 0; flex-wrap: wrap; }
+.langues-pied li + li::before { color: rgba(249, 247, 247, 0.5); margin: 0 0.6rem; }
+.langues-pied [aria-current] { color: #fff; }
+.langues-pied + .footer-bottom { margin-top: var(--sp-4); }
+@media (max-width: 1039px) {
+  .nav .langues { padding: 0.6rem 0 0; border-top: 1px solid var(--bleu-nuit-06); }
+  .nav .langues a, .nav .langues span { min-width: 44px; min-height: 44px; font-size: 0.95rem; }
+}
+/* ── Encart Officience (accueil en, vi, id) ─────────────────────── */
+.encart-officience { background: var(--blanc); border-left: 5px solid var(--cobalt); border-radius: var(--radius-lg); box-shadow: var(--ombre); padding: var(--sp-6) var(--sp-8); }
+.encart-officience h2 { font-size: 1.25rem; margin-bottom: var(--sp-3); }
+.encart-officience p { max-width: 70ch; }
+.encart-officience .actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
+@media (max-width: 520px) { .encart-officience { padding: var(--sp-6); } }

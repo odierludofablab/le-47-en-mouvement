@@ -7,6 +7,11 @@ export default defineConfig({
   site: 'https://le-vivier-47.netlify.app',
   output: 'hybrid',
   // Anciennes adresses : les formulaires de la v3 mènent au nouveau parcours.
+  i18n: {
+    defaultLocale: 'fr',
+    locales: ['fr', 'en', 'vi', 'id'],
+    routing: { prefixDefaultLocale: false },
+  },
   redirects: {
     '/membres': '/amis',
     '/canaux': '/portes',

@@ -4,6 +4,9 @@
  * Les valeurs écrites en base (listes de choix) restent en français : voir `listes.ts`.
  */
 import { fr } from './fr';
+import { en } from './en';
+import { id } from './id';
+import { vi } from './vi';
 
 export const LOCALES = ['fr', 'en', 'vi', 'id'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -21,7 +24,7 @@ function typoFr(s: string): string {
 }
 const frTypo = Object.fromEntries(Object.entries(fr).map(([k, v]) => [k, typoFr(v)])) as Record<Cle, string>;
 
-const DICOS: Record<Locale, Dico> = { fr: frTypo, en: {}, vi: {}, id: {} };
+const DICOS: Record<Locale, Dico> = { fr: frTypo, en, vi, id };
 
 /** `t('cle', 'fr', { prenom: 'Camille' })` remplace `{prenom}` dans la chaîne. */
 export function t(cle: Cle, locale: Locale = LOCALE_DEFAUT, vars?: Record<string, string | number>): string {

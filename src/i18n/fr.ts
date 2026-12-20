@@ -331,4 +331,56 @@ export const fr = {
   'accueil.slack.h2': 'Pas encore sur notre Slack ?',
   'accueil.slack.txt': "Les partages d'intention se font sur le canal {canal}. Si vous n'y êtes pas encore, rejoignez-le ici.",
   'accueil.slack.bouton': 'Rejoindre le Slack ↗',
+  // ── Langues du site ──
+  'langue.label': 'Langue du site',
+
+  // ── Encart Officience (affiché en en, vi et id) ──
+  'officience.surtitre': "Amis d'Officience",
+  'officience.titre': "Bienvenue aux amis d'Officience.",
+  'officience.txt': "Cette version du Vivier s'adresse aux amis d'Officience au Vietnam et en Indonésie, qui travaillent avec Duc Ha Duong et Ludo Odier. Vous pouvez y déposer vos offres, et celles d'Officience, dans votre langue, et découvrir celles des amis du 47 à Paris.",
+  'officience.commencer': 'Commencer',
+  'officience.offres': 'Voir les offres',
+
+  // ── Page introuvable ──
+  'p404.titre': 'Page introuvable',
+  'p404.desc': "Cette page n'existe pas, ou plus.",
+  'p404.txt': "La page que vous cherchez a été déplacée ou n'existe pas.",
+  'p404.accueil': "Retour à l'accueil",
+  'p404.offres': 'Voir les offres →',
+
+  // ── /intentions ──
+  'intentions.titre': 'La gouvernance',
+  'intentions.desc': "Le partage d'intention : comment déposer ses offres dans le Vivier, comment les reprendre sur un autre site, comment se retirer.",
+  'intentions.surtitre': "La gouvernance · le partage d'intention",
+  'intentions.h1': "Le partage d'intention",
+  'intentions.lead.html': "Dans le Vivier, chacun publie librement. Ce qui concerne le groupe passe par le <b>partage d'intention</b>, sur le canal <a href=\"{slack}\" rel=\"noopener\">{canal}</a>. C'est notre façon habituelle de décider ensemble : chacun peut poser une question, proposer une amélioration ou exprimer une objection.",
+  'intentions.deposer.h2': 'Déposer ses offres',
+  'intentions.deposer.txt': 'Vos offres apparaissent directement dans le Vivier, telles que vous les avez écrites. Vous pouvez annoncer votre arrivée sur le canal : les autres amis du 47 sauront que vous êtes là.',
+  'intentions.reprendre.h2': 'Reprendre des offres sur son site',
+  'intentions.reprendre.html': 'Un collectif, une structure ou une personne qui souhaite présenter certaines offres sur son propre site partage son intention sur le canal, puis en convient avec <b>les personnes concernées</b>. <a href="{portes}">Comment faire →</a>',
+  'intentions.retirer.h2': 'Se retirer',
+  'intentions.retirer.html': 'Chacun garde la main : <a href="{modifier}">votre lien personnel</a> ouvre votre fiche et vos offres, pour les modifier ou les retirer à tout moment.',
+  'intentions.bouton': 'Partager mon intention sur {canal}',
+  'intentions.rejoindre': 'Pas encore sur le Slack ? Rejoignez-le ↗',
+  'intentions.registre.h2': 'Les intentions partagées',
+  'intentions.registre.txt': 'Le registre des intentions qui concernent le Vivier.',
+  'intentions.fil': 'le fil Slack ↗',
+
+  // ── /portes ──
+  'portes.titre': 'Reprendre des offres',
+  'portes.desc': "Les portes d'entrée du Vivier : comment présenter certaines offres sur son propre site, avec l'accord des personnes.",
+  'portes.surtitre': "Le Vivier du 47 · les portes d'entrée",
+  'portes.h1': 'Reprendre des offres sur son site',
+  'portes.intro': "Le Vivier rassemble les offres sans les classer. Un collectif, une structure ou une personne peut présenter certaines offres sur son propre site, avec sa sélection et sa présentation. Chacun de ces sites est une porte d'entrée vers le Vivier.",
+  'portes.exemple': 'Par exemple, un collectif qui a envie de travailler avec trois personnes partage son intention de présenter leurs offres sur son site, puis en convient avec elles.',
+  'portes.regle.html': "<b>Chaque reprise se décide avec les personnes.</b> Elle commence par un <a href=\"{intentions}\">partage d'intention</a> sur {canal}, puis se fait avec l'accord de chaque personne dont les offres sont reprises.",
+  'portes.liste.h2': "Les portes d'entrée",
+  'portes.voirSite': 'voir le site ↗',
+  'portes.flux.h2': 'Le flux de données',
+  'portes.flux.intro': "Le Vivier met à disposition un flux JSON en lecture seule, utilisable sans accès Airtable ni clé. Il contient ce que les personnes ont choisi d'afficher : les fiches et les offres visibles, l'e-mail seulement si la personne l'a accepté. Ce flux est lisible par qui en connaît l'adresse : l'accord des personnes repose sur la démarche décrite plus haut.",
+  'portes.flux.offres': 'Les offres visibles. Champs :',
+  'portes.flux.amis': 'Les fiches visibles. Champs :',
+  'portes.flux.porte': "Sur les deux adresses, ne garde que les personnes rattachées à une porte d'entrée, et leurs offres. Exemple :",
+  'portes.flux.notes.html': "<code>langue</code> et <code>langues</code> sont des codes (<code>fr</code>, <code>en</code>, <code>vi</code>, <code>id</code>). <code>amiId</code> relie une offre à une fiche ; l'ancien nom <code>membreId</code> reste servi pendant une version, puis disparaîtra. L'ancienne adresse <code>/api/membres.json</code> redirige vers <code>/api/amis.json</code>, dont la liste s'appelle désormais <code>amis</code>.",
+  'portes.flux.cache': "Cache court (60 s) : les nouveaux dépôts apparaissent sans redéploiement. En utilisant ce flux, vous vous engagez sur cette démarche : intention partagée, accord des personnes, retrait dès qu'il est demandé.",
 } as const;

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { SITE_NOM, LIEU, OPENCOLLECTIVE, SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
 import { getPortesVisibles, type Porte } from '../lib/donnees';
-import { useT, localeDe, chemin } from '../i18n';
+import { useT, localeDe, chemin, LOCALES, LOCALE_DEFAUT } from '../i18n';
 
 export interface Props {
   title: string;
@@ -20,7 +20,15 @@ const { title, description = t('site.desc'), image = '/og-vivier.png', portes: a
 
 const fullTitle = title === SITE_NOM ? title : `${title} · ${SITE_NOM}`;
 const origine = Astro.site ?? new URL('https://le-vivier-47.netlify.app');
-const canonical = new URL(Astro.url.pathname, origine).href;
+// La page courante dans chaque langue : adresse canonique, hreflang et sélecteur de langue.
+const versions = LOCALES.map((l) => ({
+  code: l,
+  href: chemin(Astro.url.pathname, l),
+  nom: { fr: 'Français', en: 'English', vi: 'Tiếng Việt', id: 'Bahasa Indonesia' }[l],
+}));
+const canonical = new URL(chemin(Astro.url.pathname, locale), origine).href;
+// Une page personnelle (lien avec clé) ne garde ses paramètres que dans le sélecteur, jamais dans l'en-tête du document.
+const suite = Astro.url.search;
 const ogImage = new URL(image, origine).href;
 const portes: Porte[] = avecPortes ? await getPortesVisibles() : [];
 const year = 2026;
@@ -35,6 +43,8 @@ const year = 2026;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {versions.map((v) => <link rel="alternate" hreflang={v.code} href={new URL(v.href, origine).href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(chemin(Astro.url.pathname, LOCALE_DEFAUT), origine).href} />
     <!-- noindex global tant que la visibilité du Vivier n'a pas été décidée collectivement -->
     <meta name="robots" content="noindex, nofollow" />
 
@@ -70,6 +80,15 @@ const year = 2026;
           <a href={L('/intentions')} class="nav-link">{t('nav.intentions')}</a>
           <a href={L('/portes')} class="nav-link">{t('nav.portes')}</a>
           <a href={L('/modifier')} class="nav-link">{t('nav.maFiche')}</a>
+          <ul class="langues" aria-label={t('langue.label')}>
+            {versions.map((v) => (
+              <li>
+                {v.code === locale
+                  ? <span aria-current="true" lang={v.code} title={v.nom}>{v.code.toUpperCase()}</span>
+                  : <a href={v.href + suite} hreflang={v.code} lang={v.code} title={v.nom}>{v.code.toUpperCase()}</a>}
+              </li>
+            ))}
+          </ul>
         </nav>
         <div class="header-actions">
           <a href={L('/commencer')} class="btn btn-primary">{t('nav.deposer')}</a>
@@ -127,6 +146,15 @@ const year = 2026;
             </ul>
           </div>
         </div>
+        <ul class="langues langues-pied" aria-label={t('langue.label')}>
+          {versions.map((v) => (
+            <li>
+              {v.code === locale
+                ? <span aria-current="true" lang={v.code}>{v.nom}</span>
+                : <a href={v.href + suite} hreflang={v.code} lang={v.code}>{v.nom}</a>}
+            </li>
+          ))}
+        </ul>
         <p class="footer-bottom">© {year} {SITE_NOM} · {t('pied.donnees')} · {t('pied.credit')}</p>
       </div>
     </footer>

@@ -16,7 +16,10 @@ const locale = localeDe(Astro);
 const t = useT(locale);
 const { amis, offres, portes } = await getVivier();
 const porte = portes.find((p) => p.slug === Astro.params.slug);
-if (!porte) Astro.response.status = 404;
+if (!porte) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Astro-Reroute', 'no');
+}
 const sesAmis = porte ? amis.filter((a) => a.portes.some((p) => p.slug === porte.slug)) : [];
 const sesOffres = porte ? offres.filter((o) => o.portes.includes(porte.slug)) : [];
 const flux = porte ? `/api/offres.json?porte=${porte.slug}` : '';

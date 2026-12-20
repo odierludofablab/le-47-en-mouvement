@@ -16,7 +16,10 @@ const locale = localeDe(Astro);
 const t = useT(locale);
 const { amis, offres } = await getVivier();
 const offre = offres.find((o) => o.id === Astro.params.id);
-if (!offre) Astro.response.status = 404;
+if (!offre) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Astro-Reroute', 'no');
+}
 // La fiche de la personne, si elle est affichée : lien, portrait, e-mail si elle l'a choisi.
 const ami = offre?.amiId ? amis.find((a) => a.id === offre.amiId) : undefined;
 const specialites = offre ? [...offre.typesCoaching, ...offre.famillesSoin, ...offre.modalites] : [];
