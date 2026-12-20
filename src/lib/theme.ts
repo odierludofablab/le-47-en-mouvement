@@ -162,11 +162,21 @@ export const FORMATS = ['Présentiel', 'Distanciel', 'Hybride / phygital'] as co
 
 export const TARIFICATIONS = ['Fixe', 'Flexible', 'Libre', 'En conscience', 'Réglementé'] as const;
 
+// ── Langues et lieux ──────────────────────────────────────────────────
+export const LANGUES = ['Français', 'Anglais', 'Vietnamien', 'Indonésien', 'Autre'] as const;
+export const LIEUX = ['Paris et Île-de-France', 'France', 'Vietnam', 'Indonésie', 'À distance', 'Autre'] as const;
+export const LANGUES_OFFRE = ['Français', 'Anglais', 'Vietnamien', 'Indonésien'] as const;
+/** Code de langue des pages ↔ libellé écrit dans Airtable. */
+export const LANGUE_PAR_CODE: Record<string, string> = { fr: 'Français', en: 'Anglais', vi: 'Vietnamien', id: 'Indonésien' };
+
 // ── Limites de caractères (CDC) : appliquées par le formulaire web ────
 export const MAX_TITRE = 250;
 export const MAX_SOUS_TITRE = 300;
 export const MAX_DESCRIPTION = 3000;
 export const MAX_RAISON = 200;
+export const MAX_INGREDIENTS = 600;
+export const MAX_REFERENCES = 300;
+export const MAX_STRUCTURE = 120;
 
 // ── Couleur d'accent par personne (déterministe, pas de logo ni photo) ─
 function hashCode(s: string): number {

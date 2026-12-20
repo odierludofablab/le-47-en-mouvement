@@ -6,9 +6,10 @@
  *   - une offre sort si « Visible » est coché.
  * Publication directe : une offre déposée reçoit `Visible` aussitôt, personne ne valide.
  */
-import { lister, creer, modifier, hasAirtable, echapper, type Rec } from './airtable';
+import { lister, lire, lireParIds, creer, modifier, hasAirtable, echapper, type Rec } from './airtable';
 import { lireAmi, versPublic, poserSlugs, type Ami, type AmiPrive } from './amis';
-import { lireOffre, prestataireId, type Offre } from './offres';
+import { lireOffre, prestataireId, type Offre, type OffrePrivee } from './offres';
+import { genererCle, estCle, memeCle } from './cle';
 
 export type Source = 'airtable' | 'demo';
 
@@ -144,6 +145,9 @@ export async function getCanauxVisibles(): Promise<Canal[]> {
 }
 
 // ── Écritures ─────────────────────────────────────────────────────────
+// Règle : une fiche, un e-mail, une clé. Création libre si l'e-mail est inconnu ;
+// toute modification passe par la clé personnelle. Rien n'est jamais supprimé.
+
 export async function trouverAmiParEmail(email: string): Promise<AmiPrive | null> {
   const e = email.trim().toLowerCase();
   if (!e) return null;
@@ -154,18 +158,32 @@ export async function trouverAmiParEmail(email: string): Promise<AmiPrive | null
   return recs[0] ? lireAmi(recs[0]) : null;
 }
 
+/** La fiche qui porte cette clé, lue à l'instant dans la base (jamais depuis le cache). */
+export async function trouverAmiParCle(cle: unknown): Promise<AmiPrive | null> {
+  if (!estCle(cle)) return null;
+  const recs = await lister('amis', {
+    formule: `{Clé de modification}="${cle}"`,
+    filtre: (r) => memeCle(str(r.fields['Clé de modification']), cle),
+  });
+  return recs[0] ? lireAmi(recs[0]) : null;
+}
+
 export interface FicheInput {
   prenom: string;
   nom: string;
   email: string;
   metier: string;
+  langues: string[];
+  lieux: string[];
   reseaux: string[];
   causes: string[];
   postures: string[];
   categories: string[];
-  /** nom du champ Airtable des sous-catégories → valeurs */
+  /** nom du champ Airtable des sous-catégories → valeurs (toutes les catégories y figurent) */
   competences: Record<string, string[]>;
   pratiques: string[];
+  /** ids de la table Canaux */
+  portes: string[];
   raison: string;
   ingredients: string;
   references: string;
@@ -174,50 +192,129 @@ export interface FicheInput {
   intentionFaite: boolean;
 }
 
-/**
- * Crée la fiche si l'e-mail est inconnu ; sinon complète la fiche existante avec
- * les champs renseignés (comportement de la v3, remplacé au lot 2 par le lien personnel).
- */
-export async function enregistrerFiche(m: FicheInput): Promise<string> {
-  const fields: Record<string, unknown> = {};
-  const setIf = (key: string, val: unknown) => {
-    if (typeof val === 'string' && !val.trim()) return;
-    if (Array.isArray(val) && !val.length) return;
-    fields[key] = val;
+function champsFiche(m: FicheInput): Record<string, unknown> {
+  return {
+    'Prénom': m.prenom,
+    Nom: m.nom,
+    'Métier': m.metier,
+    Langues: m.langues,
+    "Où j'interviens": m.lieux,
+    'Réseaux': m.reseaux,
+    Causes: m.causes,
+    Postures: m.postures,
+    'Compétences — catégories': m.categories,
+    ...m.competences,
+    'Pratiques & outils': m.pratiques,
+    "Portes d'entrée": m.portes,
+    "Ma raison d'être": m.raison,
+    'Mes ingrédients': m.ingredients,
+    'Références phares': m.references,
+    'Fiche visible sur le site': m.ficheVisible,
+    'Email visible': m.emailVisible,
+    "Partage d'intention fait": m.intentionFaite,
   };
-  setIf('Prénom', m.prenom);
-  setIf('Nom', m.nom);
-  setIf('Métier', m.metier);
-  setIf('Réseaux', m.reseaux);
-  setIf('Causes', m.causes);
-  setIf('Postures', m.postures);
-  setIf('Compétences — catégories', m.categories);
-  for (const [champ, valeurs] of Object.entries(m.competences)) setIf(champ, valeurs);
-  setIf('Pratiques & outils', m.pratiques);
-  setIf("Ma raison d'être", m.raison);
-  setIf('Mes ingrédients', m.ingredients);
-  setIf('Références phares', m.references);
-  fields['Fiche visible sur le site'] = m.ficheVisible;
-  fields['Email visible'] = m.emailVisible;
-  if (m.intentionFaite) fields["Partage d'intention fait"] = true;
+}
+const renseigne = (v: unknown) => !(v === '' || v === false || (Array.isArray(v) && v.length === 0));
 
-  const existante = await trouverAmiParEmail(m.email);
-  if (existante) {
-    await modifier('amis', existante.id, fields);
-    oublierVivier();
-    return existante.id;
-  }
-  fields['Email'] = m.email;
-  fields['RGPD'] = true;
-  fields['RGPD — date'] = new Date().toISOString().slice(0, 10);
-  const rec = await creer('amis', fields);
+/** Crée la fiche et sa clé. À n'appeler que si l'e-mail est inconnu. */
+export async function creerFiche(m: FicheInput): Promise<AmiPrive> {
+  const fields = Object.fromEntries(Object.entries(champsFiche(m)).filter(([, v]) => renseigne(v)));
+  const maintenant = new Date().toISOString();
+  const rec = await creer('amis', {
+    ...fields,
+    Email: m.email,
+    RGPD: true,
+    'RGPD — date': maintenant.slice(0, 10),
+    'Clé de modification': genererCle(),
+    'Clé demandée le': maintenant,
+  });
   oublierVivier();
-  return rec.id;
+  return lireAmi(rec);
 }
 
-/** Publication directe : l'offre est visible aussitôt. */
-export async function creerOffre(fields: Record<string, unknown>, amiId: string): Promise<string> {
-  const rec = await creer('offres', { ...fields, Prestataire: [amiId], Visible: true });
+/** Met la fiche à jour : un champ vidé efface la valeur en base. L'e-mail ne change pas. */
+export async function majFiche(ami: AmiPrive, m: FicheInput): Promise<void> {
+  const fields = Object.fromEntries(
+    Object.entries(champsFiche(m)).map(([k, v]) => [k, v === '' ? null : v]),
+  );
+  await modifier('amis', ami.id, fields);
   oublierVivier();
-  return rec.id;
+}
+
+const DIX_MINUTES = 10 * 60_000;
+/** Vrai si un lien est parti pour cette fiche il y a moins de 10 minutes. */
+export function demandeRecente(ami: AmiPrive): boolean {
+  const t = Date.parse(ami.cleDemandeeLe);
+  return Number.isFinite(t) && Date.now() - t < DIX_MINUTES;
+}
+
+/**
+ * Prépare l'envoi du lien : pose la clé si la fiche n'en a pas (fiches d'avant la v4),
+ * ou la remplace si `regenerer` (l'ancienne cesse de fonctionner), et note l'heure.
+ */
+export async function preparerLien(ami: AmiPrive, regenerer = false): Promise<string> {
+  const cle = !ami.cle || regenerer ? genererCle() : ami.cle;
+  await modifier('amis', ami.id, {
+    ...(cle !== ami.cle ? { 'Clé de modification': cle } : {}),
+    'Clé demandée le': new Date().toISOString(),
+  });
+  return cle;
+}
+
+/** Retire la fiche du Vivier : la fiche et toutes ses offres cessent d'être affichées. Rien n'est supprimé. */
+export async function retirerFiche(ami: AmiPrive): Promise<void> {
+  await modifier('amis', ami.id, { 'Fiche visible sur le site': false });
+  for (const o of await offresDe(ami)) {
+    if (o.visible) await modifier('offres', o.id, { Visible: false });
+  }
+  oublierVivier();
+}
+
+export async function remettreFiche(ami: AmiPrive): Promise<void> {
+  await modifier('amis', ami.id, { 'Fiche visible sur le site': true });
+  oublierVivier();
+}
+
+// ── Les offres d'une personne ─────────────────────────────────────────
+function versOffrePrivee(rec: Rec, ami: AmiPrive): OffrePrivee {
+  return { ...lireOffre(rec, ami), visible: rec.fields['Visible'] === true };
+}
+
+/** Toutes les offres rattachées à la fiche, affichées ou non. */
+export async function offresDe(ami: AmiPrive): Promise<OffrePrivee[]> {
+  const recs = await lireParIds('offres', ami.offresIds);
+  return recs
+    .filter((r) => prestataireId(r) === ami.id)
+    .map((r) => versOffrePrivee(r, ami))
+    .sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
+}
+
+/** L'offre, seulement si elle appartient à cette fiche. */
+export async function offreDe(ami: AmiPrive, id: string): Promise<OffrePrivee | null> {
+  const rec = await lire('offres', id);
+  if (!rec || prestataireId(rec) !== ami.id) return null;
+  return versOffrePrivee(rec, ami);
+}
+
+/** Publication directe : l'offre est visible aussitôt, personne ne valide. */
+export async function creerOffre(ami: AmiPrive, fields: Record<string, unknown>): Promise<OffrePrivee> {
+  const propres = Object.fromEntries(Object.entries(fields).filter(([, v]) => renseigne(v)));
+  const rec = await creer('offres', { ...propres, Prestataire: [ami.id], Visible: true });
+  oublierVivier();
+  return versOffrePrivee(rec, ami);
+}
+
+/** Met l'offre à jour : un champ vidé efface la valeur. Renvoie false si l'offre n'est pas à cette personne. */
+export async function majOffre(ami: AmiPrive, id: string, fields: Record<string, unknown>): Promise<boolean> {
+  if (!(await offreDe(ami, id))) return false;
+  await modifier('offres', id, Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v === '' ? null : v])));
+  oublierVivier();
+  return true;
+}
+
+export async function afficherOffre(ami: AmiPrive, id: string, visible: boolean): Promise<boolean> {
+  if (!(await offreDe(ami, id))) return false;
+  await modifier('offres', id, { Visible: visible });
+  oublierVivier();
+  return true;
 }

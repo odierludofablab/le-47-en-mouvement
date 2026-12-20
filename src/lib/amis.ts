@@ -34,11 +34,18 @@ export interface Ami {
   raison: string;
   ingredients: string[];
   references: string;
+  langues: string[];
+  lieux: string[];
   nbOffres: number;
   accent: Accent;
 }
 
 export interface AmiPrive extends Ami {
+  /** Clé de modification : ne quitte jamais le serveur. */
+  cle: string;
+  cleDemandeeLe: string;
+  /** ids des portes d'entrée (table Canaux) choisies par la personne */
+  portesIds: string[];
   visible: boolean;
   emailPrive: string;
   emailVisible: boolean;
@@ -104,8 +111,13 @@ export function lireAmi(rec: Rec): AmiPrive {
     raison: s(f["Ma raison d'être"]),
     ingredients,
     references: s(f['Références phares']),
+    langues: arr(f['Langues']),
+    lieux: arr(f["Où j'interviens"]),
     nbOffres: 0,
     accent: personAccent(emailPrive || nomComplet),
+    cle: s(f['Clé de modification']),
+    cleDemandeeLe: s(f['Clé demandée le']),
+    portesIds: arr(f["Portes d'entrée"]),
     visible: f['Fiche visible sur le site'] === true,
     emailPrive,
     emailVisible,
@@ -122,6 +134,7 @@ export function versPublic(a: AmiPrive): Ami {
     metier: a.metier, email: a.email, reseaux: a.reseaux, reseauxCourts: a.reseauxCourts,
     causes: a.causes, postures: a.postures, competences: a.competences, categories: a.categories,
     pratiques: a.pratiques, raison: a.raison, ingredients: a.ingredients, references: a.references,
+    langues: a.langues, lieux: a.lieux,
     nbOffres: a.nbOffres, accent: a.accent,
   };
 }

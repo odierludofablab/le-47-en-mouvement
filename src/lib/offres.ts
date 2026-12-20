@@ -20,12 +20,34 @@ export interface Offre {
   publics: string[];
   formats: string[];
   tarification: string | null;
+  /** langue dans laquelle l'offre est écrite (libellé Airtable : « Français »…) */
+  langue: string | null;
+  /** structure qui porte l'offre, si ce n'est pas la personne en son nom */
+  structure: string;
+  /** adresse d'une image, facultative */
+  visuel: string | null;
   /** id de la fiche liée, seulement si cette fiche est visible */
   membreId: string | null;
   /** prénom et nom de la personne qui porte l'offre */
   prestataire: string;
   prenom: string;
   accent: Accent;
+}
+
+/** N'accepte qu'une adresse https : rien d'autre n'est rendu dans une balise image. */
+export function urlImage(v: string): string | null {
+  if (!v || v.length > 500) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** L'offre vue par la personne qui la porte : avec son état d'affichage. */
+export interface OffrePrivee extends Offre {
+  visible: boolean;
 }
 
 export function prestataireId(rec: Rec): string | null {
@@ -48,6 +70,9 @@ export function lireOffre(rec: Rec, ami: AmiPrive | undefined): Offre {
     publics: arr(f['Publics visés']),
     formats: arr(f["Format de l'intervention"]),
     tarification: s(f['Type de tarification']) || null,
+    langue: s(f["Langue de l'offre"]) || null,
+    structure: s(f["Structure qui porte l'offre"]),
+    visuel: urlImage(s(f['Visuel'])),
     membreId: ami?.visible ? ami.id : null,
     prestataire: ami?.nomComplet ?? '',
     prenom: ami?.prenom ?? '',

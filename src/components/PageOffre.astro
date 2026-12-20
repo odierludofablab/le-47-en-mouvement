@@ -1,0 +1,71 @@
+---
+/**
+ * Corps commun de /mes-offres/nouvelle et /mes-offres/<id> : la clé `?k=` ouvre le
+ * formulaire ; sans clé valable, on propose de recevoir son lien.
+ */
+import Base from '../layouts/Base.astro';
+import OffreForm from './OffreForm.astro';
+import FormScripts from './FormScripts.astro';
+import DemandeLien from './DemandeLien.astro';
+import { trouverAmiParCle, offreDe } from '../lib/donnees';
+import { dernierLienDemo } from '../lib/brevo';
+import { useT, localeDe, chemin } from '../i18n';
+
+export interface Props {
+  /** id de l'offre à modifier ; absent pour une nouvelle offre */
+  id?: string;
+}
+const { id } = Astro.props;
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const k = Astro.url.searchParams.get('k') ?? '';
+const ami = await trouverAmiParCle(k);
+const offre = ami && id ? await offreDe(ami, id) : null;
+const introuvable = Boolean(ami && id && !offre);
+const bienvenue = Astro.url.searchParams.get('bienvenue') === '1';
+const lienDemo = bienvenue ? dernierLienDemo() : null;
+const erreur = Astro.url.searchParams.get('error') === 'titre' ? t('erreur.titre') : null;
+const titre = id ? t('offre.modifier.titre') : t('offre.nouvelle.titre');
+const retour = chemin('/ma-fiche', locale) + '?k=' + k;
+---
+
+{!ami ? (
+  <Base title={t('maFiche.invalide.titre')} description={t('offre.desc')}>
+    <section class="section">
+      <div class="wrap form-wrap etroit">
+        <p class="eyebrow">{t('offre.surtitre')}</p>
+        <h1>{t('maFiche.invalide.titre')}</h1>
+        <p class="lead">{t('maFiche.invalide.txt')}</p>
+        <DemandeLien locale={locale} />
+      </div>
+    </section>
+  </Base>
+) : (
+  <Base title={titre} description={t('offre.desc')}>
+    <section class="section">
+      <div class="wrap form-wrap">
+        <p class="eyebrow">{t('offre.surtitre')}</p>
+        <h1>{titre}</h1>
+        {bienvenue && <div class="alert alert-info" role="status">{t('offre.bienvenue')}</div>}
+        {lienDemo && (
+          <div class="alert" role="status">
+            <p>{t('commun.demo.email')}</p>
+            <p class="lien-demo"><a href={lienDemo}>{lienDemo}</a></p>
+          </div>
+        )}
+        {introuvable
+          ? <div class="alert alert-error" role="alert">{t('erreur.offre')}</div>
+          : (
+            <>
+              <p class="lead">{t('offre.intro')}</p>
+              {erreur && <div class="alert alert-error" role="alert">{erreur}</div>}
+              <OffreForm ami={ami} offre={offre ?? undefined} locale={locale} cle={k} />
+            </>
+          )}
+        <p class="center apres-form"><a href={retour}>{t('offre.retour')}</a></p>
+      </div>
+    </section>
+    <FormScripts />
+  </Base>
+)}

@@ -1,40 +1,56 @@
 import type { APIRoute } from 'astro';
-import { enregistrerFiche, creerOffre } from '../../lib/donnees';
-import { isBot } from '../../lib/validation';
-import { lireFiche, lireOffre } from '../../lib/formulaire';
+import { trouverAmiParCle, creerOffre, majOffre, afficherOffre } from '../../lib/donnees';
+import { notifierOffre, siteUrl } from '../../lib/emails';
+import { estIdRec } from '../../lib/airtable';
+import { str } from '../../lib/validation';
+import { lireOffreForm } from '../../lib/formulaire';
+import { localeDuFormulaire, vers } from '../../lib/reponses';
 
 export const prerender = false;
 
-const vers = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
-
 /**
- * POST /api/offre : dépôt d'une offre.
- * 1) la fiche est créée (ou complétée) à partir de l'e-mail ;
- * 2) l'offre est créée, reliée à la fiche, et visible aussitôt (publication directe :
- *    personne ne valide, la modération se fait après coup par la case « Visible »).
+ * POST /api/offre?k=<clé> : la personne dépose ou reprend une de ses offres.
+ * Sans champ `id` : création, visible aussitôt (publication directe, personne ne valide).
+ * Avec `id` : le serveur vérifie que l'offre appartient à la fiche de la clé.
+ * Champ `action` : enregistrer · retirer · remettre.
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (ctx) => {
+  const k = ctx.url.searchParams.get('k') ?? '';
   let form: FormData;
   try {
-    form = await request.formData();
+    form = await ctx.request.formData();
   } catch {
-    return vers('/proposer?error=format');
+    return vers('/ma-fiche', 'fr', { k, error: 'format' });
   }
-  if (isBot(form)) return vers('/offre-recue');
-
-  const fiche = lireFiche(form);
-  if (!fiche.ok) return vers('/proposer?error=identite');
-  if (!fiche.rgpd) return vers('/proposer?error=rgpd');
-
-  const { fields, titre } = lireOffre(form);
-  if (!titre) return vers('/proposer?error=titre');
+  const locale = localeDuFormulaire(form);
+  const id = str(form.get('id'), 30);
+  const action = str(form.get('action'), 20) || 'enregistrer';
 
   try {
-    const amiId = await enregistrerFiche(fiche.membre);
-    await creerOffre(fields, amiId);
+    const ami = await trouverAmiParCle(k);
+    if (!ami) return vers('/ma-fiche', locale, { k });
+    if (id && !estIdRec(id)) return vers('/ma-fiche', locale, { k, error: 'offre' });
+
+    if (action === 'retirer' || action === 'remettre') {
+      const fait = await afficherOffre(ami, id, action === 'remettre');
+      if (!fait) return vers('/ma-fiche', locale, { k, error: 'offre' });
+      return vers('/ma-fiche', locale, { k, ok: action === 'remettre' ? 'offreRemise' : 'offreRetiree' });
+    }
+
+    const { fields, titre } = lireOffreForm(form);
+    if (!titre) return vers(id ? '/mes-offres/' + id : '/mes-offres/nouvelle', locale, { k, error: 'titre' });
+
+    if (id) {
+      const fait = await majOffre(ami, id, fields);
+      if (!fait) return vers('/ma-fiche', locale, { k, error: 'offre' });
+      return vers('/ma-fiche', locale, { k, ok: 'offreMaj', o: id });
+    }
+
+    const offre = await creerOffre(ami, fields);
+    await notifierOffre(offre, ami.nomComplet, siteUrl(ctx.request) + '/offres#' + offre.id);
+    return vers('/ma-fiche', locale, { k, ok: 'offre', o: offre.id });
   } catch (err) {
-    console.error("[offre] écriture échouée :", err);
-    return vers('/proposer?error=serveur');
+    console.error('[offre] écriture échouée :', err);
+    return vers('/ma-fiche', locale, { k, error: 'serveur' });
   }
-  return vers('/offre-recue');
 };

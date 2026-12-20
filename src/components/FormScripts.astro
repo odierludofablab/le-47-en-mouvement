@@ -1,0 +1,58 @@
+---
+/**
+ * Comportements des formulaires (affichage seulement, le serveur revérifie tout) :
+ * précisions qui s'ouvrent selon les cases cochées, compteurs de caractères.
+ * Sans JavaScript, toutes les précisions restent affichées.
+ */
+---
+
+<script is:inline>
+  (function () {
+    // Fiche : les sous-catégories s'ouvrent avec leur catégorie.
+    document.querySelectorAll('input[data-cat]').forEach(function (cb) {
+      var bloc = document.getElementById('bloc-' + cb.getAttribute('data-cat'));
+      if (!bloc) return;
+      function sync() {
+        bloc.classList.toggle('actif', cb.checked);
+        if (!cb.checked) bloc.querySelectorAll('input').forEach(function (i) { i.checked = false; });
+      }
+      cb.addEventListener('change', sync);
+      bloc.classList.toggle('actif', cb.checked);
+    });
+    // Offre : les précisions s'ouvrent selon les postures cochées.
+    var offre = document.querySelector('[data-form-offre]');
+    if (offre) {
+      var blocs = offre.querySelectorAll('[data-postures]');
+      var sync = function () {
+        var cochees = Array.prototype.map.call(
+          offre.querySelectorAll('input[name="posturesOffre"]:checked'),
+          function (i) { return i.value; }
+        );
+        blocs.forEach(function (b) {
+          var declencheurs = JSON.parse(b.getAttribute('data-postures'));
+          b.classList.toggle('actif', declencheurs.some(function (p) { return cochees.indexOf(p) !== -1; }));
+        });
+      };
+      offre.querySelectorAll('input[name="posturesOffre"]').forEach(function (cb) { cb.addEventListener('change', sync); });
+      sync();
+    }
+    // Compteurs de caractères.
+    document.querySelectorAll('[data-counter]').forEach(function (el) {
+      var max = el.getAttribute('maxlength');
+      if (!max) return;
+      var out = document.createElement('p');
+      out.className = 'hint counter';
+      out.setAttribute('aria-hidden', 'true');
+      el.insertAdjacentElement('afterend', out);
+      function sync() { out.textContent = el.value.length + ' / ' + max; }
+      el.addEventListener('input', sync);
+      sync();
+    });
+    // Confirmation avant un retrait.
+    document.querySelectorAll('form[data-confirmer]').forEach(function (f) {
+      f.addEventListener('submit', function (e) {
+        if (!window.confirm(f.getAttribute('data-confirmer'))) e.preventDefault();
+      });
+    });
+  })();
+</script>

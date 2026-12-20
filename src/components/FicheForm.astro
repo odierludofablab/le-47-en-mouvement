@@ -1,0 +1,193 @@
+---
+/**
+ * Le formulaire de fiche, partagé par /commencer (création) et /ma-fiche (modification).
+ * En modification, tous les champs sont pré-remplis, cases comprises : un champ vidé
+ * efface la valeur en base.
+ */
+import type { AmiPrive } from '../lib/amis';
+import type { Canal } from '../lib/donnees';
+import {
+  RESEAUX, reseauCourt, CAUSES, POSTURES, COMPETENCES, PRATIQUES, LANGUES, LIEUX,
+  MAX_RAISON, MAX_INGREDIENTS, MAX_REFERENCES, SLACK_CANAL_NOM,
+} from '../lib/theme';
+import { useT, type Locale } from '../i18n';
+import { tl } from '../i18n/listes';
+
+export interface Props {
+  ami?: AmiPrive;
+  portes: Canal[];
+  locale: Locale;
+  action: string;
+}
+const { ami, portes, locale, action } = Astro.props;
+const t = useT(locale);
+const edition = Boolean(ami);
+const sousCochees = new Set((ami?.competences ?? []).flatMap((c) => c.sous));
+const trouveOuvert = Boolean(
+  ami && (ami.reseaux.length || ami.causes.length || ami.categories.length || ami.pratiques.length || ami.portesIds.length),
+);
+---
+
+<form method="POST" action={action} class="card form-card" data-form-fiche>
+  <input type="hidden" name="lang" value={locale} />
+  <input type="hidden" name="action" value="enregistrer" />
+  <div class="hp" aria-hidden="true">
+    <label for="website">{t('commun.nePasRemplir')}</label>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <h2 class="form-sec">{t('fiche.sec.identite')}</h2>
+  <div class="grid-2">
+    <div class="field">
+      <label for="prenom">{t('fiche.prenom')} <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="prenom" name="prenom" required autocomplete="given-name" maxlength="80" value={ami?.prenom} />
+    </div>
+    <div class="field">
+      <label for="nom">{t('fiche.nom')} <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="nom" name="nom" required autocomplete="family-name" maxlength="80" value={ami?.nom} />
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="field">
+      <label for="email">{t('fiche.email')} {!edition && <span class="req" aria-hidden="true">*</span>}</label>
+      {edition
+        ? <input type="email" id="email" value={ami?.emailPrive} readonly aria-describedby="email-aide" />
+        : <input type="email" id="email" name="email" required autocomplete="email" maxlength="254" aria-describedby="email-aide" />}
+      <p class="hint" id="email-aide">{edition ? t('fiche.email.fixe') : t('fiche.email.aide')}</p>
+    </div>
+    <div class="field">
+      <label for="metier">{t('fiche.metier')}</label>
+      <input type="text" id="metier" name="metier" maxlength="120" placeholder={t('fiche.metier.ex')} value={ami?.metier} />
+    </div>
+  </div>
+  <div class="grid-2">
+    <fieldset class="field">
+      <legend>{t('fiche.langues')}</legend>
+      <div class="choices">
+        {LANGUES.map((l) => (
+          <label class="filter-chip"><input type="checkbox" name="langues" value={l} checked={ami?.langues.includes(l)} /><span>{tl(l, locale)}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>{t('fiche.lieux')}</legend>
+      <div class="choices">
+        {LIEUX.map((l) => (
+          <label class="filter-chip"><input type="checkbox" name="lieux" value={l} checked={ami?.lieux.includes(l)} /><span>{tl(l, locale)}</span></label>
+        ))}
+      </div>
+    </fieldset>
+  </div>
+
+  <h2 class="form-sec">{t('fiche.sec.facon')}</h2>
+  <p class="hint">{t('fiche.facon.aide')}</p>
+  <div class="field">
+    <label for="raison">{t('fiche.raison')} <span class="muted">({t('fiche.raison.aide')})</span></label>
+    <input type="text" id="raison" name="raison" maxlength={MAX_RAISON} data-counter placeholder={t('fiche.raison.ex')} value={ami?.raison} />
+  </div>
+  <div class="field">
+    <label for="ingredients">{t('fiche.ingredients')}</label>
+    <p class="hint" id="ingredients-aide">{t('fiche.ingredients.aide')}</p>
+    <textarea id="ingredients" name="ingredients" maxlength={MAX_INGREDIENTS} rows="4" aria-describedby="ingredients-aide" placeholder={t('fiche.ingredients.ex')}>{ami?.ingredients.join('\n')}</textarea>
+  </div>
+  <fieldset class="field">
+    <legend>{t('fiche.postures')} <span class="muted">({t('fiche.postures.aide')})</span></legend>
+    <div class="choices">
+      {POSTURES.map((p) => (
+        <label class="filter-chip"><input type="checkbox" name="postures" value={p} checked={ami?.postures.includes(p)} /><span>{tl(p, locale)}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="field">
+    <label for="references">{t('fiche.references')} <span class="muted">({t('commun.facultatif')})</span></label>
+    <input type="text" id="references" name="references" maxlength={MAX_REFERENCES} placeholder={t('fiche.references.ex')} value={ami?.references} />
+  </div>
+
+  <details class="volet" open={trouveOuvert}>
+    <summary><span class="form-sec">{t('fiche.sec.trouve')}</span></summary>
+    <p class="hint">{t('fiche.trouve.aide')}</p>
+    <fieldset class="field">
+      <legend>{t('fiche.categories')} <span class="muted">({t('fiche.categories.aide')})</span></legend>
+      <div class="choices">
+        {COMPETENCES.map((c, i) => (
+          <label class="filter-chip">
+            <input type="checkbox" name="categories" value={c.categorie} data-cat={'sous' + i} checked={ami?.categories.includes(c.categorie)} />
+            <span>{tl(c.categorie, locale)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    {COMPETENCES.map((c, i) => (
+      <fieldset class="field sous-bloc" id={'bloc-sous' + i}>
+        <legend>{t('fiche.sous', { categorie: tl(c.categorie, locale) })}</legend>
+        <div class="choices">
+          {c.sous.map((s) => (
+            <label class="filter-chip"><input type="checkbox" name={'sous' + i} value={s} checked={sousCochees.has(s)} /><span>{tl(s, locale)}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <fieldset class="field">
+      <legend>{t('fiche.causes')} <span class="muted">({t('fiche.causes.aide')})</span></legend>
+      <div class="choices">
+        {CAUSES.map((c) => (
+          <label class="filter-chip"><input type="checkbox" name="causes" value={c} checked={ami?.causes.includes(c)} /><span>{tl(c, locale)}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>{t('fiche.pratiques')}</legend>
+      <div class="choices">
+        {PRATIQUES.map((p) => (
+          <label class="filter-chip" title={tl(p, locale)}>
+            <input type="checkbox" name="pratiques" value={p} checked={ami?.pratiques.includes(p)} />
+            <span>{tl(p, locale).split(' (')[0]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>{t('fiche.reseaux')}</legend>
+      <div class="choices">
+        {RESEAUX.map((r) => (
+          <label class="filter-chip" title={tl(r, locale)}>
+            <input type="checkbox" name="reseaux" value={r} checked={ami?.reseaux.includes(r)} />
+            <span>{tl(reseauCourt(r), locale)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    {portes.length > 0 && (
+      <fieldset class="field">
+        <legend>{t('fiche.portes')} <span class="muted">({t('fiche.portes.aide')})</span></legend>
+        <div class="choices">
+          {portes.map((p) => (
+            <label class="filter-chip"><input type="checkbox" name="portes" value={p.id} checked={ami?.portesIds.includes(p.id)} /><span>{p.nom}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+  </details>
+
+  <h2 class="form-sec">{t('fiche.sec.affichage')}</h2>
+  <div class="field field-check">
+    <input type="checkbox" id="ficheVisible" name="ficheVisible" checked={ami?.visible} />
+    <label for="ficheVisible">{t('fiche.visible')}</label>
+  </div>
+  <div class="field field-check">
+    <input type="checkbox" id="emailVisible" name="emailVisible" checked={ami?.emailVisible} />
+    <label for="emailVisible">{t('fiche.emailVisible')}</label>
+  </div>
+  <div class="field field-check">
+    <input type="checkbox" id="intention" name="intention" checked={ami?.intentionFaite} />
+    <label for="intention">{t('fiche.intention', { canal: SLACK_CANAL_NOM })}</label>
+  </div>
+  {!edition && (
+    <div class="field field-check">
+      <input type="checkbox" id="rgpd" name="rgpd" required />
+      <label for="rgpd"><span class="req" aria-hidden="true">*</span> {t('fiche.rgpd')}</label>
+    </div>
+  )}
+
+  <button type="submit" class="btn btn-primary btn-block">{edition ? t('fiche.enregistrer') : t('fiche.creer')}</button>
+</form>

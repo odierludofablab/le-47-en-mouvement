@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import FicheForm from '../components/FicheForm.astro';
+import FormScripts from '../components/FormScripts.astro';
+import { getCanauxVisibles } from '../lib/donnees';
+import { hasAirtable } from '../lib/airtable';
+import { SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
+import { useT, localeDe, chemin, type Cle } from '../i18n';
+
+export const prerender = false;
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const portes = await getCanauxVisibles();
+const code = Astro.url.searchParams.get('error');
+const ERREURS: Record<string, Cle> = {
+  champs: 'erreur.champs', rgpd: 'erreur.rgpd', format: 'erreur.format', trop: 'erreur.trop', serveur: 'erreur.serveur',
+};
+const erreur = code ? t(ERREURS[code] ?? 'erreur.serveur') : null;
+---
+
+<Base title={t('commencer.titre')} description={t('commencer.desc')}>
+  <section class="section">
+    <div class="wrap form-wrap">
+      <p class="eyebrow">{t('commencer.surtitre')}</p>
+      <h1>{t('commencer.titre')}</h1>
+      <p class="lead">{t('commencer.intro')}</p>
+
+      <div class="alert alert-info" role="note" set:html={t('commencer.intention.html', { url: SLACK_CANAL_URL, canal: SLACK_CANAL_NOM, invite: SLACK_INVITE_URL })} />
+      {!hasAirtable() && <div class="alert" role="status" set:html={t('commun.demo.html')} />}
+      {erreur && <div class="alert alert-error" role="alert">{erreur}</div>}
+
+      <FicheForm portes={portes} locale={locale} action="/api/fiche" />
+
+      <p class="center muted apres-form" set:html={t('commencer.deja.html', { url: chemin('/modifier', locale) })} />
+    </div>
+  </section>
+  <FormScripts />
+</Base>

@@ -1,0 +1,23 @@
+---
+/** Le champ e-mail « Recevoir mon lien », utilisé par /modifier et par la page « lien plus valable ». */
+import { useT, type Locale } from '../i18n';
+
+export interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+---
+
+<form method="POST" action="/api/lien" class="card form-card demande-lien">
+  <input type="hidden" name="lang" value={locale} />
+  <div class="hp" aria-hidden="true">
+    <label for="website">{t('commun.nePasRemplir')}</label>
+    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <div class="field">
+    <label for="email-lien">{t('modifier.email')}</label>
+    <input type="email" id="email-lien" name="email" required autocomplete="email" maxlength="254" />
+  </div>
+  <button type="submit" class="btn btn-primary btn-block">{t('modifier.bouton')}</button>
+</form>

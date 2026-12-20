@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import DemandeLien from '../components/DemandeLien.astro';
+import { dernierLienDemo } from '../lib/brevo';
+import { useT, localeDe, chemin, type Cle } from '../i18n';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const envoye = Astro.url.searchParams.get('envoye');
+const MESSAGES: Record<string, Cle> = { '1': 'modifier.envoye', connue: 'modifier.connue', nouveau: 'modifier.nouveau' };
+const message = envoye ? t(MESSAGES[envoye] ?? 'modifier.envoye') : null;
+const code = Astro.url.searchParams.get('error');
+const ERREURS: Record<string, Cle> = { champs: 'erreur.champs', format: 'erreur.format', trop: 'erreur.trop' };
+const erreur = code ? t(ERREURS[code] ?? 'erreur.serveur') : null;
+// Mode démonstration complet seulement (ni base ni e-mail branchés) : le lien s'affiche pour tester en local.
+const lienDemo = envoye ? dernierLienDemo() : null;
+---
+
+<Base title={t('modifier.titre')} description={t('modifier.desc')}>
+  <section class="section">
+    <div class="wrap form-wrap etroit">
+      <p class="eyebrow">{t('modifier.surtitre')}</p>
+      <h1>{t('modifier.titre')}</h1>
+      <p class="lead">{t('modifier.intro')}</p>
+
+      {message && <div class="alert alert-info" role="status">{message}</div>}
+      {lienDemo && (
+        <div class="alert" role="status">
+          <p>{t('commun.demo.email')}</p>
+          <p class="lien-demo"><a href={lienDemo}>{lienDemo}</a></p>
+        </div>
+      )}
+      {erreur && <div class="alert alert-error" role="alert">{erreur}</div>}
+
+      <DemandeLien locale={locale} />
+
+      <p class="center muted apres-form" set:html={t('modifier.pasDeFiche.html', { url: chemin('/commencer', locale) })} />
+    </div>
+  </section>
+</Base>

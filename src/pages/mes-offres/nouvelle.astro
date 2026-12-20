@@ -1,0 +1,10 @@
+---
+import PageOffre from '../../components/PageOffre.astro';
+
+export const prerender = false;
+// Page personnelle : jamais mise en cache, jamais transmise en référent.
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+---
+
+<PageOffre />

@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import FicheForm from '../components/FicheForm.astro';
+import FormScripts from '../components/FormScripts.astro';
+import DemandeLien from '../components/DemandeLien.astro';
+import { trouverAmiParCle, offresDe, getCanauxVisibles } from '../lib/donnees';
+import { useT, localeDe, chemin, type Cle } from '../i18n';
+
+export const prerender = false;
+// Page personnelle : jamais mise en cache, jamais transmise en référent.
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+
+const locale = localeDe(Astro);
+const t = useT(locale);
+const k = Astro.url.searchParams.get('k') ?? '';
+const ami = await trouverAmiParCle(k);
+const offres = ami ? await offresDe(ami) : [];
+const portes = ami ? await getCanauxVisibles() : [];
+
+const ok = Astro.url.searchParams.get('ok');
+const OKS: Record<string, Cle> = {
+  enregistre: 'maFiche.ok.enregistre', retire: 'maFiche.ok.retire', remis: 'maFiche.ok.remis',
+  offre: 'maFiche.ok.offre', offreMaj: 'maFiche.ok.offreMaj',
+  offreRetiree: 'maFiche.ok.offreRetiree', offreRemise: 'maFiche.ok.offreRemise',
+};
+const message = ok && OKS[ok] ? t(OKS[ok]) : null;
+const code = Astro.url.searchParams.get('error');
+const ERREURS: Record<string, Cle> = {
+  champs: 'erreur.champs', format: 'erreur.format', offre: 'erreur.offre', trop: 'erreur.trop', serveur: 'erreur.serveur',
+};
+const erreur = code ? t(ERREURS[code] ?? 'erreur.serveur') : null;
+const offreConcernee = offres.find((o) => o.id === Astro.url.searchParams.get('o'));
+const q = '?k=' + k;
+---
+
+{!ami ? (
+  <Base title={t('maFiche.invalide.titre')} description={t('maFiche.desc')}>
+    <section class="section">
+      <div class="wrap form-wrap etroit">
+        <p class="eyebrow">{t('maFiche.surtitre')}</p>
+        <h1>{t('maFiche.invalide.titre')}</h1>
+        <p class="lead">{t('maFiche.invalide.txt')}</p>
+        <DemandeLien locale={locale} />
+      </div>
+    </section>
+  </Base>
+) : (
+  <Base title={t('maFiche.titre')} description={t('maFiche.desc')}>
+    <section class="section">
+      <div class="wrap form-wrap">
+        <p class="eyebrow">{t('maFiche.surtitre')}</p>
+        <h1>{t('maFiche.bonjour', { prenom: ami.prenom || ami.nomComplet })}</h1>
+        <p class="lead">{t('maFiche.intro')}</p>
+
+        {message && (
+          <div class="alert alert-info" role="status">
+            <p class="alert-titre">{message}</p>
+            {(ok === 'offre' || ok === 'offreMaj') && (
+              <p class="alert-actions">
+                <a class="btn btn-primary" href={chemin('/mes-offres/nouvelle', locale) + q}>{t('maFiche.offres.autre')}</a>
+                <a class="btn btn-secondary" href="#fiche">{t('maFiche.offres.voirFiche')}</a>
+                {offreConcernee?.visible && <a class="btn btn-secondary" href={chemin('/offres', locale) + '#' + offreConcernee.id}>{t('maFiche.offres.voirOffre')}</a>}
+              </p>
+            )}
+          </div>
+        )}
+        {erreur && <div class="alert alert-error" role="alert">{erreur}</div>}
+
+        {!ami.visible && (
+          <div class="alert" role="status">
+            <p class="alert-titre">{t('maFiche.etat.masquee')}</p>
+            <form method="POST" action={'/api/fiche' + q} class="alert-actions">
+              <input type="hidden" name="lang" value={locale} />
+              <input type="hidden" name="action" value="remettre" />
+              <button type="submit" class="btn btn-secondary">{t('maFiche.remettre')}</button>
+            </form>
+          </div>
+        )}
+
+        <h2 class="bloc-titre">{t('maFiche.offres.titre')}</h2>
+        {offres.length === 0
+          ? <p class="muted">{t('maFiche.offres.vide')}</p>
+          : (
+            <ul class="mes-offres">
+              {offres.map((o) => (
+                <li class="card mon-offre">
+                  <div class="mon-offre-txt">
+                    <b>{o.titre}</b>
+                    <span class={'pill ' + (o.visible ? 'pill-ok' : 'pill-off')}>{o.visible ? t('maFiche.offre.enLigne') : t('maFiche.offre.retiree')}</span>
+                  </div>
+                  <div class="mon-offre-actions">
+                    <a class="btn btn-secondary" href={chemin('/mes-offres/' + o.id, locale) + q}>{t('maFiche.offre.modifier')}</a>
+                    <form method="POST" action={'/api/offre' + q}>
+                      <input type="hidden" name="lang" value={locale} />
+                      <input type="hidden" name="id" value={o.id} />
+                      <input type="hidden" name="action" value={o.visible ? 'retirer' : 'remettre'} />
+                      <button type="submit" class="btn btn-secondary">{o.visible ? t('maFiche.offre.retirer') : t('maFiche.offre.remettre')}</button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        <p><a class="btn btn-primary" href={chemin('/mes-offres/nouvelle', locale) + q}>{t('maFiche.offres.ajouter')}</a></p>
+
+        <h2 class="bloc-titre" id="fiche">{t('maFiche.fiche.titre')}</h2>
+        <FicheForm ami={ami} portes={portes} locale={locale} action={'/api/fiche' + q} />
+
+        <div class="card bloc-action">
+          <h2>{t('maFiche.lien.titre')}</h2>
+          <p>{t('maFiche.lien.txt')}</p>
+          <form method="POST" action={'/api/fiche' + q}>
+            <input type="hidden" name="lang" value={locale} />
+            <input type="hidden" name="action" value="nouveau-lien" />
+            <button type="submit" class="btn btn-secondary">{t('maFiche.lien.bouton')}</button>
+          </form>
+        </div>
+
+        {ami.visible && (
+          <div class="card bloc-action">
+            <h2>{t('maFiche.retrait.titre')}</h2>
+            <p>{t('maFiche.retrait.txt')}</p>
+            <form method="POST" action={'/api/fiche' + q} data-confirmer={t('maFiche.retrait.txt')}>
+              <input type="hidden" name="lang" value={locale} />
+              <input type="hidden" name="action" value="retirer" />
+              <button type="submit" class="btn btn-secondary btn-retrait">{t('maFiche.retrait.bouton')}</button>
+            </form>
+          </div>
+        )}
+      </div>
+    </section>
+    <FormScripts />
+  </Base>
+)}

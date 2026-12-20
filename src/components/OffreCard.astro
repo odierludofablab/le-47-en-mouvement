@@ -8,7 +8,7 @@ const { offre } = Astro.props;
 const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.modalites];
 ---
 
-<article class="card offre" style={`--acc:${offre.accent.fg};--accbg:${offre.accent.bg}`}>
+<article class="card offre" id={offre.id} style={`--acc:${offre.accent.fg};--accbg:${offre.accent.bg}`}>
   <div class="offre-top">
     {offre.postures.length > 0 && (
       <p class="offre-postures">
@@ -59,7 +59,7 @@ const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.mod
 </article>
 
 <style>
-  .offre { display: flex; flex-direction: column; border-top: 4px solid var(--acc); }
+  .offre { display: flex; flex-direction: column; border-top: 4px solid var(--acc); scroll-margin-top: 90px; }
   .offre-top { padding: var(--sp-6) var(--sp-6) 0; }
   .offre-postures { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
   .chip-acc { background: var(--accbg); color: var(--acc); font-weight: 600; }

@@ -1,0 +1,116 @@
+---
+/**
+ * Le formulaire d'offre, partagé par /mes-offres/nouvelle et /mes-offres/<id>.
+ * Nouvelle offre : postures reprises de la fiche, langue reprise de la page.
+ */
+import type { AmiPrive } from '../lib/amis';
+import type { OffrePrivee } from '../lib/offres';
+import {
+  POSTURES, TYPES_COACHING, FAMILLES_SOIN, MODALITES, PUBLICS, FORMATS, TARIFICATIONS, LANGUES_OFFRE,
+  LANGUE_PAR_CODE, POSTURES_COACHING, POSTURES_SOIN, POSTURES_MODALITES,
+  MAX_TITRE, MAX_SOUS_TITRE, MAX_DESCRIPTION, MAX_STRUCTURE,
+} from '../lib/theme';
+import { useT, type Locale } from '../i18n';
+import { tl } from '../i18n/listes';
+
+export interface Props {
+  ami: AmiPrive;
+  offre?: OffrePrivee;
+  locale: Locale;
+  cle: string;
+}
+const { ami, offre, locale, cle } = Astro.props;
+const t = useT(locale);
+const postures = offre ? offre.postures : ami.postures;
+const langue = offre ? offre.langue : LANGUE_PAR_CODE[locale];
+const blocs = [
+  { id: 'bloc-coaching', nom: 'typesCoaching', titre: t('offre.coaching'), liste: TYPES_COACHING, valeurs: offre?.typesCoaching ?? [], postures: POSTURES_COACHING },
+  { id: 'bloc-soin', nom: 'famillesSoin', titre: t('offre.soin'), liste: FAMILLES_SOIN, valeurs: offre?.famillesSoin ?? [], postures: POSTURES_SOIN },
+  { id: 'bloc-modalites', nom: 'modalites', titre: t('offre.modalites'), liste: MODALITES, valeurs: offre?.modalites ?? [], postures: POSTURES_MODALITES },
+];
+---
+
+<form method="POST" action={'/api/offre?k=' + cle} class="card form-card" data-form-offre>
+  <input type="hidden" name="lang" value={locale} />
+  <input type="hidden" name="action" value="enregistrer" />
+  {offre && <input type="hidden" name="id" value={offre.id} />}
+
+  <div class="field">
+    <label for="titre">{t('offre.titre')} <span class="req" aria-hidden="true">*</span></label>
+    <input type="text" id="titre" name="titre" required maxlength={MAX_TITRE} data-counter placeholder={t('offre.titre.ex')} value={offre?.titre} />
+  </div>
+  <div class="field">
+    <label for="sousTitre">{t('offre.sousTitre')} <span class="muted">({t('offre.sousTitre.aide')})</span></label>
+    <input type="text" id="sousTitre" name="sousTitre" maxlength={MAX_SOUS_TITRE} data-counter value={offre?.sousTitre} />
+  </div>
+  <div class="field">
+    <label for="description">{t('offre.description')}</label>
+    <textarea id="description" name="description" maxlength={MAX_DESCRIPTION} data-counter rows="7" placeholder={t('offre.description.ex')}>{offre?.description}</textarea>
+  </div>
+
+  <fieldset class="field">
+    <legend>{t('offre.postures')} <span class="muted">({t('offre.postures.aide')})</span></legend>
+    <div class="choices">
+      {POSTURES.map((p) => (
+        <label class="filter-chip"><input type="checkbox" name="posturesOffre" value={p} checked={postures.includes(p)} /><span>{tl(p, locale)}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  {blocs.map((b) => (
+    <fieldset class="field sous-bloc" id={b.id} data-postures={JSON.stringify(b.postures)}>
+      <legend>{b.titre} <span class="muted">({t('commun.facultatif')})</span></legend>
+      <div class="choices">
+        {b.liste.map((v) => (
+          <label class="filter-chip"><input type="checkbox" name={b.nom} value={v} checked={b.valeurs.includes(v)} /><span>{tl(v, locale)}</span></label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+
+  <fieldset class="field">
+    <legend>{t('offre.publics')} <span class="muted">({t('offre.publics.aide')})</span></legend>
+    <div class="choices">
+      {PUBLICS.map((p) => (
+        <label class="filter-chip"><input type="checkbox" name="publics" value={p} checked={offre?.publics.includes(p)} /><span>{tl(p, locale)}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  <fieldset class="field">
+    <legend>{t('offre.formats')}</legend>
+    <div class="choices">
+      {FORMATS.map((f) => (
+        <label class="filter-chip"><input type="checkbox" name="formats" value={f} checked={offre?.formats.includes(f)} /><span>{tl(f, locale)}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="grid-2">
+    <div class="field">
+      <label for="tarification">{t('offre.tarification')}</label>
+      <select id="tarification" name="tarification" aria-describedby="tarification-aide">
+        <option value="">{t('commun.auChoix')}</option>
+        {TARIFICATIONS.map((v) => <option value={v} selected={offre?.tarification === v}>{tl(v, locale)}</option>)}
+      </select>
+      <p class="hint" id="tarification-aide">{t('offre.tarification.aide')}</p>
+    </div>
+    <div class="field">
+      <label for="langueOffre">{t('offre.langue')}</label>
+      <select id="langueOffre" name="langueOffre" aria-describedby="langue-aide">
+        <option value="">{t('commun.auChoix')}</option>
+        {LANGUES_OFFRE.map((v) => <option value={v} selected={langue === v}>{tl(v, locale)}</option>)}
+      </select>
+      <p class="hint" id="langue-aide">{t('offre.langue.aide')}</p>
+    </div>
+  </div>
+  <div class="field">
+    <label for="structure">{t('offre.structure')} <span class="muted">({t('commun.facultatif')})</span></label>
+    <input type="text" id="structure" name="structure" maxlength={MAX_STRUCTURE} aria-describedby="structure-aide" value={offre?.structure} />
+    <p class="hint" id="structure-aide">{t('offre.structure.aide')}</p>
+  </div>
+  <div class="field">
+    <label for="visuel">{t('offre.visuel')} <span class="muted">({t('commun.facultatif')})</span></label>
+    <input type="url" id="visuel" name="visuel" maxlength="500" inputmode="url" placeholder="https://" aria-describedby="visuel-aide" value={offre?.visuel} />
+    <p class="hint" id="visuel-aide">{t('offre.visuel.aide')}</p>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block">{offre ? t('offre.enregistrer') : t('offre.publier')}</button>
+</form>

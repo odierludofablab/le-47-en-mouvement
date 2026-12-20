@@ -17,6 +17,8 @@ const amis: Rec[] = [
       "Ma raison d'être": 'Filmer ce que les collectifs ont de vivant, sans le figer.',
       'Mes ingrédients': 'Partir du terrain, pas du modèle\nUne seule caméra, à hauteur de regard\nUn montage relu avec vous',
       'Références phares': 'Fresque du climat, Makesense',
+      Langues: ['Français', 'Anglais'], "Où j'interviens": ['Paris et Île-de-France', 'À distance'],
+      "Portes d'entrée": ['recDemoPorte00001'],
       'Fiche visible sur le site': true, 'Email visible': true, RGPD: true, 'RGPD — date': '2026-11-03',
       Offres: ['recDemoOffre00001'],
     },
@@ -83,4 +85,32 @@ const offres: Rec[] = [
   },
 ];
 
-export const DEMO: Record<TableKey, Rec[]> = { amis, offres, intentions: [], canaux: [], relecteurs: [] };
+const canaux: Rec[] = [
+  {
+    id: 'recDemoPorte00001', createdTime: '2026-10-01T09:00:00.000Z',
+    fields: {
+      Nom: 'Le 47 · Paris', Porteur: 'Les amis du 47', Statut: 'Actif',
+      'Ligne éditoriale': 'Toutes les offres des amis du 47, sans sélection.',
+      'URL du frontend': 'https://le-vivier-47.netlify.app', 'Visible sur le site': true,
+    },
+  },
+  {
+    id: 'recDemoPorte00002', createdTime: '2026-10-02T09:00:00.000Z',
+    fields: {
+      Nom: 'Officience · Vietnam', Porteur: 'Officience', Statut: 'En projet',
+      'Ligne éditoriale': 'Les offres portées depuis le Vietnam.', 'Visible sur le site': true,
+    },
+  },
+];
+
+const intentions: Rec[] = [
+  {
+    id: 'recDemoIntent0001', createdTime: '2026-11-01T09:00:00.000Z',
+    fields: {
+      Objet: 'Ouvrir le Vivier aux amis du 47', 'Porteur·se': 'Camille Rivière', Type: 'Dépôt',
+      Date: '2026-11-01', Statut: 'Acté', Notes: 'Exemple de démonstration.', 'Visible sur le site': true,
+    },
+  },
+];
+
+export const DEMO: Record<TableKey, Rec[]> = { amis, offres, intentions, canaux, relecteurs: [] };
