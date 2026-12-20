@@ -381,4 +381,20 @@ export const id: Dico = {
   'portes.flux.porte': 'Pada kedua alamat, hanya menyisakan orang-orang yang terhubung dengan sebuah pintu masuk, beserta penawaran mereka. Contoh:', // à relire
   'portes.flux.notes.html': '<code>langue</code> dan <code>langues</code> berupa kode (<code>fr</code>, <code>en</code>, <code>vi</code>, <code>id</code>). <code>amiId</code> menghubungkan penawaran dengan profil; nama lama <code>membreId</code> masih disediakan selama satu versi, lalu akan dihapus. Alamat lama <code>/api/membres.json</code> dialihkan ke <code>/api/amis.json</code>, yang daftarnya kini bernama <code>amis</code>.', // à relire
   'portes.flux.cache': 'Cache singkat (60 detik): penawaran baru tampil tanpa perlu penerapan ulang situs. Dengan memakai umpan ini, Anda berkomitmen pada langkah-langkah berikut: niat dibagikan, persetujuan orang-orangnya, penarikan segera setelah diminta.', // à relire
+
+  // ── Les coulisses (lot 6) : titres et e-mail ; le reste de la page est en français ──
+  'coulisses.titre': 'Di balik layar', // à relire
+  'coulisses.desc': 'Bagaimana Le Vivier du 47 berjalan: siapa yang merawatnya, apa isinya, siapa yang membacanya, sampai di mana terjemahannya.', // à relire
+  'coulisses.surtitre': 'Le Vivier du 47 · Di balik layar', // à relire
+  'coulisses.enFrancais': 'Halaman ini ditulis dalam bahasa Prancis.', // à relire
+  'coulisses.chiffres.h2': 'Angka-angka', // à relire
+  'coulisses.qui.h2': 'Siapa yang merawatnya', // à relire
+  'coulisses.portes.h2': 'Pintu masuk', // à relire
+  'coulisses.traductions.h2': 'Terjemahan', // à relire
+  'coulisses.journal.h2': 'Apa yang berubah', // à relire
+  'coulisses.sante.h2': 'Kondisi alat ini', // à relire
+  'email.relecture.objet': 'Memeriksa terjemahan Le Vivier du 47', // à relire
+  'email.relecture.corps1': 'Terima kasih sudah bersedia memeriksa terjemahan Le Vivier du 47. Berikut dokumen yang perlu diperiksa:', // à relire
+  'email.relecture.corps2': 'Jika dokumen belum bisa dibuka, kami akan segera memberi akses untuk alamat e-mail ini.', // à relire
+  'email.relecture.sansDoc': 'Terima kasih sudah bersedia memeriksa terjemahan Le Vivier du 47. Kami akan segera mengirim dokumen yang perlu diperiksa ke alamat e-mail ini.', // à relire
 };

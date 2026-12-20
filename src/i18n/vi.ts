@@ -381,4 +381,20 @@ export const vi: Dico = {
   'portes.flux.porte': 'Trên cả hai địa chỉ, chỉ giữ lại những người gắn với một cửa vào, cùng các đề xuất của họ. Ví dụ:', // à relire
   'portes.flux.notes.html': '<code>langue</code> và <code>langues</code> là các mã (<code>fr</code>, <code>en</code>, <code>vi</code>, <code>id</code>). <code>amiId</code> nối một đề xuất với một hồ sơ; tên cũ <code>membreId</code> vẫn được cung cấp thêm một phiên bản nữa, rồi sẽ biến mất. Địa chỉ cũ <code>/api/membres.json</code> chuyển hướng đến <code>/api/amis.json</code>, nơi danh sách từ nay có tên là <code>amis</code>.', // à relire
   'portes.flux.cache': 'Bộ nhớ đệm ngắn (60 giây): các đề xuất mới đăng hiển thị mà không cần triển khai lại. Khi dùng luồng này, bạn cam kết theo cách làm sau: chia sẻ ý định, có sự đồng ý của người đăng, gỡ xuống ngay khi được yêu cầu.', // à relire
+
+  // ── Les coulisses (lot 6) : titres et e-mail ; le reste de la page est en français ──
+  'coulisses.titre': 'Hậu trường', // à relire
+  'coulisses.desc': 'Le Vivier du 47 vận hành thế nào: ai chăm sóc, có những gì, ai đọc, các bản dịch đang ở đâu.', // à relire
+  'coulisses.surtitre': 'Le Vivier du 47 · Hậu trường', // à relire
+  'coulisses.enFrancais': 'Trang này được viết bằng tiếng Pháp.', // à relire
+  'coulisses.chiffres.h2': 'Các con số', // à relire
+  'coulisses.qui.h2': 'Ai chăm sóc', // à relire
+  'coulisses.portes.h2': 'Các cửa vào', // à relire
+  'coulisses.traductions.h2': 'Các bản dịch', // à relire
+  'coulisses.journal.h2': 'Những thay đổi', // à relire
+  'coulisses.sante.h2': 'Tình trạng của công cụ', // à relire
+  'email.relecture.objet': 'Đọc lại các bản dịch của Le Vivier du 47', // à relire
+  'email.relecture.corps1': 'Cảm ơn bạn đã nhận đọc lại các bản dịch của Le Vivier du 47. Đây là tài liệu cần đọc lại:', // à relire
+  'email.relecture.corps2': 'Nếu tài liệu chưa mở được, chúng tôi sẽ sớm cấp quyền truy cập cho địa chỉ e-mail này.', // à relire
+  'email.relecture.sansDoc': 'Cảm ơn bạn đã nhận đọc lại các bản dịch của Le Vivier du 47. Chúng tôi sẽ sớm gửi tài liệu cần đọc lại đến địa chỉ e-mail này.', // à relire
 };

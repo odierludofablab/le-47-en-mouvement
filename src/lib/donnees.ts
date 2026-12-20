@@ -10,6 +10,7 @@ import { lister, lire, lireParIds, creer, modifier, hasAirtable, echapper, type 
 import { lireAmi, versPublic, poserSlugs, slugifier, type Ami, type AmiPrive } from './amis';
 import { lireOffre, prestataireId, type Offre, type OffrePrivee } from './offres';
 import { genererCle, estCle, memeCle } from './cle';
+import { magasin } from './magasin';
 
 export type Source = 'airtable' | 'demo';
 
@@ -23,8 +24,39 @@ export interface Vivier {
   offres: Offre[];
   portes: Porte[];
   source: Source;
+  /** date de création de la fiche affichée la plus récente (ISO), si connue */
+  derniereCreation: string | null;
 }
 let cacheVivier: Cache<Vivier> | null = null;
+
+// ── État de la lecture, pour /coulisses ───────────────────────────────
+let enPanne = false;
+let copieDu: number | null = null;
+/** `luLe` : heure de la dernière lecture réussie de la base ; `enPanne` : la base ne répond pas, on sert la dernière copie. */
+export function etatVivier(): { luLe: number | null; enPanne: boolean } {
+  return { luLe: enPanne ? copieDu : (cacheVivier?.at ?? null), enPanne };
+}
+
+// Dernière copie connue, gardée hors de la fonction : sert si la base ne répond pas à froid.
+// Elle ne contient que ce qui est déjà public (fiches et offres affichées).
+let copieEcriteLe = 0;
+async function garderCopie(data: Vivier): Promise<void> {
+  if (!hasAirtable() || Date.now() - copieEcriteLe < 600_000) return;
+  copieEcriteLe = Date.now();
+  try {
+    await magasin('cache')?.ecrire('vivier', JSON.stringify({ at: Date.now(), data }));
+  } catch (err) {
+    console.warn('[vivier] copie de secours non écrite :', String(err).slice(0, 160));
+  }
+}
+async function lireCopie(): Promise<Cache<Vivier> | null> {
+  try {
+    const brut = await magasin('cache')?.lire('vivier');
+    return brut ? (JSON.parse(brut) as Cache<Vivier>) : null;
+  } catch {
+    return null;
+  }
+}
 
 export function oublierVivier(): void {
   cacheVivier = null;
@@ -62,13 +94,19 @@ export async function getVivier(): Promise<Vivier> {
       .map(versPublic)
       .sort((a, b) => a.nomComplet.localeCompare(b.nomComplet, 'fr'));
 
-    const data: Vivier = { amis, offres, portes, source: hasAirtable() ? 'airtable' : 'demo' };
+    const derniereCreation = tous.filter((a) => a.visible).map((a) => a.creeLe).filter(Boolean).sort().pop() ?? null;
+    const data: Vivier = { amis, offres, portes, source: hasAirtable() ? 'airtable' : 'demo', derniereCreation };
     cacheVivier = { at: Date.now(), data };
+    enPanne = false;
+    void garderCopie(data);
     return data;
   } catch (err) {
     console.error('[vivier] lecture échouée, repli sur le dernier état connu :', err);
-    if (cacheVivier) return cacheVivier.data;
-    return { amis: [], offres: [], portes: [], source: hasAirtable() ? 'airtable' : 'demo' };
+    enPanne = true;
+    const copie = cacheVivier ?? (await lireCopie());
+    copieDu = copie?.at ?? null;
+    if (copie) return copie.data;
+    return { amis: [], offres: [], portes: [], source: hasAirtable() ? 'airtable' : 'demo', derniereCreation: null };
   }
 }
 

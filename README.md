@@ -34,6 +34,10 @@ veut avec son lien personnel.
 | `/portes` | Les portes d'entrée et le flux de données |
 | `/api/offres.json`, `/api/amis.json` | Flux public, lecture seule, `?porte=<slug>` |
 | `/api/photo/<id>` | Portrait d'une personne (redirection vers Airtable) |
+| `/coulisses` | Comment vit l'outil : chiffres, lectures, traductions, journal, santé |
+| `/api/relecture` | Inscription d'une personne qui relit les traductions |
+| `/api/export.csv?k=<ADMIN_KEY>` | Export des fiches et des offres, sans les clés de modification |
+| `/en/…`, `/vi/…`, `/id/…` | Les mêmes pages en anglais, vietnamien, indonésien |
 
 Les anciennes adresses (`/membres`, `/canaux`, `/proposer`, `/rejoindre`,
 `/api/membres.json`) redirigent en 301 (`astro.config.mjs`).
@@ -55,8 +59,11 @@ src/lib/theme.ts       listes de choix : toute valeur écrite est vérifiée con
 src/lib/formulaire.ts  lecture et contrôle des formulaires
 src/lib/cle.ts         clé de modification (32 caractères tirés au hasard)
 src/lib/brevo.ts       envoi des e-mails ; src/lib/emails.ts : leurs textes
-src/i18n/              dictionnaires des textes visibles
-src/pages/api/         fiche, offre, lien, flux JSON, photo
+src/lib/usage.ts       compteurs d'usage (Netlify Blobs) : jour, page, langue, rien d'autre
+src/lib/magasin.ts     accès à Netlify Blobs, sans jamais bloquer une page
+src/i18n/              dictionnaires des textes visibles (fr, en, vi, id) et libellés des listes
+src/content/journal.md le journal affiché sur /coulisses
+src/pages/api/         fiche, offre, lien, flux JSON, photo, relecture, export
 ```
 
 ## Données

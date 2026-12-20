@@ -3,6 +3,8 @@ import { getVivier } from '../../lib/donnees';
 import { offrePourFlux, reponseJson } from '../../lib/flux';
 import { siteUrl } from '../../lib/emails';
 
+import { compter } from '../../lib/usage';
+
 export const prerender = false;
 
 /**
@@ -12,7 +14,9 @@ export const prerender = false;
  * Reprendre des offres sur un autre site suppose un partage d'intention et
  * l'accord des personnes concernées (voir /portes).
  */
-export const GET: APIRoute = async ({ request, url }) => {
+export const GET: APIRoute = async (ctx) => {
+  const { request, url } = ctx;
+  compter(ctx, 'flux-offres', '-');
   const { offres, source } = await getVivier();
   const porte = url.searchParams.get('porte');
   const choisies = porte ? offres.filter((o) => o.portes.includes(porte)) : offres;

@@ -3,6 +3,8 @@ import { getVivier } from '../../lib/donnees';
 import { amiPourFlux, reponseJson } from '../../lib/flux';
 import { siteUrl } from '../../lib/emails';
 
+import { compter } from '../../lib/usage';
+
 export const prerender = false;
 
 /**
@@ -11,7 +13,9 @@ export const prerender = false;
  * n'apparaît que si « Email visible » est coché. `?porte=<slug>` ne garde que les
  * personnes rattachées à cette porte d'entrée.
  */
-export const GET: APIRoute = async ({ request, url }) => {
+export const GET: APIRoute = async (ctx) => {
+  const { request, url } = ctx;
+  compter(ctx, 'flux-amis', '-');
   const { amis, source } = await getVivier();
   const porte = url.searchParams.get('porte');
   const choisis = porte ? amis.filter((a) => a.portes.some((p) => p.slug === porte)) : amis;

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { SITE_NOM, LIEU, OPENCOLLECTIVE, SLACK_CANAL_NOM, SLACK_CANAL_URL } from '../lib/theme';
 import { getPortesVisibles, type Porte } from '../lib/donnees';
+import { compter, nomDePage } from '../lib/usage';
 import { useT, localeDe, chemin, LOCALES, LOCALE_DEFAUT } from '../i18n';
 
 export interface Props {
@@ -29,6 +30,8 @@ const versions = LOCALES.map((l) => ({
 const canonical = new URL(chemin(Astro.url.pathname, locale), origine).href;
 // Une page personnelle (lien avec clé) ne garde ses paramètres que dans le sélecteur, jamais dans l'en-tête du document.
 const suite = Astro.url.search;
+// Compteur d'usage : la page et la langue, rien d'autre.
+if (Astro.response.status === 200) compter(Astro, nomDePage(Astro.url.pathname), locale);
 const ogImage = new URL(image, origine).href;
 const portes: Porte[] = avecPortes ? await getPortesVisibles() : [];
 const year = 2026;
@@ -122,6 +125,7 @@ const year = 2026;
             <ul>
               <li><a href={L('/intentions')}>{t('pied.intentions')}</a></li>
               <li><a href={L('/portes')}>{t('pied.reprendre')}</a></li>
+              <li><a href={L('/coulisses')}>{t('pied.coulisses')}</a></li>
               <li><a href={SLACK_CANAL_URL} rel="noopener">{SLACK_CANAL_NOM} ↗</a></li>
             </ul>
           </div>

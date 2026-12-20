@@ -17,7 +17,7 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 | 4 | Vocabulaire et schéma : `/amis`, `/portes`, clés JSON, champs hérités | fait |
 | 3 | Pages par personne et par offre, cartes, filtres, photo, portes | fait |
 | 5 | Quatre langues | fait |
-| 6 | Compteurs, « Les coulisses », export | à faire |
+| 6 | Compteurs, « Les coulisses », export | fait |
 
 ## Lot 1 : urgences (20/12/2026)
 
@@ -329,6 +329,56 @@ chinoise) et les notions françaises (ESS, groupes de place, institutionnels) so
 « Coaching » est laissé en anglais en vietnamien et en indonésien. En anglais, « le Vivier »
 seul est rendu par « the Vivier ».
 
+## Lot 6 : compteurs, « Les coulisses », export (20/12/2026)
+
+Fait :
+- **Compteurs d'usage** (`src/lib/usage.ts`, magasin Netlify Blobs `usage`) : une clé
+  `AAAA-MM-JJ/<page|flux>/<langue>` par jour. Aucune adresse IP, aucun identifiant, aucune
+  adresse de page précise : toutes les pages par personne comptent pour `ami`, toutes les pages
+  par offre pour `offre`. Les lectures du flux comptent sous `flux-offres` et `flux-amis`
+  (langue `-`). Si Blobs ne répond pas, le compteur journalise et la page s'affiche quand même.
+- **`/coulisses`** : page publique en français, titres dans les quatre langues. Six parties :
+  les chiffres (fiches affichées, offres en ligne, dernière fiche créée sans nom, offres par
+  langue, fiches et offres par porte, lectures des 30 derniers jours en barres SVG), qui s'en
+  occupe, les portes d'entrée et leur statut, les traductions, le journal, la santé de l'outil.
+- **Relecture des traductions** : formulaire (e-mail, prénom, langues, accord) → `POST
+  /api/relecture` → table Relecteurs, e-mail à la personne avec le lien du document
+  (`RELECTURE_DOC_URL`), notification aux mainteneurs.
+- **Journal** : `src/content/journal.md` (v2, v3, v4), affiché tel quel.
+- **Export** : `GET /api/export.csv?k=<ADMIN_KEY>` rend toutes les fiches et toutes les offres
+  (séparateur `;`, UTF-8 lisible par un tableur). Les champs `Clé de modification`,
+  `Clé demandée le` et `Photo` n'y figurent jamais.
+- **Base en panne** : les pages servent la dernière copie connue, gardée en mémoire et, toutes
+  les dix minutes, dans le magasin Blobs `cache` ; `/coulisses` l'annonce.
+- Lien « Les coulisses » dans le pied de page, colonne « Le commun ».
+
+Vérifié en local (mode démo) : les six parties s'affichent ; un navigateur compte, un robot
+(« Googlebot ») ne compte pas, une page introuvable ne compte pas ; formulaire de relecture
+incomplet ou langue hors liste → refusé, complet → inscrit, même adresse une seconde fois →
+aucune écriture ; export sans clé ou avec une mauvaise clé → 404, avec la bonne clé → CSV sans
+aucune clé de modification ; 375 px sans défilement horizontal ; `npm run build` passe.
+
+Décisions prises :
+- **Prénom des relecteurs** : il ne s'affiche sur `/coulisses` qu'une fois la case « Accès au
+  document donné » cochée dans Airtable. Un prénom saisi dans un formulaire ouvert ne part
+  donc pas en ligne tout seul.
+- **Adresse déjà inscrite** : rien n'est réécrit dans la table, le lien du document repart.
+- **Robots** : reconnus par leur nom d'agent et non comptés. L'agent n'est pas gardé.
+- **Une lecture** = un affichage de page. Sans identifiant, deux affichages par la même
+  personne comptent pour deux.
+- **« flux : répond »** reflète la dernière lecture de la base par le site, pas un appel de
+  l'adresse du flux par elle-même.
+- **Export** : sans `ADMIN_KEY` (ou avec une clé de moins de 16 caractères), l'adresse répond
+  404. Dix essais par heure et par adresse IP.
+- **Date du journal** : la v4 porte le 20/12/2026, date de fin du travail. À corriger dans
+  `src/content/journal.md` si la mise en ligne a lieu un autre jour.
+- **Avertissement de construction** « journal.md must live in a content/... collection
+  subdirectory » : sans effet, le fichier est à l'endroit demandé par le brief.
+
+Non vérifié (impossible en local) : Netlify Blobs sur le site déployé (compteurs et copie de
+secours), l'écriture dans la vraie table Relecteurs, l'envoi Brevo, la version en ligne
+(`COMMIT_REF`) affichée dans « La santé de l'outil ».
+
 ## Actions manuelles (Ludo)
 
 Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
@@ -348,3 +398,15 @@ Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
 7. **Airtable** : après un export de sauvegarde, supprimer les champs hérités listés au lot 4.
 8. Prévenir les sites qui lisent le flux : `membres` devient `amis`, `membreId` devient `amiId`
    (l'ancien nom reste servi une version).
+9. **Netlify, variables** : poser `ADMIN_KEY` (longue, tirée au hasard, 16 caractères au moins),
+   `RELECTURE_DOC_URL` (adresse https du document) et `AIRTABLE_RELECTEURS_TABLE`
+   (`tblWc63o8dMJTDqRU`, déjà la valeur par défaut). Activer la notification « Deploy failed ».
+10. **Document de relecture** : créer le Google Doc, y coller les chaînes de `src/i18n/en.ts`,
+    `vi.ts`, `id.ts` et le tableau « Traductions à relire » ci-dessus.
+11. **Relecteurs** : à chaque notification, ouvrir le document à la personne puis cocher « Accès
+    au document donné » dans la table Relecteurs (son prénom s'affiche alors sur `/coulisses`).
+12. **Après la mise en ligne** : ouvrir `/coulisses` et vérifier que les lectures se comptent
+    (Netlify Blobs) et que « version en ligne » affiche un identifiant ; corriger la date de la
+    v4 dans `src/content/journal.md` si besoin ; mesurer Lighthouse sur le site déployé.
+13. **Référencement** : les pages portent `noindex, nofollow`. À retirer dans
+    `src/layouts/Base.astro` le jour où le Vivier doit être trouvé par les moteurs de recherche.

@@ -7,6 +7,8 @@ export default defineConfig({
   site: 'https://le-vivier-47.netlify.app',
   output: 'hybrid',
   // Anciennes adresses : les formulaires de la v3 mènent au nouveau parcours.
+  // Version en ligne, affichée sur /coulisses (COMMIT_REF n'existe qu'au moment de la construction).
+  vite: { define: { __COMMIT__: JSON.stringify(process.env.COMMIT_REF ?? '') } },
   i18n: {
     defaultLocale: 'fr',
     locales: ['fr', 'en', 'vi', 'id'],

@@ -174,6 +174,8 @@ export const LANGUES = ['Français', 'Anglais', 'Vietnamien', 'Indonésien', 'Au
 export const LIEUX = ['Paris et Île-de-France', 'France', 'Vietnam', 'Indonésie', 'À distance', 'Autre'] as const;
 export const LANGUES_OFFRE = ['Français', 'Anglais', 'Vietnamien', 'Indonésien'] as const;
 /** Code de langue des pages ↔ libellé écrit dans Airtable. */
+/** Langues proposées aux relecteurs (champ « Langues relues » de la table Relecteurs). */
+export const LANGUES_RELUES = ['Anglais', 'Vietnamien', 'Indonésien', 'Français'] as const;
 export const LANGUE_PAR_CODE: Record<string, string> = { fr: 'Français', en: 'Anglais', vi: 'Vietnamien', id: 'Indonésien' };
 export const CODE_PAR_LANGUE: Record<string, string> = Object.fromEntries(
   Object.entries(LANGUE_PAR_CODE).map(([code, libelle]) => [libelle, code]),

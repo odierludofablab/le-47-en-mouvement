@@ -381,4 +381,20 @@ export const en: Dico = {
   'portes.flux.porte': 'On both addresses, keeps only the people attached to an entry door, and their offers. Example:',
   'portes.flux.notes.html': '<code>langue</code> and <code>langues</code> are codes (<code>fr</code>, <code>en</code>, <code>vi</code>, <code>id</code>). <code>amiId</code> links an offer to a profile; the old name <code>membreId</code> is still served for one version, then will disappear. The old address <code>/api/membres.json</code> redirects to <code>/api/amis.json</code>, whose list is now called <code>amis</code>.',
   'portes.flux.cache': 'Short cache (60 s): new posts appear without redeploying. By using this feed, you commit to this approach: intention shared, agreement of the people, removal as soon as it is asked for.',
+
+  // ── Les coulisses (lot 6) : titres et e-mail ; le reste de la page est en français ──
+  'coulisses.titre': 'Behind the scenes',
+  'coulisses.desc': 'How Le Vivier du 47 lives: who looks after it, what it holds, who reads it, where the translations stand.',
+  'coulisses.surtitre': 'Le Vivier du 47 · Behind the scenes',
+  'coulisses.enFrancais': 'This page is written in French.',
+  'coulisses.chiffres.h2': 'The numbers',
+  'coulisses.qui.h2': 'Who looks after it',
+  'coulisses.portes.h2': 'Entry doors',
+  'coulisses.traductions.h2': 'Translations',
+  'coulisses.journal.h2': 'What has changed',
+  'coulisses.sante.h2': 'Health of the tool',
+  'email.relecture.objet': 'Proofreading the translations of Le Vivier du 47',
+  'email.relecture.corps1': 'Thank you for proofreading the translations of Le Vivier du 47. Here is the proofreading document:',
+  'email.relecture.corps2': 'If the document does not open yet, we will give you access very soon, at this e-mail address.',
+  'email.relecture.sansDoc': 'Thank you for proofreading the translations of Le Vivier du 47. We will send you the proofreading document very soon, at this e-mail address.',
 };

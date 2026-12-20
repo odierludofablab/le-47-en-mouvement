@@ -114,4 +114,9 @@ const intentions: Rec[] = [
   },
 ];
 
-export const DEMO: Record<TableKey, Rec[]> = { amis, offres, intentions, canaux, relecteurs: [] };
+const relecteurs: Rec[] = [
+  { id: 'recDemoRelect0001', fields: { Email: 'linh.demo@example.org', 'Prénom': 'Linh', 'Langues relues': ['Vietnamien', 'Anglais'], Date: '2026-12-18', 'Accès au document donné': true } },
+  { id: 'recDemoRelect0002', fields: { Email: 'putri.demo@example.org', 'Prénom': 'Putri', 'Langues relues': ['Indonésien'], Date: '2026-12-19' } },
+];
+
+export const DEMO: Record<TableKey, Rec[]> = { amis, offres, intentions, canaux, relecteurs };
