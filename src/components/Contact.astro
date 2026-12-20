@@ -1,0 +1,17 @@
+---
+/**
+ * Le moyen de contact d'une personne, même libellé partout :
+ * « Écrire à Prénom » si elle affiche son e-mail, sinon « Contacter via Slack ».
+ */
+import { SLACK_CANAL_URL, SLACK_CANAL_NOM } from '../lib/theme';
+
+export interface Props {
+  prenom: string;
+  email: string | null;
+}
+const { prenom, email } = Astro.props;
+---
+
+{email
+  ? <a class="btn btn-secondary" href={`mailto:${email}`}>Écrire à {prenom}</a>
+  : <a class="btn btn-secondary" href={SLACK_CANAL_URL} rel="noopener" title={`Canal ${SLACK_CANAL_NOM}`}>Contacter via Slack</a>}

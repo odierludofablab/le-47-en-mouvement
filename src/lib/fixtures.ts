@@ -1,66 +1,86 @@
 /**
- * Fixtures de démonstration, servies tant qu'aucun token Airtable n'est présent
- * (dev, previews, tests). Dès que AIRTABLE_TOKEN existe, le site lit la vraie base.
+ * Jeu de démonstration, au format des enregistrements Airtable (mêmes noms de champs).
+ * Servi tant qu'aucun AIRTABLE_TOKEN n'est présent : le mode démo lit et écrit
+ * dans cette copie en mémoire, jamais dans la vraie base.
+ * Adresses en example.org : personnes fictives.
  */
-import { personAccent } from './theme';
-import type { Offre } from './offres';
-import type { Membre } from './membres';
+import type { Rec, TableKey } from './airtable';
 
-const m = (
-  prenom: string, nom: string, metier: string, raison: string,
-  postures: string[], causes: string[], cat: string, sous: string[],
-): Membre => ({
-  id: `demo-${prenom.toLowerCase()}`,
-  prenom, nom,
-  nomComplet: `${prenom} ${nom}`,
-  metier,
-  email: null,
-  reseaux: ['Freelances'],
-  reseauxCourts: ['Freelances'],
-  causes,
-  postures,
-  competences: [{ categorie: cat, categorieCourte: cat.split(' /')[0], sous }],
-  categories: [cat],
-  pratiques: [],
-  raison,
-  ingredients: ['Partir du terrain, pas du modèle', 'Des groupes de 12 maximum'],
-  references: '',
-  nbOffres: 1,
-  accent: personAccent(`${prenom} ${nom}`),
-});
-
-export const MEMBRES_FIXTURES: Membre[] = [
-  m('Camille', 'R.', 'Vidéaste', 'Filmer ce que les collectifs ont de vivant, sans le figer.',
-    ['Performance'], ['Arts & Culture'], 'Artistique', ['Cinéma / TV / Radio']),
-  m('Julien', 'M.', 'Consultant environnement', 'Rendre la transition concrète, chiffrée et désirable.',
-    ['Conseil', 'Formation'], ['Ecologie', 'Durabilité'], 'Corporate / Vie des organisations', ['QVT / RSE / ESG']),
-  m('Sofia', 'L.', 'Praticienne massage', 'Prendre soin de celles et ceux qui prennent soin.',
-    ['Pratique'], ['Soin / Care'], 'Accompagnement / Vie des êtres humains', ['Santé Mentale & Intériorité']),
+const amis: Rec[] = [
+  {
+    id: 'recDemoCamille001', createdTime: '2026-11-03T09:00:00.000Z',
+    fields: {
+      'Prénom': 'Camille', Nom: 'Rivière', Email: 'camille@example.org', 'Métier': 'Vidéaste',
+      'Réseaux': ['Freelances'], Causes: ['Arts & Culture'], Postures: ['Performance'],
+      'Compétences — catégories': ['Artistique'],
+      'Sous-catégories — Artistique': ['Cinéma / TV / Radio', 'Photographie'],
+      "Ma raison d'être": 'Filmer ce que les collectifs ont de vivant, sans le figer.',
+      'Mes ingrédients': 'Partir du terrain, pas du modèle\nUne seule caméra, à hauteur de regard\nUn montage relu avec vous',
+      'Références phares': 'Fresque du climat, Makesense',
+      'Fiche visible sur le site': true, 'Email visible': true, RGPD: true, 'RGPD — date': '2026-11-03',
+      Offres: ['recDemoOffre00001'],
+    },
+  },
+  {
+    id: 'recDemoJulien0002', createdTime: '2026-11-10T09:00:00.000Z',
+    fields: {
+      'Prénom': 'Julien', Nom: 'Marchand', Email: 'julien@example.org', 'Métier': 'Consultant environnement',
+      'Réseaux': ['Freelances'], Causes: ['Ecologie', 'Durabilité'], Postures: ['Conseil', 'Formation'],
+      'Compétences — catégories': ['Corporate / Vie des organisations'],
+      'Sous-catégories — Corporate': ['QVT / RSE / ESG'],
+      "Ma raison d'être": 'Rendre la transition concrète, chiffrée et désirable.',
+      'Mes ingrédients': 'Des chiffres vérifiables\nDes groupes de 12 maximum',
+      'Fiche visible sur le site': true, RGPD: true, 'RGPD — date': '2026-11-10',
+      Offres: ['recDemoOffre00002'],
+    },
+  },
+  {
+    id: 'recDemoSofia00003', createdTime: '2026-11-18T09:00:00.000Z',
+    fields: {
+      'Prénom': 'Sofia', Nom: 'Lambert', Email: 'sofia@example.org', 'Métier': 'Praticienne massage',
+      'Réseaux': ['Freelances'], Causes: ['Soin / Care'], Postures: ['Pratique'],
+      'Compétences — catégories': ['Accompagnement / Vie des êtres humains'],
+      'Sous-catégories — Accompagnement': ['Santé Mentale & Intériorité'],
+      "Ma raison d'être": 'Prendre soin de celles et ceux qui prennent soin.',
+      'Mes ingrédients': 'Une heure, pas une de plus\nLe silence comme outil',
+      // Fiche non affichée : son offre reste en ligne, son nom s'affiche sans lien.
+      RGPD: true, 'RGPD — date': '2026-11-18',
+      Offres: ['recDemoOffre00003'],
+    },
+  },
 ];
 
-const o = (
-  id: string, titre: string, sousTitre: string, prestataire: string,
-  postures: string[], publics: string[], formats: string[], tarification: string,
-): Offre => ({
-  id, titre, sousTitre,
-  description: 'Exemple de démonstration : le contenu réel vient de la base Airtable.',
-  postures,
-  typesCoaching: [],
-  famillesSoin: [],
-  modalites: [],
-  publics,
-  formats,
-  tarification,
-  membreId: null,
-  prestataire,
-  accent: personAccent(prestataire),
-});
-
-export const OFFRES_FIXTURES: Offre[] = [
-  o('demo-video', 'Captation & montage vidéo', 'Un regard documentaire sur ce que vous faites vraiment.',
-    'Camille R.', ['Performance'], ['Entreprises', 'Associations'], ['Présentiel'], 'Fixe'),
-  o('demo-diag', 'Diagnostic environnemental & plan d\'action', 'Y voir clair avant de décider.',
-    'Julien M.', ['Conseil'], ['Entreprises', 'Institutionnels'], ['Hybride / phygital'], 'Flexible'),
-  o('demo-massage', 'Séance de massage bien-être', 'Une pause qui tient dans une heure.',
-    'Sofia L.', ['Pratique'], ['Particuliers'], ['Présentiel'], 'En conscience'),
+const offres: Rec[] = [
+  {
+    id: 'recDemoOffre00001', createdTime: '2026-11-03T10:00:00.000Z',
+    fields: {
+      Titre: 'Captation et montage vidéo', 'Sous-titre': 'Un regard documentaire sur ce que vous faites vraiment.',
+      Description: 'Exemple de démonstration : le contenu réel vient de la base Airtable.',
+      Prestataire: ['recDemoCamille001'], "Postures de l'offre": ['Performance'],
+      'Publics visés': ['Entreprises', 'Associations'], "Format de l'intervention": ['Présentiel'],
+      'Type de tarification': 'Fixe', Visible: true,
+    },
+  },
+  {
+    id: 'recDemoOffre00002', createdTime: '2026-11-10T10:00:00.000Z',
+    fields: {
+      Titre: "Diagnostic environnemental et plan d'action", 'Sous-titre': 'Y voir clair avant de décider.',
+      Description: 'Exemple de démonstration : le contenu réel vient de la base Airtable.',
+      Prestataire: ['recDemoJulien0002'], "Postures de l'offre": ['Conseil'],
+      'Publics visés': ['Entreprises', 'Institutionnels'], "Format de l'intervention": ['Hybride / phygital'],
+      'Type de tarification': 'Flexible', Visible: true,
+    },
+  },
+  {
+    id: 'recDemoOffre00003', createdTime: '2026-11-18T10:00:00.000Z',
+    fields: {
+      Titre: 'Séance de massage bien-être', 'Sous-titre': 'Une pause qui tient dans une heure.',
+      Description: 'Exemple de démonstration : le contenu réel vient de la base Airtable.',
+      Prestataire: ['recDemoSofia00003'], "Postures de l'offre": ['Pratique'],
+      'Publics visés': ['Particuliers'], "Format de l'intervention": ['Présentiel'],
+      'Type de tarification': 'En conscience', Visible: true,
+    },
+  },
 ];
+
+export const DEMO: Record<TableKey, Rec[]> = { amis, offres, intentions: [], canaux: [], relecteurs: [] };

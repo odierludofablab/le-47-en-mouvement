@@ -19,9 +19,9 @@ const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.mod
     {offre.sousTitre && <p class="offre-sub">{offre.sousTitre}</p>}
     {offre.prestataire && (
       <p class="offre-qui">
-        {offre.membreId
+        par {offre.membreId
           ? <a href={`/membres#${offre.membreId}`}>{offre.prestataire}</a>
-          : offre.prestataire}
+          : <span>{offre.prestataire}</span>}
       </p>
     )}
   </div>
@@ -52,7 +52,7 @@ const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.mod
 
     {offre.membreId && (
       <p class="offre-actions">
-        <a class="btn btn-secondary" href={`/membres#${offre.membreId}`}>Voir sa fiche →</a>
+        <a class="btn btn-secondary" href={`/membres#${offre.membreId}`}>Voir sa fiche</a>
       </p>
     )}
   </div>
@@ -66,7 +66,7 @@ const specialites = [...offre.typesCoaching, ...offre.famillesSoin, ...offre.mod
   .offre h3 { font-size: 1.18rem; margin: 0 0 var(--sp-2); }
   .offre-sub { color: var(--bleu-nuit-80); font-size: 0.96rem; margin: 0 0 var(--sp-2); }
   .offre-qui { font-size: 0.88rem; font-weight: 600; margin: 0 0 var(--sp-2); }
-  .offre-qui a { color: var(--acc); }
+  .offre-qui a, .offre-qui span { color: var(--acc); }
 
   .offre-body { padding: 0 var(--sp-6) var(--sp-6); display: flex; flex-direction: column; flex: 1; gap: var(--sp-3); }
   .offre-specs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }

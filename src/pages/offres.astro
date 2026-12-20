@@ -1,16 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import OffreCard from '../components/OffreCard.astro';
-import { getOffresPubliables } from '../lib/airtable';
-import { parseOffreFilters, applyOffreFilters, sortOffres, hasOffreFilter } from '../lib/filter';
+import { getVivier } from '../lib/donnees';
+import { parseOffreFilters, applyOffreFilters, hasOffreFilter } from '../lib/filter';
 import { POSTURES, PUBLICS, FORMATS } from '../lib/theme';
 
 export const prerender = false;
 
-const { offres, source } = await getOffresPubliables();
+const { offres, source } = await getVivier();
 const filters = parseOffreFilters(Astro.url.searchParams);
 const active = hasOffreFilter(filters);
-const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres);
+const results = active ? applyOffreFilters(offres, filters) : offres;
 ---
 
 <Base
@@ -22,13 +22,12 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
       <p class="eyebrow">Le Vivier du 47</p>
       <h1>Les offres et services</h1>
       <p class="lead" style="max-width:680px">
-        Toutes les offres déposées sont visibles, dans l'ordre alphabétique, sans sélection ni mise
-        en avant. Les tarifs ne sont pas affichés : chaque offre indique seulement son type de
-        tarification, le reste se discute de personne à personne.
+        Toutes les offres déposées sont visibles, par ordre alphabétique. Chaque offre indique
+        son type de tarification&nbsp;; le montant se discute de personne à personne.
       </p>
       {source === 'demo' && (
         <div class="alert" role="status">
-          <b>Mode démonstration.</b> Aucun token Airtable détecté : ces offres sont des exemples.
+          <b>Mode démonstration.</b> Ces offres sont des exemples.
         </div>
       )}
     </div>
@@ -44,7 +43,7 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
           </div>
           <div class="field" style="margin-bottom:var(--sp-6)">
             <label class="sr-legend" for="q">Rechercher</label>
-            <input type="search" id="q" name="q" value={filters.q} placeholder="Mot-clé, personne…" />
+            <input type="search" id="q" name="q" value={filters.q} placeholder="Mot-clé, prénom, nom…" />
           </div>
           <fieldset>
             <legend>Posture</legend>
@@ -93,11 +92,9 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
           </div>
         ) : (
           <div class="empty card">
-            <h3>Aucune offre ne correspond</h3>
-            <p class="muted">Élargissez les critères, ou déposez la vôtre.</p>
+            <p class="empty-txt">Aucune offre ne correspond. Élargissez les filtres ou cherchez un autre mot.</p>
             <div class="row-center">
-              <a class="btn btn-secondary" href="/offres">Réinitialiser</a>
-              <a class="btn btn-primary" href="/proposer">Déposer mes offres</a>
+              <a class="btn btn-primary" href="/offres">Tout afficher</a>
             </div>
           </div>
         )}
@@ -118,6 +115,7 @@ const results = sortOffres(active ? applyOffreFilters(offres, filters) : offres)
   .filters legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin-bottom: var(--sp-3); padding: 0; }
   .sr-legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); }
   .empty { text-align: center; padding: var(--sp-16) var(--sp-8); }
+  .empty-txt { font-size: 1.1rem; font-weight: 500; margin: 0; }
   .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
   @media (max-width: 900px) {
     .cat-layout { grid-template-columns: 1fr; }

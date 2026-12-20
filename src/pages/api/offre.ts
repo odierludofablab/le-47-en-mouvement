@@ -1,55 +1,40 @@
 import type { APIRoute } from 'astro';
-import { upsertMembre, createOffrePubliee } from '../../lib/airtable';
+import { enregistrerFiche, creerOffre } from '../../lib/donnees';
 import { isBot } from '../../lib/validation';
 import { lireFiche, lireOffre } from '../../lib/formulaire';
 
 export const prerender = false;
 
-function back(error: string): Response {
-  return new Response(null, { status: 303, headers: { Location: `/proposer?error=${error}` } });
-}
+const vers = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
 
 /**
- * POST /api/offre : dépôt d'une proposition au Vivier.
- * 1) upsert du membre par email (la fiche complète : identité, compétences, singularité) ;
- * 2) création de l'offre en PUBLICATION DIRECTE, reliée au membre.
- * Gouvernance : personne ne valide ; la modération est a posteriori
- * (notification Airtable à chaque dépôt, retrait sur demande).
+ * POST /api/offre : dépôt d'une offre.
+ * 1) la fiche est créée (ou complétée) à partir de l'e-mail ;
+ * 2) l'offre est créée, reliée à la fiche, et visible aussitôt (publication directe :
+ *    personne ne valide, la modération se fait après coup par la case « Visible »).
  */
 export const POST: APIRoute = async ({ request }) => {
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return back('format');
+    return vers('/proposer?error=format');
   }
-
-  if (isBot(form)) {
-    return new Response(null, { status: 303, headers: { Location: '/offre-recue' } });
-  }
+  if (isBot(form)) return vers('/offre-recue');
 
   const fiche = lireFiche(form);
-  if (!fiche.ok) return back('identite');
-  if (!fiche.rgpd) return back('rgpd');
+  if (!fiche.ok) return vers('/proposer?error=identite');
+  if (!fiche.rgpd) return vers('/proposer?error=rgpd');
 
   const { fields, titre } = lireOffre(form);
-  if (!titre) return back('titre');
-
-  let membreId: string | null = null;
-  try {
-    membreId = await upsertMembre(fiche.membre);
-  } catch (err) {
-    console.error('[offre] upsert Membres 47 échoué:', err);
-    return back('serveur');
-  }
-  if (membreId) fields['Prestataire'] = [membreId];
+  if (!titre) return vers('/proposer?error=titre');
 
   try {
-    await createOffrePubliee(fields);
+    const amiId = await enregistrerFiche(fiche.membre);
+    await creerOffre(fields, amiId);
   } catch (err) {
-    console.error('[offre] écriture Offres 47 échouée:', err);
-    return back('serveur');
+    console.error("[offre] écriture échouée :", err);
+    return vers('/proposer?error=serveur');
   }
-
-  return new Response(null, { status: 303, headers: { Location: '/offre-recue' } });
+  return vers('/offre-recue');
 };

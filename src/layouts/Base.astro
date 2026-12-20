@@ -20,6 +20,7 @@ const year = 2026;
 <!doctype html>
 <html lang="fr">
   <head>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
@@ -51,13 +52,16 @@ const year = 2026;
           </span>
           <span>{SITE_NOM}<small>{SITE_BASELINE}</small></span>
         </a>
-        <nav class="nav" aria-label="Navigation principale">
+        <nav class="nav" id="nav-principale" aria-label="Navigation principale">
           <a href="/membres" class="nav-link">Les amis</a>
           <a href="/offres" class="nav-link">Les offres et services</a>
           <a href="/intentions" class="nav-link">Les intentions</a>
           <a href="/canaux" class="nav-link">Reprendre des offres</a>
-          <a href="/proposer" class="btn btn-primary">Déposer mes offres</a>
         </nav>
+        <div class="header-actions">
+          <a href="/proposer" class="btn btn-primary">Déposer mes offres</a>
+          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-principale">Menu</button>
+        </div>
       </div>
     </header>
 
@@ -102,16 +106,35 @@ const year = 2026;
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© {year} {SITE_NOM} · Les données sont hébergées dans Airtable.</span>
+          <span>© {year} {SITE_NOM} · Données hébergées dans Airtable</span>
           <span class="lfl"><span class="lfl-dot" aria-hidden="true"></span> Outillage : Ludofablab</span>
         </div>
       </div>
     </footer>
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('.menu-btn');
+        var nav = document.getElementById('nav-principale');
+        if (!btn || !nav) return;
+        function ouvrir(oui) {
+          nav.classList.toggle('ouvert', oui);
+          btn.setAttribute('aria-expanded', oui ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function () { ouvrir(btn.getAttribute('aria-expanded') !== 'true'); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { ouvrir(false); btn.focus(); }
+        });
+        document.addEventListener('click', function (e) {
+          if (btn.getAttribute('aria-expanded') !== 'true') return;
+          if (!nav.contains(e.target) && !btn.contains(e.target)) ouvrir(false);
+        });
+      })();
+    </script>
   </body>
 </html>
 
 <style>
-  .brand-dots { display: inline-flex; gap: 3px; margin-right: 10px; align-items: center; }
+  .brand-dots { display: inline-flex; gap: 3px; margin-right: 8px; align-items: center; }
   .brand-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
   .brand-dots i:nth-child(2) { transform: translateY(-5px); }
   .brand-dots i:nth-child(3) { width: 7px; height: 7px; transform: translateY(3px); }

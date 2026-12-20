@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import FicheMembreFields from '../components/FicheMembreFields.astro';
+import FicheFields from '../components/FicheFields.astro';
 import { SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
 
 export const prerender = false;
 
 const errorCode = Astro.url.searchParams.get('error');
 const ERRORS: Record<string, string> = {
-  champs: 'Il manque le prénom, le nom ou un email valide.',
+  champs: 'Il manque le prénom, le nom ou un e-mail valide.',
   rgpd: 'Merci de cocher le consentement pour que votre fiche puisse exister.',
   serveur: 'Un souci technique de notre côté. Réessayez dans un instant.',
   format: "La requête n'a pas pu être lue. Réessayez.",
@@ -24,8 +24,8 @@ const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
       <p class="eyebrow">Les amis · ma fiche</p>
       <h1>Faisons connaissance</h1>
       <p class="lead">
-        Votre fiche, sans offre pour l'instant : qui vous êtes, ce qui vous anime, ce que vous savez
-        faire. Elle se crée sans compte ni mot de passe : revenir avec le même email la met à jour.
+        Votre fiche, pour commencer&nbsp;: qui vous êtes, ce qui vous anime, ce que vous savez
+        faire. Votre e-mail suffit pour la créer.
         Vous pourrez déposer une offre quand vous voudrez.
       </p>
 
@@ -44,20 +44,20 @@ const errorMsg = errorCode ? (ERRORS[errorCode] ?? ERRORS.serveur) : null;
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
-        <FicheMembreFields />
+        <FicheFields />
 
         <h2 class="form-sec">Visibilité &amp; consentement</h2>
         <div class="field field-check">
           <input type="checkbox" id="intention" name="intention" />
-          <label for="intention">J'ai partagé mon intention sur {SLACK_CANAL_NOM} (déclaratif, jamais bloquant).</label>
+          <label for="intention">J'ai partagé mon intention sur {SLACK_CANAL_NOM} (simple déclaration).</label>
         </div>
         <div class="field field-check">
-          <input type="checkbox" id="ficheVisible" name="ficheVisible" checked />
-          <label for="ficheVisible">Ma fiche apparaît dans le Vivier, sur la page « Les amis ».</label>
+          <input type="checkbox" id="ficheVisible" name="ficheVisible" />
+          <label for="ficheVisible">J'accepte que ma fiche apparaisse dans le Vivier, sur les pages «&nbsp;Les amis&nbsp;» et «&nbsp;Les offres et services&nbsp;».</label>
         </div>
         <div class="field field-check">
           <input type="checkbox" id="emailVisible" name="emailVisible" />
-          <label for="emailVisible">Mon email peut être affiché comme moyen de contact.</label>
+          <label for="emailVisible">Mon e-mail peut être affiché comme moyen de contact.</label>
         </div>
         <div class="field field-check">
           <input type="checkbox" id="rgpd" name="rgpd" required />

@@ -1,11 +1,11 @@
-/** Lecture serveur des formulaires fiche membre + offre (validation stricte sur les listes). */
+/** Lecture serveur des formulaires fiche + offre : toute valeur de choix est vérifiée contre les listes de theme.ts. */
 import { str, isEmail } from './validation';
 import {
   RESEAUX, CAUSES, POSTURES, COMPETENCES, PRATIQUES,
   TYPES_COACHING, FAMILLES_SOIN, MODALITES, PUBLICS, FORMATS, TARIFICATIONS,
   MAX_TITRE, MAX_SOUS_TITRE, MAX_DESCRIPTION, MAX_RAISON,
 } from './theme';
-import type { MembreInput } from './airtable';
+import type { FicheInput } from './donnees';
 
 function multi(form: FormData, name: string, allowed: readonly string[], max = 60): string[] {
   const seen = new Set<string>();
@@ -23,7 +23,7 @@ const coche = (form: FormData, name: string): boolean => {
 };
 
 export interface FicheLue {
-  membre: MembreInput;
+  membre: FicheInput;
   email: string;
   ok: boolean;
   rgpd: boolean;
@@ -46,7 +46,7 @@ export function lireFiche(form: FormData): FicheLue {
     if (competences[c.champ]?.length) categories.add(c.categorie);
   });
 
-  const membre: MembreInput = {
+  const membre: FicheInput = {
     prenom,
     nom,
     email,
@@ -73,7 +73,7 @@ export function lireFiche(form: FormData): FicheLue {
   };
 }
 
-/** Bloc ③ offre → champs Airtable « Offres 47 » (sans Statut : posé par le système). */
+/** Bloc offre → champs Airtable « Offres 47 » (« Visible » et « Prestataire » sont posés par le serveur). */
 export function lireOffre(form: FormData): { fields: Record<string, unknown>; titre: string } {
   const titre = str(form.get('titre'), MAX_TITRE);
   const fields: Record<string, unknown> = { Titre: titre };

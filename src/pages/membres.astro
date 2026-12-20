@@ -1,16 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import MembreCard from '../components/MembreCard.astro';
-import { getMembresVisibles } from '../lib/airtable';
-import { parseMembreFilters, applyMembreFilters, hasMembreFilter } from '../lib/filter';
+import AmiCard from '../components/AmiCard.astro';
+import { getVivier } from '../lib/donnees';
+import { parseAmiFilters, applyAmiFilters, hasAmiFilter } from '../lib/filter';
 import { COMPETENCES, POSTURES, CAUSES, categorieCourte } from '../lib/theme';
 
 export const prerender = false;
 
-const { membres, source } = await getMembresVisibles();
-const filters = parseMembreFilters(Astro.url.searchParams);
-const active = hasMembreFilter(filters);
-const results = active ? applyMembreFilters(membres, filters) : membres;
+const { amis, source } = await getVivier();
+const filters = parseAmiFilters(Astro.url.searchParams);
+const active = hasAmiFilter(filters);
+const results = active ? applyAmiFilters(amis, filters) : amis;
 ---
 
 <Base
@@ -27,7 +27,7 @@ const results = active ? applyMembreFilters(membres, filters) : membres;
       </p>
       {source === 'demo' && (
         <div class="alert" role="status">
-          <b>Mode démonstration.</b> Aucun token Airtable détecté : ces fiches sont des exemples.
+          <b>Mode démonstration.</b> Ces fiches sont des exemples.
         </div>
       )}
     </div>
@@ -84,19 +84,17 @@ const results = active ? applyMembreFilters(membres, filters) : membres;
 
       <div class="results">
         <p class="count" role="status" aria-live="polite">
-          <b>{results.length}</b> fiche{results.length > 1 ? 's' : ''}{active ? ` sur ${membres.length}` : ''}
+          <b>{results.length}</b> fiche{results.length > 1 ? 's' : ''}{active ? ` sur ${amis.length}` : ''}
         </p>
         {results.length > 0 ? (
           <div class="grid-cards">
-            {results.map((m) => <MembreCard membre={m} />)}
+            {results.map((m) => <AmiCard ami={m} />)}
           </div>
         ) : (
           <div class="empty card">
-            <h3>Personne ne correspond à ces critères</h3>
-            <p class="muted">Élargissez les filtres, ou créez la première fiche qui y répond.</p>
+            <p class="empty-txt">Aucune fiche ne correspond. Élargissez les filtres ou cherchez un autre mot.</p>
             <div class="row-center">
-              <a class="btn btn-secondary" href="/membres">Réinitialiser</a>
-              <a class="btn btn-primary" href="/rejoindre">Créer ma fiche</a>
+              <a class="btn btn-primary" href="/membres">Tout afficher</a>
             </div>
           </div>
         )}
@@ -117,6 +115,7 @@ const results = active ? applyMembreFilters(membres, filters) : membres;
   .filters legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); margin-bottom: var(--sp-3); padding: 0; }
   .sr-legend { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--vert-sapin); }
   .empty { text-align: center; padding: var(--sp-16) var(--sp-8); }
+  .empty-txt { font-size: 1.1rem; font-weight: 500; margin: 0; }
   .row-center { display: flex; flex-wrap: wrap; gap: var(--sp-4); justify-content: center; margin-top: var(--sp-6); }
   @media (max-width: 900px) {
     .cat-layout { grid-template-columns: 1fr; }

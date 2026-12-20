@@ -1,16 +1,16 @@
 import type { APIRoute } from 'astro';
-import { getMembresVisibles } from '../../lib/airtable';
+import { getVivier } from '../../lib/donnees';
 
 export const prerender = false;
 
 /**
- * GET /api/membres.json : l'annuaire public du Vivier (lecture seule, CORS ouvert).
+ * GET /api/membres.json : le flux public des fiches (lecture seule, CORS ouvert).
  * Ne sort que les fiches dont « Fiche visible sur le site » est coché ;
- * l'email n'apparaît que si « Email visible » est coché (opt-in).
+ * l'e-mail n'apparaît que si « Email visible » est coché.
  */
 export const GET: APIRoute = async () => {
-  const { membres, source } = await getMembresVisibles();
-  return new Response(JSON.stringify({ ok: true, source, count: membres.length, membres }, null, 2), {
+  const { amis, source } = await getVivier();
+  return new Response(JSON.stringify({ ok: true, source, count: amis.length, membres: amis }, null, 2), {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import FicheMembreFields from '../components/FicheMembreFields.astro';
+import FicheFields from '../components/FicheFields.astro';
 import {
   POSTURES, TYPES_COACHING, FAMILLES_SOIN, MODALITES, PUBLICS, FORMATS, TARIFICATIONS,
   POSTURES_COACHING, POSTURES_SOIN, POSTURES_MODALITES,
@@ -12,7 +12,7 @@ export const prerender = false;
 
 const errorCode = Astro.url.searchParams.get('error');
 const ERRORS: Record<string, string> = {
-  identite: 'Il manque le prénom, le nom ou un email valide pour relier votre offre.',
+  identite: 'Il manque le prénom, le nom ou un e-mail valide pour relier votre offre.',
   titre: 'Un titre est nécessaire pour créer la fiche.',
   rgpd: 'Merci de cocher le consentement pour que votre fiche puisse exister.',
   serveur: 'Un souci technique de notre côté. Réessayez dans un instant.',
@@ -38,7 +38,7 @@ const condJson = JSON.stringify({
       <p class="lead">
         Trois volets : qui je suis, mes compétences, mon offre. Votre offre
         <b>apparaît directement</b> dans le Vivier, telle que vous l'avez écrite.
-        Vous pouvez en déposer plusieurs ; revenir avec le même email met votre fiche à jour.
+        Vous pouvez en déposer plusieurs&nbsp;; revenir avec le même e-mail complète votre fiche.
       </p>
 
       <div class="alert alert-info" role="note">
@@ -57,7 +57,7 @@ const condJson = JSON.stringify({
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
-        <FicheMembreFields />
+        <FicheFields />
 
         <h2 class="form-sec">③ Mon offre</h2>
         <div class="field">
@@ -124,25 +124,25 @@ const condJson = JSON.stringify({
           <div class="field">
             <label for="tarification">Type de tarification</label>
             <select id="tarification" name="tarification">
-              <option value="">— au choix —</option>
+              <option value="">Au choix</option>
               {TARIFICATIONS.map((t) => <option value={t}>{t}</option>)}
             </select>
-            <p class="hint">Aucun montant n'est affiché dans le Vivier : le reste se discute en direct.</p>
+            <p class="hint">Le montant se discute en direct avec la personne.</p>
           </div>
         </div>
 
         <h2 class="form-sec">Visibilité &amp; consentement</h2>
         <div class="field field-check">
           <input type="checkbox" id="intention" name="intention" />
-          <label for="intention">J'ai partagé mon intention sur {SLACK_CANAL_NOM} (déclaratif, jamais bloquant).</label>
+          <label for="intention">J'ai partagé mon intention sur {SLACK_CANAL_NOM} (simple déclaration).</label>
         </div>
         <div class="field field-check">
-          <input type="checkbox" id="ficheVisible" name="ficheVisible" checked />
-          <label for="ficheVisible">Ma fiche apparaît dans le Vivier, sur la page « Les amis ».</label>
+          <input type="checkbox" id="ficheVisible" name="ficheVisible" />
+          <label for="ficheVisible">J'accepte que ma fiche apparaisse dans le Vivier, sur les pages «&nbsp;Les amis&nbsp;» et «&nbsp;Les offres et services&nbsp;».</label>
         </div>
         <div class="field field-check">
           <input type="checkbox" id="emailVisible" name="emailVisible" />
-          <label for="emailVisible">Mon email peut être affiché comme moyen de contact.</label>
+          <label for="emailVisible">Mon e-mail peut être affiché comme moyen de contact.</label>
         </div>
         <div class="field field-check">
           <input type="checkbox" id="rgpd" name="rgpd" required />

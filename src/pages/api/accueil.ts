@@ -1,41 +1,35 @@
 import type { APIRoute } from 'astro';
-import { upsertMembre } from '../../lib/airtable';
+import { enregistrerFiche } from '../../lib/donnees';
 import { isBot } from '../../lib/validation';
 import { lireFiche } from '../../lib/formulaire';
 
 export const prerender = false;
 
-function back(error: string): Response {
-  return new Response(null, { status: 303, headers: { Location: `/rejoindre?error=${error}` } });
-}
+const vers = (location: string) => new Response(null, { status: 303, headers: { Location: location } });
 
 /**
- * POST /api/accueil : crée ou met à jour une fiche « Membres 47 » (upsert par email).
- * Le consentement RGPD est obligatoire ; la visibilité annuaire et l'affichage
- * de l'email sont des opt-in distincts.
+ * POST /api/accueil : crée une fiche, ou complète celle qui porte déjà cet e-mail.
+ * Le consentement RGPD est obligatoire ; l'affichage de la fiche et celui de
+ * l'e-mail sont deux choix distincts, décochés par défaut.
  */
 export const POST: APIRoute = async ({ request }) => {
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return back('format');
+    return vers('/rejoindre?error=format');
   }
-
-  if (isBot(form)) {
-    return new Response(null, { status: 303, headers: { Location: '/merci' } });
-  }
+  if (isBot(form)) return vers('/merci');
 
   const fiche = lireFiche(form);
-  if (!fiche.ok) return back('champs');
-  if (!fiche.rgpd) return back('rgpd');
+  if (!fiche.ok) return vers('/rejoindre?error=champs');
+  if (!fiche.rgpd) return vers('/rejoindre?error=rgpd');
 
   try {
-    await upsertMembre(fiche.membre);
+    await enregistrerFiche(fiche.membre);
   } catch (err) {
-    console.error('[accueil] écriture Membres 47 échouée:', err);
-    return back('serveur');
+    console.error('[accueil] écriture de la fiche échouée :', err);
+    return vers('/rejoindre?error=serveur');
   }
-
-  return new Response(null, { status: 303, headers: { Location: '/merci' } });
+  return vers('/merci');
 };

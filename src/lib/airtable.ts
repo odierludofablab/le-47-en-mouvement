@@ -1,330 +1,166 @@
 /**
- * Client Airtable : SERVEUR UNIQUEMENT.
- * Le token est lu via variable d'environnement et n'est jamais exposé au client.
- * Sans token : bascule automatique sur les fixtures de démo.
+ * Accès bas niveau à la base Airtable « Le 47 : Offres & Membres » : SERVEUR UNIQUEMENT.
+ * Le token est lu en variable d'environnement et n'atteint jamais le navigateur.
  *
- * Le Vivier lit UNE seule base : « Le 47 : Offres & Membres ».
- * Les canaux (ADNV en premier) construisent leur sélection PAR-DESSUS le
- * catalogue, via le flux JSON public : le site n'importe plus d'autres bases.
- *
- * Écriture : upsert d'un membre par email (création ou mise à jour de sa fiche)
- * + création d'offre en publication directe (gouvernance : pas de validation,
- * modération a posteriori).
+ * Sans token : mode démo. Les mêmes fonctions travaillent sur un jeu de fiches
+ * d'exemple gardé en mémoire (lecture ET écriture), pour dérouler les parcours
+ * en local sans toucher à la vraie base.
  */
-import { STATUTS_PUBLIABLES, STATUT_PUBLIE, STATUT_MEMBRE_DEFAUT } from './theme';
-import { mapOffre47, type Offre, type Offre47Fields } from './offres';
-import { mapMembre, type Membre, type Membre47Fields } from './membres';
-import { OFFRES_FIXTURES, MEMBRES_FIXTURES } from './fixtures';
+import { env } from './env';
+import { DEMO } from './fixtures';
+
+export type TableKey = 'amis' | 'offres' | 'intentions' | 'canaux' | 'relecteurs';
+
+export interface Rec {
+  id: string;
+  createdTime?: string;
+  fields: Record<string, unknown>;
+}
 
 const API = 'https://api.airtable.com/v0';
-
-function env(key: string): string | undefined {
-  const meta = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-  return meta?.[key] ?? (typeof process !== 'undefined' ? process.env?.[key] : undefined);
-}
+const BASE_DEFAUT = 'appjrK77qMEmaqHZm';
+const TABLES: Record<TableKey, { variable: string; defaut: string }> = {
+  amis: { variable: 'AIRTABLE_MEMBRES_TABLE', defaut: 'tblU63chqIt7Kw57c' },
+  offres: { variable: 'AIRTABLE_OFFRES47_TABLE', defaut: 'tblBqEsihZZ18JX6y' },
+  intentions: { variable: 'AIRTABLE_INTENTIONS_TABLE', defaut: 'tblHZ2qtWWdHe9E8M' },
+  canaux: { variable: 'AIRTABLE_CANAUX_TABLE', defaut: 'tblS59xhmgmTr8rgk' },
+  relecteurs: { variable: 'AIRTABLE_RELECTEURS_TABLE', defaut: 'tblWc63o8dMJTDqRU' },
+};
 
 export function hasAirtable(): boolean {
   return Boolean(env('AIRTABLE_TOKEN'));
 }
-
-function config() {
-  return {
-    token: env('AIRTABLE_TOKEN') ?? '',
-    base47: env('AIRTABLE_47_BASE') ?? 'appjrK77qMEmaqHZm',
-    offres47Table: env('AIRTABLE_OFFRES47_TABLE') ?? 'tblBqEsihZZ18JX6y',
-    membresTable: env('AIRTABLE_MEMBRES_TABLE') ?? 'tblU63chqIt7Kw57c',
-    intentionsTable: env('AIRTABLE_INTENTIONS_TABLE') ?? 'tblHZ2qtWWdHe9E8M',
-    canauxTable: env('AIRTABLE_CANAUX_TABLE') ?? 'tblS59xhmgmTr8rgk',
-  };
+export function baseId(): string {
+  return env('AIRTABLE_47_BASE') ?? BASE_DEFAUT;
+}
+export function tableId(t: TableKey): string {
+  return env(TABLES[t].variable) ?? TABLES[t].defaut;
+}
+/** Adresse de l'enregistrement dans l'interface Airtable (pour les mainteneurs). */
+export function lienAirtable(t: TableKey, id: string): string {
+  return `https://airtable.com/${baseId()}/${tableId(t)}/${id}`;
 }
 
-interface AirtableRecord<F> {
-  id: string;
-  fields: F;
+export function estIdRec(v: unknown): v is string {
+  return typeof v === 'string' && /^rec[A-Za-z0-9]{8,20}$/.test(v);
+}
+/** Échappe une valeur placée entre guillemets doubles dans une formule Airtable. */
+export function echapper(v: string): string {
+  return v.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
 
-async function fetchTable<F>(table: string, filterByFormula?: string): Promise<AirtableRecord<F>[]> {
-  const c = config();
-  const out: AirtableRecord<F>[] = [];
-  let offset: string | undefined;
-  do {
-    const url = new URL(`${API}/${c.base47}/${table}`);
-    if (filterByFormula) url.searchParams.set('filterByFormula', filterByFormula);
-    url.searchParams.set('pageSize', '100');
-    if (offset) url.searchParams.set('offset', offset);
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${c.token}` } });
-    if (!res.ok) throw new Error(`Airtable ${res.status} (${table})`);
-    const json = (await res.json()) as { records: AirtableRecord<F>[]; offset?: string };
-    out.push(...json.records);
-    offset = json.offset;
-  } while (offset);
-  return out;
-}
-
-// ── Caches courts en mémoire (TTL 60 s) ───────────────────────────────
-const TTL_MS = 60_000;
-interface Cache<T> { at: number; data: T }
-let cacheOffres: Cache<Offre[]> | null = null;
-let cacheMembres: Cache<Membre[]> | null = null;
-let cacheIntentions: Cache<Intention[]> | null = null;
-let cacheCanaux: Cache<Canal[]> | null = null;
-
-function fromCache<T>(c: Cache<T> | null): T | null {
-  return c && Date.now() - c.at < TTL_MS ? c.data : null;
-}
-
-// ── Offres ────────────────────────────────────────────────────────────
-function filterFormula(): string {
-  const clauses = STATUTS_PUBLIABLES.map((s) => `{Statut}="${s}"`);
-  return `OR(${clauses.join(',')})`;
-}
-
-export async function getOffresPubliables(): Promise<{ offres: Offre[]; source: 'airtable' | 'demo' }> {
-  if (!hasAirtable()) return { offres: OFFRES_FIXTURES, source: 'demo' };
-  const hit = fromCache(cacheOffres);
-  if (hit) return { offres: hit, source: 'airtable' };
-  try {
-    const c = config();
-    const recs = await fetchTable<Offre47Fields>(c.offres47Table, filterFormula());
-    const offres = recs.map((r) => mapOffre47(r.id, r.fields));
-    cacheOffres = { at: Date.now(), data: offres };
-    return { offres, source: 'airtable' };
-  } catch (err) {
-    console.error('[airtable] lecture offres échouée, repli:', err);
-    if (cacheOffres) return { offres: cacheOffres.data, source: 'airtable' };
-    return { offres: OFFRES_FIXTURES, source: 'demo' };
-  }
-}
-
-// ── Membres (annuaire) ────────────────────────────────────────────────
-export async function getMembresVisibles(): Promise<{ membres: Membre[]; source: 'airtable' | 'demo' }> {
-  if (!hasAirtable()) return { membres: MEMBRES_FIXTURES, source: 'demo' };
-  const hit = fromCache(cacheMembres);
-  if (hit) return { membres: hit, source: 'airtable' };
-  try {
-    const c = config();
-    const recs = await fetchTable<Membre47Fields>(c.membresTable, '{Fiche visible sur le site}=TRUE()');
-    const membres = recs
-      .map((r) => mapMembre(r.id, r.fields))
-      .sort((a, b) => a.nomComplet.localeCompare(b.nomComplet, 'fr'));
-    cacheMembres = { at: Date.now(), data: membres };
-    return { membres, source: 'airtable' };
-  } catch (err) {
-    console.error('[airtable] lecture membres échouée, repli:', err);
-    if (cacheMembres) return { membres: cacheMembres.data, source: 'airtable' };
-    return { membres: MEMBRES_FIXTURES, source: 'demo' };
-  }
-}
-
-// ── Gouvernance : intentions & canaux ─────────────────────────────────
-export interface Intention {
-  id: string;
-  objet: string;
-  porteur: string;
-  type: string;
-  date: string;
-  statut: string;
-  lienSlack: string | null;
-}
-interface IntentionFields {
-  Objet?: string; 'Porteur·se'?: string; Type?: string; Date?: string;
-  Statut?: string; 'Lien fil Slack'?: string; 'Visible sur le site'?: boolean;
-}
-
-export async function getIntentionsVisibles(): Promise<Intention[]> {
-  if (!hasAirtable()) return [];
-  const hit = fromCache(cacheIntentions);
-  if (hit) return hit;
-  try {
-    const c = config();
-    const recs = await fetchTable<IntentionFields>(c.intentionsTable, '{Visible sur le site}=TRUE()');
-    const data = recs
-      .map((r) => ({
-        id: r.id,
-        objet: r.fields.Objet?.trim() ?? '',
-        porteur: r.fields['Porteur·se']?.trim() ?? '',
-        type: r.fields.Type ?? '',
-        date: r.fields.Date ?? '',
-        statut: r.fields.Statut ?? '',
-        lienSlack: r.fields['Lien fil Slack']?.trim() || null,
-      }))
-      .filter((i) => i.objet)
-      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    cacheIntentions = { at: Date.now(), data };
-    return data;
-  } catch (err) {
-    console.error('[airtable] lecture intentions échouée:', err);
-    return fromCache(cacheIntentions) ?? [];
-  }
-}
-
-export interface Canal {
-  id: string;
-  nom: string;
-  porteur: string;
-  ligne: string;
-  url: string | null;
-  donnees: string;
-  statut: string;
-  contact: string | null;
-}
-interface CanalFields {
-  Nom?: string; Porteur?: string; 'Ligne éditoriale'?: string; 'URL du frontend'?: string;
-  'Données consommées'?: string; Statut?: string; Contact?: string; 'Visible sur le site'?: boolean;
-}
-
-export async function getCanauxVisibles(): Promise<Canal[]> {
-  if (!hasAirtable()) return [];
-  const hit = fromCache(cacheCanaux);
-  if (hit) return hit;
-  try {
-    const c = config();
-    const recs = await fetchTable<CanalFields>(c.canauxTable, '{Visible sur le site}=TRUE()');
-    const data = recs
-      .map((r) => ({
-        id: r.id,
-        nom: r.fields.Nom?.trim() ?? '',
-        porteur: r.fields.Porteur?.trim() ?? '',
-        ligne: r.fields['Ligne éditoriale']?.trim() ?? '',
-        url: r.fields['URL du frontend']?.trim() || null,
-        donnees: r.fields['Données consommées']?.trim() ?? '',
-        statut: r.fields.Statut ?? '',
-        contact: r.fields.Contact?.trim() || null,
-      }))
-      .filter((k) => k.nom);
-    cacheCanaux = { at: Date.now(), data };
-    return data;
-  } catch (err) {
-    console.error('[airtable] lecture canaux échouée:', err);
-    return fromCache(cacheCanaux) ?? [];
-  }
-}
-
-// ── Écritures ─────────────────────────────────────────────────────────
-
-async function createRecord(table: string, fields: Record<string, unknown>): Promise<string> {
-  const c = config();
-  const res = await fetch(`${API}/${c.base47}/${table}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${c.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fields, typecast: true }),
+// ── Airtable réel ─────────────────────────────────────────────────────
+async function appel<T>(chemin: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API}/${baseId()}/${chemin}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${env('AIRTABLE_TOKEN') ?? ''}`,
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+    },
   });
-  if (!res.ok) throw new Error(`Airtable create ${res.status}: ${await res.text()}`);
-  const json = (await res.json()) as { id: string };
-  return json.id;
+  if (!res.ok) {
+    const corps = await res.text().catch(() => '');
+    throw new Error(`Airtable ${res.status} ${init?.method ?? 'GET'} ${chemin.split('?')[0]} ${corps.slice(0, 300)}`);
+  }
+  return (await res.json()) as T;
 }
 
-async function patchRecord(table: string, id: string, fields: Record<string, unknown>): Promise<void> {
-  const c = config();
-  const res = await fetch(`${API}/${c.base47}/${table}/${id}`, {
-    method: 'PATCH',
-    headers: { Authorization: `Bearer ${c.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fields, typecast: true }),
-  });
-  if (!res.ok) throw new Error(`Airtable patch ${res.status}: ${await res.text()}`);
+// ── Mode démo : tables en mémoire ─────────────────────────────────────
+type Demo = Record<TableKey, Rec[]>;
+function demo(): Demo {
+  const g = globalThis as unknown as { __vivierDemo?: Demo };
+  if (!g.__vivierDemo) g.__vivierDemo = JSON.parse(JSON.stringify(DEMO)) as Demo;
+  return g.__vivierDemo;
+}
+const vide = (v: unknown) =>
+  v === null || v === undefined || v === '' || v === false || (Array.isArray(v) && v.length === 0);
+function poser(rec: Rec, fields: Record<string, unknown>): void {
+  for (const [k, v] of Object.entries(fields)) {
+    if (vide(v)) delete rec.fields[k];
+    else rec.fields[k] = v;
+  }
+  rec.fields['Dernière mise à jour'] = new Date().toISOString();
+}
+function idDemo(): string {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let s = 'recDemo';
+  for (let i = 0; i < 10; i++) s += abc[Math.floor(Math.random() * abc.length)];
+  return s;
+}
+const copie = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+// ── API commune ───────────────────────────────────────────────────────
+export interface Critere {
+  /** Formule Airtable (ignorée en démo). */
+  formule?: string;
+  /** Même critère en JavaScript : toujours appliqué, en démo comme en réel. */
+  filtre?: (r: Rec) => boolean;
 }
 
-function esc(v: string): string {
-  return v.replace(/"/g, '\\"');
-}
-
-async function findMembreByEmail(email: string): Promise<string | null> {
-  const c = config();
-  const url = new URL(`${API}/${c.base47}/${c.membresTable}`);
-  url.searchParams.set('filterByFormula', `LOWER({Email})="${esc(email.toLowerCase())}"`);
-  url.searchParams.set('maxRecords', '1');
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${c.token}` } });
-  if (!res.ok) throw new Error(`Airtable membres ${res.status}`);
-  const json = (await res.json()) as { records: { id: string }[] };
-  return json.records[0]?.id ?? null;
-}
-
-export interface MembreInput {
-  prenom: string;
-  nom: string;
-  email: string;
-  metier?: string;
-  reseaux?: string[];
-  causes?: string[];
-  postures?: string[];
-  /** nom de champ Airtable des sous-catégories → valeurs */
-  competences?: Record<string, string[]>;
-  categories?: string[];
-  pratiques?: string[];
-  raison?: string;
-  ingredients?: string;
-  references?: string;
-  ficheVisible?: boolean;
-  emailVisible?: boolean;
-  intentionFaite?: boolean;
-}
-
-/**
- * Upsert d'un membre par email : la fiche est créée si elle n'existe pas,
- * sinon les champs fournis (non vides) mettent à jour l'existante : le
- * formulaire sert aussi d'édition de sa propre fiche, sans compte.
- * Renvoie l'id du membre, ou null en mode démo (pas de token).
- */
-export async function upsertMembre(m: MembreInput): Promise<string | null> {
+export async function lister(t: TableKey, c: Critere = {}): Promise<Rec[]> {
+  let recs: Rec[];
   if (!hasAirtable()) {
-    console.info('[demo] upsertMembre', m.email);
-    return null;
+    recs = copie(demo()[t]);
+  } else {
+    recs = [];
+    let offset: string | undefined;
+    do {
+      const q = new URLSearchParams({ pageSize: '100' });
+      if (c.formule) q.set('filterByFormula', c.formule);
+      if (offset) q.set('offset', offset);
+      const json = await appel<{ records: Rec[]; offset?: string }>(`${tableId(t)}?${q}`);
+      recs.push(...json.records);
+      offset = json.offset;
+    } while (offset);
   }
-  const c = config();
-
-  const fields: Record<string, unknown> = {};
-  const setIf = (key: string, val: unknown) => {
-    if (val === undefined || val === null) return;
-    if (typeof val === 'string' && !val.trim()) return;
-    if (Array.isArray(val) && !val.length) return;
-    fields[key] = val;
-  };
-  setIf('Prénom', m.prenom);
-  setIf('Nom', m.nom);
-  setIf('Métier', m.metier);
-  setIf('Réseaux', m.reseaux);
-  setIf('Causes', m.causes);
-  setIf('Postures', m.postures);
-  setIf('Compétences — catégories', m.categories);
-  for (const [champ, valeurs] of Object.entries(m.competences ?? {})) {
-    setIf(champ, valeurs);
-  }
-  setIf('Pratiques & outils', m.pratiques);
-  setIf("Ma raison d'être", m.raison);
-  setIf('Mes ingrédients', m.ingredients);
-  setIf('Références phares', m.references);
-  if (m.ficheVisible !== undefined) fields['Fiche visible sur le site'] = m.ficheVisible;
-  if (m.emailVisible !== undefined) fields['Email visible'] = m.emailVisible;
-  if (m.intentionFaite) fields["Partage d'intention fait"] = true;
-
-  const existing = await findMembreByEmail(m.email);
-  if (existing) {
-    await patchRecord(c.membresTable, existing, fields);
-    cacheMembres = null;
-    return existing;
-  }
-
-  fields['Email'] = m.email;
-  fields['RGPD'] = true;
-  fields['RGPD — date'] = new Date().toISOString().slice(0, 10);
-  fields['Statut de validation'] = STATUT_MEMBRE_DEFAUT;
-  const id = await createRecord(c.membresTable, fields);
-  cacheMembres = null;
-  return id;
+  return c.filtre ? recs.filter(c.filtre) : recs;
 }
 
-/**
- * Crée une offre en PUBLICATION DIRECTE dans « Offres 47 » (gouvernance :
- * personne ne valide l'entrée au catalogue ; la modération se fait a
- * posteriori, notification Airtable à chaque dépôt). Renvoie l'id, ou null en démo.
- */
-export async function createOffrePubliee(fields: Record<string, unknown>): Promise<string | null> {
+export async function lire(t: TableKey, id: string): Promise<Rec | null> {
+  if (!estIdRec(id)) return null;
   if (!hasAirtable()) {
-    console.info('[demo] createOffrePubliee', fields['Titre']);
-    return null;
+    const r = demo()[t].find((x) => x.id === id);
+    return r ? copie(r) : null;
   }
-  const c = config();
-  const id = await createRecord(c.offres47Table, { ...fields, Statut: STATUT_PUBLIE });
-  cacheOffres = null;
-  return id;
+  try {
+    return await appel<Rec>(`${tableId(t)}/${id}`);
+  } catch (err) {
+    if (String(err).includes('Airtable 404')) return null;
+    throw err;
+  }
+}
+
+export async function lireParIds(t: TableKey, ids: string[]): Promise<Rec[]> {
+  const propres = [...new Set(ids.filter(estIdRec))];
+  if (!propres.length) return [];
+  const formule = `OR(${propres.map((i) => `RECORD_ID()="${i}"`).join(',')})`;
+  return lister(t, { formule, filtre: (r) => propres.includes(r.id) });
+}
+
+export async function creer(t: TableKey, fields: Record<string, unknown>): Promise<Rec> {
+  if (!hasAirtable()) {
+    const rec: Rec = { id: idDemo(), createdTime: new Date().toISOString(), fields: {} };
+    poser(rec, fields);
+    demo()[t].push(rec);
+    // Liens réciproques (Airtable les tient seul) : offre → fiche.
+    if (t === 'offres') {
+      const p = fields['Prestataire'];
+      const amiId = Array.isArray(p) ? p[0] : null;
+      const ami = demo().amis.find((a) => a.id === amiId);
+      if (ami) ami.fields['Offres'] = [...((ami.fields['Offres'] as string[]) ?? []), rec.id];
+    }
+    return copie(rec);
+  }
+  return appel<Rec>(tableId(t), { method: 'POST', body: JSON.stringify({ fields, typecast: true }) });
+}
+
+export async function modifier(t: TableKey, id: string, fields: Record<string, unknown>): Promise<Rec> {
+  if (!estIdRec(id)) throw new Error('identifiant invalide');
+  if (!hasAirtable()) {
+    const rec = demo()[t].find((x) => x.id === id);
+    if (!rec) throw new Error('enregistrement introuvable');
+    poser(rec, fields);
+    return copie(rec);
+  }
+  return appel<Rec>(`${tableId(t)}/${id}`, { method: 'PATCH', body: JSON.stringify({ fields, typecast: true }) });
 }

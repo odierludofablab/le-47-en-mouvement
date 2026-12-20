@@ -168,12 +168,6 @@ export const MAX_SOUS_TITRE = 300;
 export const MAX_DESCRIPTION = 3000;
 export const MAX_RAISON = 200;
 
-// ── Statuts ───────────────────────────────────────────────────────────
-/** Publication directe (gouvernance : pas de validation, cf. Corinne & Duc). */
-export const STATUT_PUBLIE = '✅ Validée';
-export const STATUTS_PUBLIABLES = ['⏸ En prod', '✅ Validée'];
-export const STATUT_MEMBRE_DEFAUT = 'À accueillir';
-
 // ── Couleur d'accent par personne (déterministe, pas de logo ni photo) ─
 function hashCode(s: string): number {
   let h = 0;

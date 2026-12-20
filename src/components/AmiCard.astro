@@ -1,11 +1,11 @@
 ---
-import type { Membre } from '../lib/membres';
-import { SLACK_CANAL_URL, SLACK_CANAL_NOM } from '../lib/theme';
+import type { Ami } from '../lib/amis';
+import Contact from './Contact.astro';
 
 export interface Props {
-  membre: Membre;
+  ami: Ami;
 }
-const { membre: m } = Astro.props;
+const { ami: m } = Astro.props;
 ---
 
 <article class="card membre" id={m.id} style={`--acc:${m.accent.fg};--accbg:${m.accent.bg}`}>
@@ -21,7 +21,7 @@ const { membre: m } = Astro.props;
 
   {m.ingredients.length > 0 && (
     <ul class="m-ingredients">
-      {m.ingredients.map((i) => <li>{i}</li>)}
+      {m.ingredients.slice(0, 3).map((i) => <li>{i}</li>)}
     </ul>
   )}
 
@@ -44,13 +44,11 @@ const { membre: m } = Astro.props;
     <p class="m-chips m-causes">{m.causes.map((c) => <span class="badge badge-outline">{c}</span>)}</p>
   )}
 
-  {m.references && <p class="m-refs">Références : {m.references}</p>}
+  {m.references && <p class="m-refs">Références&nbsp;: {m.references}</p>}
 
   <footer class="m-foot">
     {m.reseauxCourts.length > 0 && <span class="m-reseaux">{m.reseauxCourts.join(' · ')}</span>}
-    {m.email
-      ? <a class="btn btn-secondary" href={`mailto:${m.email}`}>Écrire à {m.prenom || m.nomComplet}</a>
-      : <a class="btn btn-ghost" href={SLACK_CANAL_URL} rel="noopener">Contacter via {SLACK_CANAL_NOM} →</a>}
+    <Contact prenom={m.prenom || m.nomComplet} email={m.email} />
   </footer>
 </article>
 

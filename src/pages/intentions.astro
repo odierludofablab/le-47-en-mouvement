@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getIntentionsVisibles } from '../lib/airtable';
+import { getIntentionsVisibles } from '../lib/donnees';
 import { SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
 
 export const prerender = false;
@@ -87,6 +87,7 @@ function dateFr(d: string): string {
                 {[i.porteur, i.type, dateFr(i.date)].filter(Boolean).join(' · ')}
                 {i.lienSlack && <> · <a href={i.lienSlack} rel="noopener">le fil Slack ↗</a></>}
               </p>
+              {i.notes && <p class="int-notes">{i.notes}</p>}
             </li>
           ))}
         </ul>
@@ -103,6 +104,7 @@ function dateFr(d: string): string {
   .intentions { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: grid; gap: var(--sp-4); }
   .intention { padding: var(--sp-4) var(--sp-6); }
   .int-head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: baseline; justify-content: space-between; }
+  .int-notes { margin: var(--sp-2) 0 0; font-size: 0.95rem; white-space: pre-line; }
   .int-meta { margin: var(--sp-2) 0 0; font-size: 0.88rem; color: var(--ink-soft); }
   .pill { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--bleu-nuit-06); color: var(--bleu-nuit-80); white-space: nowrap; }
   .pill.st-acte { background: rgba(61, 122, 79, 0.14); color: var(--vert-sapin); }
