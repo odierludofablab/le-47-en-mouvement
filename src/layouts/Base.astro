@@ -35,6 +35,15 @@ if (Astro.response.status === 200) compter(Astro, nomDePage(Astro.url.pathname),
 const ogImage = new URL(image, origine).href;
 const portes: Porte[] = avecPortes ? await getPortesVisibles() : [];
 const year = 2026;
+// Les quatre entrées de l'en-tête, avec la section courante marquée.
+const ici = Astro.url.pathname.replace(/^\/(en|vi|id)(?=\/|$)/, '') || '/';
+const dans = (...racines: string[]) => racines.some((r) => ici === r || ici.startsWith(r + '/'));
+const entrees = [
+  { href: '/amis', libelle: t('nav.amis'), actif: dans('/amis') },
+  { href: '/offres', libelle: t('nav.offres'), actif: dans('/offres') },
+  { href: '/portes', libelle: t('nav.portes'), actif: dans('/portes') },
+  { href: '/modifier', libelle: t('nav.maFiche'), actif: dans('/modifier', '/ma-fiche', '/mes-offres') },
+];
 ---
 
 <!doctype html>
@@ -75,28 +84,37 @@ const year = 2026;
           <span class="brand-dots" aria-hidden="true">
             <i style="background:hsl(16,42%,44%)"></i><i style="background:hsl(153,42%,38%)"></i><i style="background:hsl(290,42%,44%)"></i>
           </span>
-          <span>{SITE_NOM}<small>{t('site.baseline')}</small></span>
+          <span>{SITE_NOM}</span>
         </a>
         <nav class="nav" id="nav-principale" aria-label={t('nav.label')}>
-          <a href={L('/amis')} class="nav-link">{t('nav.amis')}</a>
-          <a href={L('/offres')} class="nav-link">{t('nav.offres')}</a>
-          <a href={L('/intentions')} class="nav-link">{t('nav.intentions')}</a>
-          <a href={L('/portes')} class="nav-link">{t('nav.portes')}</a>
-          <a href={L('/modifier')} class="nav-link">{t('nav.maFiche')}</a>
-          <ul class="langues" aria-label={t('langue.label')}>
-            {versions.map((v) => (
-              <li>
-                {v.code === locale
-                  ? <span aria-current="true" lang={v.code} title={v.nom}>{v.code.toUpperCase()}</span>
-                  : <a href={v.href + suite} hreflang={v.code} lang={v.code} title={v.nom}>{v.code.toUpperCase()}</a>}
-              </li>
+          <ul class="nav-liens">
+            {entrees.map((e) => (
+              <li><a href={L(e.href)} class="nav-link" aria-current={e.actif ? 'page' : undefined}>{e.libelle}</a></li>
             ))}
           </ul>
+          <a href={L('/commencer')} class="btn btn-primary nav-deposer">{t('nav.deposer')}</a>
+          <details class="langue">
+            <summary aria-label={t('langue.bouton', { nom: versions.find((v) => v.code === locale)?.nom ?? '' })}>
+              <span>{locale.toUpperCase()}</span><span class="langue-fleche" aria-hidden="true">▾</span>
+            </summary>
+            <ul class="langue-liste">
+              {versions.map((v) => (
+                <li>
+                  {v.code === locale
+                    ? <span aria-current="true" lang={v.code}>{v.nom}</span>
+                    : <a href={v.href + suite} hreflang={v.code} lang={v.code}>{v.nom}</a>}
+                </li>
+              ))}
+            </ul>
+          </details>
         </nav>
         <div class="header-actions">
           <a href={L('/commencer')} class="btn btn-primary">{t('nav.deposer')}</a>
-          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-principale">{t('nav.menu')}</button>
+          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-principale" data-ouvrir={t('nav.menu')} data-fermer={t('nav.fermer')}>
+            <span class="menu-ico" aria-hidden="true"></span><span class="menu-mot">{t('nav.menu')}</span>
+          </button>
         </div>
+        <div class="menu-voile" hidden></div>
       </div>
     </header>
 
@@ -112,7 +130,7 @@ const year = 2026;
             <p class="footer-phrase">{t('pied.phrase')}</p>
           </div>
           <div>
-            <h2>{t('pied.explorer')}</h2>
+            <p class="pied-titre">{t('pied.explorer')}</p>
             <ul>
               <li><a href={L('/amis')}>{t('nav.amis')}</a></li>
               <li><a href={L('/offres')}>{t('nav.offres')}</a></li>
@@ -121,7 +139,7 @@ const year = 2026;
             </ul>
           </div>
           <div>
-            <h2>{t('pied.commun')}</h2>
+            <p class="pied-titre">{t('pied.commun')}</p>
             <ul>
               <li><a href={L('/intentions')}>{t('pied.intentions')}</a></li>
               <li><a href={L('/portes')}>{t('pied.reprendre')}</a></li>
@@ -131,7 +149,7 @@ const year = 2026;
           </div>
           {portes.length > 0 && (
             <div>
-              <h2>{t('pied.portes')}</h2>
+              <p class="pied-titre">{t('pied.portes')}</p>
               <ul>
                 {portes.map((p) => (
                   <li>
@@ -143,7 +161,7 @@ const year = 2026;
             </div>
           )}
           <div>
-            <h2>{t('pied.autour')}</h2>
+            <p class="pied-titre">{t('pied.autour')}</p>
             <ul>
               <li>{LIEU}</li>
               <li><a href={OPENCOLLECTIVE} rel="noopener">Open Collective ↗</a></li>
@@ -164,20 +182,50 @@ const year = 2026;
     </footer>
     <script is:inline>
       (function () {
+        var entete = document.querySelector('.site-header');
+        function ombre() { entete.classList.toggle('defile', window.scrollY > 4); }
+        window.addEventListener('scroll', ombre, { passive: true }); ombre();
+
+        // Sélecteur de langue : se ferme à Échap et au clic dehors.
+        var langue = document.querySelector('.langue');
+        document.addEventListener('click', function (e) { if (langue.open && !langue.contains(e.target)) langue.open = false; });
+
         var btn = document.querySelector('.menu-btn');
         var nav = document.getElementById('nav-principale');
-        if (!btn || !nav) return;
+        var voile = document.querySelector('.menu-voile');
+        var mot = btn.querySelector('.menu-mot');
+        var etroit = window.matchMedia('(max-width: 1079px)');
+        function ouvert() { return btn.getAttribute('aria-expanded') === 'true'; }
         function ouvrir(oui) {
           nav.classList.toggle('ouvert', oui);
           btn.setAttribute('aria-expanded', oui ? 'true' : 'false');
+          mot.textContent = oui ? btn.dataset.fermer : btn.dataset.ouvrir;
+          voile.hidden = !oui;
+          document.body.classList.toggle('menu-ouvert', oui);
+          if (oui) { var premier = nav.querySelector('a'); if (premier) premier.focus(); }
         }
-        btn.addEventListener('click', function () { ouvrir(btn.getAttribute('aria-expanded') !== 'true'); });
+        btn.addEventListener('click', function () { ouvrir(!ouvert()); });
+        voile.addEventListener('click', function () { ouvrir(false); });
+        etroit.addEventListener('change', function () { if (!etroit.matches && ouvert()) ouvrir(false); });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { ouvrir(false); btn.focus(); }
-        });
-        document.addEventListener('click', function (e) {
-          if (btn.getAttribute('aria-expanded') !== 'true') return;
-          if (!nav.contains(e.target) && !btn.contains(e.target)) ouvrir(false);
+          if (e.key === 'Escape') {
+            if (langue.open) { langue.open = false; langue.querySelector('summary').focus(); return; }
+            if (ouvert()) { ouvrir(false); btn.focus(); }
+            return;
+          }
+          // Le focus reste dans le panneau tant qu'il est ouvert.
+          if (e.key !== 'Tab' || !ouvert()) return;
+          var cibles = [btn].concat(Array.prototype.filter.call(
+            nav.querySelectorAll('a, summary, button'),
+            function (el) {
+              var replie = el.tagName !== 'SUMMARY' && el.closest('details:not([open])');
+              return !replie && el.offsetParent !== null;
+            }
+          ));
+          var i = cibles.indexOf(document.activeElement);
+          var n = cibles.length;
+          e.preventDefault();
+          cibles[i === -1 ? 0 : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
         });
       })();
     </script>
@@ -191,6 +239,5 @@ const year = 2026;
   .brand-dots i:nth-child(3) { width: 7px; height: 7px; transform: translateY(3px); }
   .footer-nom { font-weight: 800; font-size: 1.05rem; color: #fff; margin: 0; }
   .footer-phrase { margin-top: var(--sp-4); max-width: 36ch; color: rgba(249, 247, 247, 0.8); }
-  .site-footer h2 { color: #fff; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.1em; }
   .footer-bottom { display: block; }
 </style>

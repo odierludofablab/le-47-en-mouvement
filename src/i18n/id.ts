@@ -42,7 +42,7 @@ export const id: Dico = {
   'fiche.references': 'Referensi utama', // à relire
   'fiche.references.ex': 'klien, lapangan, atau proyek yang berkesan', // à relire
   'fiche.sec.trouve': 'Agar mudah ditemukan', // à relire
-  'fiche.trouve.aide': 'Opsional. Penanda ini dipakai untuk filter di halaman “Teman-teman”.', // à relire
+  'fiche.trouve.aide': "Opsional. Penanda ini membantu teman-teman lain menemukan Anda. Anda bisa melengkapinya nanti lewat tautan Anda.", // à relire
   'fiche.reseaux': 'Jaringan', // à relire
   'fiche.causes': 'Kepedulian', // à relire
   'fiche.causes.aide': 'hal-hal yang menggerakkan Anda', // à relire
@@ -64,7 +64,6 @@ export const id: Dico = {
   'commencer.titre': 'Mulai', // à relire
   'commencer.desc': 'Buat profil Anda di Le Vivier du 47 dalam dua menit, tanpa akun dan tanpa kata sandi.', // à relire
   'commencer.surtitre': 'Le Vivier du 47 · mulai', // à relire
-  'commencer.intro': 'Profil Anda dulu, dua menit dan tanpa akun: email Anda sudah cukup. Anda akan menerima tautan pribadi untuk kembali ke profil. Setelah itu, penawaran Anda, lima menit untuk setiap penawaran: semuanya langsung tampil, persis seperti yang Anda tulis.', // à relire
   'commencer.intention.html': '<b>Sebelum mulai: berbagi niat.</b> Umumkan apa yang akan Anda pasang di <a href="{url}" rel="noopener">{canal}</a>. Begitulah cara kami biasa memutuskan bersama: setiap orang boleh bertanya, mengusulkan perbaikan, atau menyampaikan keberatan. <a href="{invite}" rel="noopener">Belum ada di Slack? Mari bergabung</a>.', // à relire
   'commencer.deja.html': 'Sudah punya profil? <a href="{url}">Minta tautan pribadi Anda</a>.', // à relire
 
@@ -72,7 +71,6 @@ export const id: Dico = {
   'modifier.titre': 'Menemukan kembali profil saya', // à relire
   'modifier.desc': 'Terima lewat email tautan pribadi yang membuka profil dan penawaran Anda.', // à relire
   'modifier.surtitre': 'Le Vivier du 47 · tautan pribadi saya', // à relire
-  'modifier.intro': 'Sudah punya profil? Tulis email Anda: kami kirimkan kembali tautan pribadi Anda. Tautan itu membuka profil dan penawaran Anda, untuk melengkapi, menambah, atau menariknya.', // à relire
   'modifier.email': 'Email Anda', // à relire
   'modifier.bouton': 'Kirim tautan saya', // à relire
   'modifier.envoye': 'Jika ada profil dengan alamat ini, sebuah tautan baru saja dikirim. Periksa juga folder spam.', // à relire
@@ -168,12 +166,11 @@ export const id: Dico = {
 
   // ── En-tête et pied de page ──
   'site.desc': 'Le Vivier du 47 menghimpun penawaran dan layanan teman-teman 47, yang ditulis oleh orangnya sendiri.', // à relire
-  'site.baseline': 'penawaran dan layanan teman-teman 47', // à relire
   'nav.contenu': 'Langsung ke konten', // à relire
   'nav.accueil': 'beranda', // à relire
   'nav.label': 'Navigasi utama', // à relire
   'nav.amis': 'Teman-teman', // à relire
-  'nav.offres': 'Penawaran dan layanan', // à relire
+  'nav.offres': "Penawaran", // à relire
   'nav.intentions': 'Niat', // à relire
   'nav.portes': 'Menampilkan penawaran', // à relire
   'nav.maFiche': 'Profil saya', // à relire
@@ -233,7 +230,6 @@ export const id: Dico = {
   'amis.desc': 'Teman-teman 47: keahlian mereka, kepedulian mereka, cara mereka mendampingi.', // à relire
   'amis.surtitre': 'Le Vivier du 47 · teman-teman', // à relire
   'amis.h1': 'Teman-teman 47', // à relire
-  'amis.intro': 'Kita masuk ke Le Vivier lewat orang-orangnya. Setiap profil ditulis dan diperbarui oleh orangnya sendiri, dan hanya tampil di sini dengan persetujuannya.', // à relire
   'amis.chercher.ex': 'Nama, profesi, keahlian…', // à relire
   'amis.compte.une.html': '<b>{n}</b> profil', // à relire
   'amis.compte.plusieurs.html': '<b>{n}</b> profil', // à relire
@@ -244,7 +240,6 @@ export const id: Dico = {
   'offres.desc': 'Penawaran dan layanan teman-teman 47, persis seperti saat dipasang.', // à relire
   'offres.surtitre': 'Le Vivier du 47', // à relire
   'offres.h1': 'Penawaran dan layanan', // à relire
-  'offres.intro': 'Semua penawaran yang dipasang dapat dilihat, menurut urutan abjad. Setiap penawaran menyebutkan jenis tarifnya; jumlahnya dibicarakan langsung antarorang.', // à relire
   'offres.chercher.ex': 'Kata kunci, nama depan, nama belakang…', // à relire
   'offres.compte.une.html': '<b>{n}</b> penawaran', // à relire
   'offres.compte.plusieurs.html': '<b>{n}</b> penawaran', // à relire
@@ -303,31 +298,7 @@ export const id: Dico = {
   // ── Accueil ──
   'accueil.surtitre': 'Le Vivier du 47 · alat kerja di antara kita', // à relire
   'accueil.h1.html': 'Le Vivier<br /><span class="hl">du 47</span>', // à relire
-  'accueil.lead.html': 'Le Vivier menghimpun penawaran dan layanan teman-teman 47, untuk <b>saling mengenal lebih baik</b> dan membuat proyek bersama.', // à relire
-  'accueil.txt1': 'Setiap orang memasang penawarannya atas namanya sendiri, dan memperbaruinya kapan pun ia mau.', // à relire
-  'accueil.txt2': 'Setiap orang dapat melihatnya untuk menemukan keahlian, mengajak bekerja sama, atau menyusun penawaran bersama.', // à relire
   'accueil.cta.amis': 'Berkenalan dengan teman-teman', // à relire
-  'accueil.cta.offres': 'Lihat penawaran →', // à relire
-  'accueil.mode.surtitre': 'Cara pakai', // à relire
-  'accueil.mode.h2': 'Dua cara memakai Le Vivier', // à relire
-  'accueil.partager.h3': '🫧 Anda punya penawaran untuk dibagikan', // à relire
-  'accueil.partager.1.html': '<b>① Mulai</b>: <a href="{commencer}">profil Anda dalam 2 menit, tanpa akun</a>.', // à relire
-  'accueil.partager.2.html': '<b>② Pasang penawaran Anda</b>, 5 menit untuk setiap penawaran. Penawaran langsung tayang, persis seperti yang Anda tulis.', // à relire
-  'accueil.partager.3.html': '<b>③ Kembali kapan saja</b>: <a href="{modifier}">tautan pribadi Anda</a> membuka profil Anda.', // à relire
-  'accueil.partager.gain.html': '<b>Manfaatnya bagi Anda:</b> teman-teman 47 yang lain mengetahui apa yang Anda kuasai dan dapat mengajak Anda dalam proyek. Salah satu dari mereka, atau sebuah kolektif, juga dapat mengusulkan untuk menampilkan penawaran Anda di situsnya: hal itu selalu diputuskan bersama Anda.', // à relire
-  'accueil.chercher.h3': '🌊 Anda mencari keahlian atau sedang menyusun proyek', // à relire
-  'accueil.chercher.1.html': '<b>① Jelajahi</b> <a href="{amis}">profil teman-teman</a> (filter menurut keahlian, peran, kepedulian) atau <a href="{offres}">penawaran dan layanan</a>.', // à relire
-  'accueil.chercher.2.html': '<b>② Hubungi langsung</b>: setiap profil mencantumkan cara menghubunginya. Anda menulis langsung kepada orangnya.', // à relire
-  'accueil.chercher.3.html': '<b>③ Susun proyek bersama</b>: kumpulkan penawaran yang saling melengkapi dan tawarkan bersama, dibawa oleh organisasi salah satu dari Anda. Anda juga dapat menampilkan penawaran tertentu di situs Anda sendiri berkat <a href="{portes}">umpan data</a>: bagikan dulu niat Anda di <a href="{slack}" rel="noopener">{canal}</a>, lalu sepakati dengan orang-orang yang bersangkutan.', // à relire
-  'accueil.chercher.gain.html': '<b>Manfaatnya bagi Anda:</b> akses cepat ke keahlian teman-teman 47, yang ditulis oleh orangnya sendiri.', // à relire
-  'accueil.pilier1.h2': 'Setiap orang bebas menerbitkan', // à relire
-  'accueil.pilier1.html': 'Penawaran yang dipasang langsung tampil. Jika perlu, moderasi dilakukan setelah terbit, dan setiap orang dapat menarik profilnya kapan pun ia mau. <a href="{intentions}">Tata kelola kami →</a>', // à relire
-  'accueil.pilier2.h2': 'Penawaran yang mirip, sudut pandang yang berbeda', // à relire
-  'accueil.pilier2.html': 'Beberapa orang bisa menawarkan hal yang mirip. Setiap profil menampilkan tujuan dan cara kerja khas orangnya, sehingga lebih mudah memilih. <a href="{amis}">Berkenalan dengan mereka →</a>', // à relire
-  'accueil.pilier3.h2': 'Menampilkan penawaran di situs sendiri', // à relire
-  'accueil.pilier3.html': 'Le Vivier menghimpun penawaran tanpa memeringkatnya. Sebuah umpan data memungkinkan siapa pun yang mau untuk menampilkan penawaran tertentu di situsnya sendiri. Setiap penayangan dimulai dengan berbagi niat dan dilakukan dengan persetujuan orang-orang yang bersangkutan. <a href="{portes}">Caranya →</a>', // à relire
-  'accueil.slack.h2': 'Belum ada di Slack kami?', // à relire
-  'accueil.slack.txt': 'Berbagi niat dilakukan di kanal {canal}. Jika Anda belum ada di sana, mari bergabung di sini.', // à relire
   'accueil.slack.bouton': 'Bergabung di Slack ↗', // à relire
   // ── Langues du site ──
   'langue.label': 'Bahasa situs', // à relire
@@ -351,7 +322,6 @@ export const id: Dico = {
   'intentions.desc': 'Berbagi niat: cara memasang penawaran di Le Vivier, cara menampilkannya di situs lain, cara menarik diri.', // à relire
   'intentions.surtitre': 'Tata kelola · berbagi niat', // à relire
   'intentions.h1': 'Berbagi niat', // à relire
-  'intentions.lead.html': 'Di Le Vivier, setiap orang bebas menerbitkan. Hal yang menyangkut kelompok melewati <b>berbagi niat</b>, di kanal <a href="{slack}" rel="noopener">{canal}</a>. Begitulah cara kami biasa memutuskan bersama: setiap orang boleh bertanya, mengusulkan perbaikan, atau menyampaikan keberatan.', // à relire
   'intentions.deposer.h2': 'Memasang penawaran', // à relire
   'intentions.deposer.txt': 'Penawaran Anda langsung tampil di Le Vivier, persis seperti yang Anda tulis. Anda dapat mengumumkan kedatangan Anda di kanal: teman-teman 47 yang lain akan tahu bahwa Anda sudah hadir.', // à relire
   'intentions.reprendre.h2': 'Menampilkan penawaran di situs sendiri', // à relire
@@ -369,7 +339,6 @@ export const id: Dico = {
   'portes.desc': 'Pintu-pintu masuk Le Vivier: cara menampilkan penawaran tertentu di situs sendiri, dengan persetujuan orangnya.', // à relire
   'portes.surtitre': 'Le Vivier du 47 · pintu masuk', // à relire
   'portes.h1': 'Menampilkan penawaran di situs sendiri', // à relire
-  'portes.intro': 'Le Vivier menghimpun penawaran tanpa memeringkatnya. Sebuah kolektif, organisasi, atau seseorang dapat menampilkan penawaran tertentu di situsnya sendiri, dengan pilihan dan cara penyajiannya sendiri. Setiap situs itu menjadi pintu masuk menuju Le Vivier.', // à relire
   'portes.exemple': 'Misalnya, sebuah kolektif yang ingin bekerja dengan tiga orang membagikan niatnya untuk menampilkan penawaran mereka di situsnya, lalu menyepakatinya dengan mereka.', // à relire
   'portes.regle.html': '<b>Setiap penayangan diputuskan bersama orangnya.</b> Penayangan dimulai dengan <a href="{intentions}">berbagi niat</a> di {canal}, lalu dilakukan dengan persetujuan setiap orang yang penawarannya ditampilkan.', // à relire
   'portes.liste.h2': 'Pintu masuk', // à relire
@@ -397,4 +366,54 @@ export const id: Dico = {
   'email.relecture.corps1': 'Terima kasih sudah bersedia memeriksa terjemahan Le Vivier du 47. Berikut dokumen yang perlu diperiksa:', // à relire
   'email.relecture.corps2': 'Jika dokumen belum bisa dibuka, kami akan segera memberi akses untuk alamat e-mail ini.', // à relire
   'email.relecture.sansDoc': 'Terima kasih sudah bersedia memeriksa terjemahan Le Vivier du 47. Kami akan segera mengirim dokumen yang perlu diperiksa ke alamat e-mail ini.', // à relire
+
+  // ── v5 · lot 7 ──
+  'nav.fermer': "Tutup", // à relire
+  'langue.bouton': "Ganti bahasa (bahasa saat ini: {nom})", // à relire
+  'commun.enSavoirPlus': "Selengkapnya", // à relire
+  'carte.plusLabel': "dan {n} lainnya", // à relire
+  'accueil.lead': "Penawaran dan layanan teman-teman 47, ditulis oleh mereka sendiri, untuk saling mengenal dan membangun proyek bersama.", // à relire
+  'accueil.chiffres.label': "Le Vivier du 47 dalam angka", // à relire
+  'accueil.chiffre.ami': "teman", // à relire
+  'accueil.chiffre.amis': "teman", // à relire
+  'accueil.chiffre.offre': "penawaran", // à relire
+  'accueil.chiffre.offres': "penawaran", // à relire
+  'accueil.chiffre.lieu': "tempat", // à relire
+  'accueil.chiffre.lieux': "tempat", // à relire
+  'accueil.chiffre.bientot': "segera", // à relire
+  'accueil.derniers.h2': "Yang baru bergabung", // à relire
+  'accueil.derniers.tous': "Semua teman", // à relire
+  'accueil.derniers.aucun': "Profil pertama segera hadir.", // à relire
+  'accueil.comment.h2': "Cara kerjanya", // à relire
+  'accueil.etape1.titre': "Profil Anda", // à relire
+  'accueil.etape1.txt': "Dua menit, tanpa akun. Cukup e-mail Anda.", // à relire
+  'accueil.etape2.titre': "Penawaran Anda", // à relire
+  'accueil.etape2.txt': "Lima menit per penawaran. Langsung tayang, persis seperti yang Anda tulis.", // à relire
+  'accueil.etape3.titre': "Tautan Anda", // à relire
+  'accueil.etape3.txt': "Tautan pribadi, dikirim lewat e-mail, untuk kembali kapan saja.", // à relire
+  'accueil.chercher.bouton': "Sedang mencari keahlian?", // à relire
+  'accueil.chercher.e1': "Jelajahi profil dan penawaran", // à relire
+  'accueil.chercher.e2': "Tulis langsung kepada orangnya", // à relire
+  'accueil.chercher.e3': "Bangun proyek bersama, atau tampilkan penawaran di situs Anda", // à relire
+  'accueil.gouv.txt': "Setiap orang bebas memasang. Keputusan bersama melalui berbagi niat di Slack.", // à relire
+  'accueil.gouv.lien': "Cara kami memutuskan →", // à relire
+  'amis.lead': "Setiap profil ditulis dan diperbarui oleh orangnya sendiri, dan hanya tampil dengan persetujuannya.", // à relire
+  'amis.detail': "Kita masuk ke Le Vivier lewat orang-orangnya: penawaran mereka ada di profilnya.", // à relire
+  'offres.lead': "Semua penawaran yang dipasang, menurut abjad. Besaran biaya dibicarakan langsung antarorang.", // à relire
+  'offres.detail': "Setiap penawaran menyebutkan jenis tarifnya.", // à relire
+  'portes.lead': "Sebuah kolektif atau seseorang dapat menampilkan sebagian penawaran Le Vivier di situsnya sendiri, dengan persetujuan setiap orang.", // à relire
+  'portes.detail': "Le Vivier menghimpun penawaran tanpa memeringkatnya. Setiap situs yang menampilkannya, dengan pilihan dan penyajiannya sendiri, adalah pintu masuk ke Le Vivier.", // à relire
+  'intentions.lead': "Setiap orang bebas memasang; hal yang mengikat kelompok melalui berbagi niat di Slack.", // à relire
+  'intentions.detail.html': "Berbagi niat dilakukan di kanal <a href=\"{slack}\" rel=\"noopener\">{canal}</a>. Inilah cara kami biasa memutuskan bersama: siapa pun bisa bertanya, mengusulkan perbaikan, atau menyampaikan keberatan.", // à relire
+  'coulisses.lead': "Bagaimana Le Vivier hidup: siapa yang mengurusnya, berapa profil dan penawaran, siapa yang membacanya, sejauh mana terjemahannya.", // à relire
+  'coulisses.detail': "Le Vivier adalah alat kerja di antara kita. Tidak ada data pribadi di halaman ini.", // à relire
+  'coulisses.portes.vide': "Pintu-pintu akan terisi setelah teman-teman memilih pintunya.", // à relire
+  'commencer.lead': "Profil Anda dulu, dua menit dan tanpa akun. Lalu penawaran Anda, lima menit per penawaran.", // à relire
+  'commencer.detail': "Cukup e-mail Anda: Anda akan menerima tautan pribadi untuk kembali. Penawaran Anda langsung tampil, persis seperti yang Anda tulis.", // à relire
+  'modifier.lead.html': "Masukkan e-mail Anda: kami kirim ulang tautan pribadi Anda, atau <a href=\"{url}\">buat profil Anda</a> jika belum punya.", // à relire
+  'modifier.detail': "Tautan ini membuka profil dan penawaran Anda, untuk melengkapi, menambah, atau menariknya.", // à relire
+  'etapes.label': "Langkah-langkah", // à relire
+  'etapes.1': "Profil saya", // à relire
+  'etapes.2': "Penawaran pertama saya", // à relire
+  'etapes.3': "Tautan saya", // à relire
 };

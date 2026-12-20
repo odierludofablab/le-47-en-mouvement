@@ -1,7 +1,8 @@
-# HANDOFF · Le Vivier du 47, version 4
+# HANDOFF · Le Vivier du 47, versions 4 et 5
 
-Journal de la v4, tenu lot par lot (brief : `BRIEF_ClaudeCode_Vivier_v4.md`).
-Ordre : 1 → 2 → 4 → 3 → 5 → 6. Un commit par lot, build vérifié à chaque fois.
+Journal tenu lot par lot. v4 : lots 1 à 6 (brief `BRIEF_ClaudeCode_Vivier_v4.md`, ordre
+1 → 2 → 4 → 3 → 5 → 6). v5 : lots 7 et 8 (brief `BRIEF_ClaudeCode_Vivier_v5_lots7-8.md`).
+Un commit par lot, build vérifié à chaque fois.
 Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 
 - Site : https://le-vivier-47.netlify.app
@@ -18,6 +19,8 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 | 3 | Pages par personne et par offre, cartes, filtres, photo, portes | fait |
 | 5 | Quatre langues | fait |
 | 6 | Compteurs, « Les coulisses », export | fait |
+| 7 | v5 · Lisibilité, accueil, menus, en-têtes de sécurité | fait |
+| 8 | v5 · La carte des amis | à faire |
 
 ## Lot 1 : urgences (20/12/2026)
 
@@ -379,6 +382,76 @@ Non vérifié (impossible en local) : Netlify Blobs sur le site déployé (compt
 secours), l'écriture dans la vraie table Relecteurs, l'envoi Brevo, la version en ligne
 (`COMMIT_REF`) affichée dans « La santé de l'outil ».
 
+## Lot 7 : lisibilité, accueil, menus (v5, 20/12/2026)
+
+Fait :
+- **Typographie** (`global.css`) : quatre niveaux. Titre d'entrée (H1 de l'accueil, classe
+  `.titre-entree`), titres de section (H2, et H1 des pages intérieures), accroche `.lead`
+  (1.25rem, graisse 400, bleu nuit plein), corps à 17 px et 1.6 d'interligne, colonnes de
+  texte à 68 caractères. Graisse 300 seulement sur `.citation` et l'exergue des fiches. Petits
+  textes à 14 px au moins (étiquettes, aides, pastilles, pied de page), surtitre à 13 px.
+  Anneau de focus de 3 px décalé de 3 px. Liens cobalt sans soulignement au repos.
+- **Accueil** (`index.astro`) : bandeau en deux colonnes (le banc reste à droite jusqu'au lot 8),
+  accroche d'une phrase, deux boutons ; trois tuiles vivantes (amis, offres, lieux) lues par
+  `getVivier()` ; « Les derniers arrivés » (3 fiches, 4 au-delà de 1 200 px) avec `AmiCard`
+  en version `compact` ; « Comment ça marche » en trois étapes et un volet « Vous cherchez
+  plutôt une compétence ? » ; une ligne de gouvernance. Les deux parcours, les trois piliers
+  et le bloc Slack sont retirés ; leurs clés aussi (aucune autre page ne les lisait).
+  Mesuré en démo : 150 mots dans la page hors pied de page, avec 2 fiches affichées
+  (environ 175 avec 3).
+- **Pages intérieures** : H1, accroche d'une phrase (`*.lead`), puis le détail en corps de texte
+  (`*.detail`) ; sur `/portes`, le détail est dans un volet « En savoir plus ». `/modifier` :
+  l'accroche propose « ou créez la vôtre » avec le lien vers `/commencer`.
+- **En-tête** : quatre entrées (Les amis, Les offres, Reprendre des offres, Ma fiche) et le
+  bouton « Déposer mes offres » ; « Les intentions » ne reste que dans le pied de page. Section
+  courante soulignée en sapin (`aria-current="page"`). La petite ligne sous le nom du site est
+  retirée. Sélecteur de langue : un bouton `FR ▾` (un `<details>`) qui ouvre les quatre
+  langues en toutes lettres, `lang` et `hreflang` sur chaque entrée, fermeture à Échap et au
+  clic dehors. Ombre légère au défilement.
+- **Panneau mobile** : bouton « Menu » à trois traits, « Fermer » une fois ouvert ; panneau
+  plein hauteur depuis la droite, fond ivoire, entrées de 56 px, « Déposer mes offres » puis
+  le sélecteur de langue en bas ; défilement de la page bloqué, focus piégé dans le panneau
+  (bouton compris), Échap ferme et rend le focus au bouton, un voile derrière ferme au clic.
+- **Pied de page** : titres en `<p class="pied-titre">`, liens de 44 px de haut.
+- **`/commencer`** : barre d'étapes `1 · Ma fiche → 2 · Ma première offre → 3 · Mon lien`
+  (composant `Etapes.astro`), aussi sur `/mes-offres/nouvelle?bienvenue=1` (étape 2) et sur
+  `/ma-fiche?ok=offre` quand c'est la première offre (étape 3). Le volet « Pour être trouvé »
+  est replié, son texte d'aide visible sur le titre ; les postures et les références y
+  descendent. Restent ouverts : 9 champs (prénom, nom, e-mail, métier, langues, lieux, photo,
+  raison d'être, ingrédients) et les cases.
+- **Cartes de fiche** : 4 postures au plus puis `+N` (3 sur l'accueil).
+- **Les coulisses** : le tableau « Par porte d'entrée » laisse place à « Les portes se
+  rempliront quand les amis auront choisi la leur. » tant que tout est à 0.
+- **`netlify.toml`** : `Content-Security-Policy` (telle que le brief la donne),
+  `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`.
+- Textes nouveaux dans les quatre dictionnaires (48 clés), vi et id marqués `// à relire`.
+
+Vérifié en local (mode démo) : les pages répondent 200 dans les quatre langues ; panneau
+mobile au clavier (Tab et Maj+Tab tournent dans le panneau, Échap ferme le sélecteur puis le
+panneau, défilement bloqué puis rendu) ; sélecteur de langue ouvert au clavier ; 375 px sans
+défilement horizontal ; dépôt complet en démo (fiche → étape 2 → offre → étape 3) ; CSP testée
+avec un relais local qui ajoute les en-têtes de `netlify.toml` : polices Google, photos et
+styles chargés, aucune violation (un script externe de test est bien bloqué) ;
+`npm run build` passe.
+
+Décisions prises :
+- **Seuil du panneau mobile à 1 080 px**, pas 900 : avec les libellés indonésiens, l'en-tête
+  complet demande environ 1 030 px (vietnamien 990, français 910, anglais 820). En dessous de
+  1 080 px, le panneau prend le relais dans toutes les langues.
+- **Liens dans le texte** : sans soulignement au repos comme demandé, mais en graisse 600, pour
+  qu'ils se distinguent du corps autrement que par la couleur (accessibilité).
+- **Tuile « lieux »** : elle mène à `/amis` (le filtre des lieux s'appelle `ou` et se choisit
+  dans le volet des filtres). Elle compte toutes les valeurs distinctes de « Où j'interviens »,
+  « À distance » et « Autre » compris.
+- **Volet « Pour être trouvé » en modification** (`/ma-fiche`) : il s'ouvre si la fiche y a
+  déjà quelque chose, pour ne pas cacher des choix existants. À la création, il est replié.
+- **Étape 3** : affichée sur la confirmation de la première offre seulement (une seule offre
+  dans la fiche), pas aux offres suivantes.
+
+Non vérifié (impossible en local) : les en-têtes servis par Netlify sur le site déployé, les
+photos servies depuis Airtable sous la CSP en ligne, le test de dépôt complet sur la vraie
+base (fiche jetable à créer puis supprimer après la mise en ligne, voir le brief).
+
 ## Actions manuelles (Ludo)
 
 Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
@@ -410,3 +483,8 @@ Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
     v4 dans `src/content/journal.md` si besoin ; mesurer Lighthouse sur le site déployé.
 13. **Référencement** : les pages portent `noindex, nofollow`. À retirer dans
     `src/layouts/Base.astro` le jour où le Vivier doit être trouvé par les moteurs de recherche.
+
+À faire **après la mise en ligne du lot 7** (brief v5) :
+14. Pousser, puis vérifier dans la console du navigateur sur le site en ligne qu'aucune
+    ressource n'est bloquée par la CSP. Test de dépôt complet avec une fiche jetable
+    (Corinne et Valérie prévenues), puis suppression de la fiche.

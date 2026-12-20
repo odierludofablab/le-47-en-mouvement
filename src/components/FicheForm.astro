@@ -25,8 +25,9 @@ const { ami, portes, locale, action } = Astro.props;
 const t = useT(locale);
 const edition = Boolean(ami);
 const sousCochees = new Set((ami?.competences ?? []).flatMap((c) => c.sous));
+// Le volet « Pour être trouvé » est replié ; il s'ouvre en modification s'il contient déjà quelque chose.
 const trouveOuvert = Boolean(
-  ami && (ami.reseaux.length || ami.causes.length || ami.categories.length || ami.pratiques.length || ami.portesIds.length),
+  ami && (ami.postures.length || ami.references || ami.reseaux.length || ami.causes.length || ami.categories.length || ami.pratiques.length || ami.portesIds.length),
 );
 ---
 
@@ -106,22 +107,16 @@ const trouveOuvert = Boolean(
     <p class="hint" id="ingredients-aide">{t('fiche.ingredients.aide')}</p>
     <textarea id="ingredients" name="ingredients" maxlength={MAX_INGREDIENTS} rows="4" aria-describedby="ingredients-aide" placeholder={t('fiche.ingredients.ex')}>{ami?.ingredients.join('\n')}</textarea>
   </div>
-  <fieldset class="field">
-    <legend>{t('fiche.postures')} <span class="muted">({t('fiche.postures.aide')})</span></legend>
-    <div class="choices">
-      {POSTURES.map((p) => (
-        <label class="filter-chip"><input type="checkbox" name="postures" value={p} checked={ami?.postures.includes(p)} /><span>{tl(p, locale)}</span></label>
-      ))}
-    </div>
-  </fieldset>
-  <div class="field">
-    <label for="references">{t('fiche.references')} <span class="muted">({t('commun.facultatif')})</span></label>
-    <input type="text" id="references" name="references" maxlength={MAX_REFERENCES} placeholder={t('fiche.references.ex')} value={ami?.references} />
-  </div>
-
   <details class="volet" open={trouveOuvert}>
-    <summary><span class="form-sec">{t('fiche.sec.trouve')}</span></summary>
-    <p class="hint">{t('fiche.trouve.aide')}</p>
+    <summary><span class="form-sec">{t('fiche.sec.trouve')}</span><span class="hint volet-aide">{t('fiche.trouve.aide')}</span></summary>
+    <fieldset class="field">
+      <legend>{t('fiche.postures')} <span class="muted">({t('fiche.postures.aide')})</span></legend>
+      <div class="choices">
+        {POSTURES.map((p) => (
+          <label class="filter-chip"><input type="checkbox" name="postures" value={p} checked={ami?.postures.includes(p)} /><span>{tl(p, locale)}</span></label>
+        ))}
+      </div>
+    </fieldset>
     <fieldset class="field">
       <legend>{t('fiche.categories')} <span class="muted">({t('fiche.categories.aide')})</span></legend>
       <div class="choices">
@@ -183,6 +178,10 @@ const trouveOuvert = Boolean(
         </div>
       </fieldset>
     )}
+    <div class="field">
+      <label for="references">{t('fiche.references')} <span class="muted">({t('commun.facultatif')})</span></label>
+      <input type="text" id="references" name="references" maxlength={MAX_REFERENCES} placeholder={t('fiche.references.ex')} value={ami?.references} />
+    </div>
   </details>
 
   <h2 class="form-sec">{t('fiche.sec.affichage')}</h2>

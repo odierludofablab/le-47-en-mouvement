@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NOM, SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
+import AmiCard from '../components/AmiCard.astro';
 import EncartOfficience from '../components/EncartOfficience.astro';
-import { useT, localeDe, chemin } from '../i18n';
+import { SITE_NOM, SLACK_INVITE_URL } from '../lib/theme';
+import { getVivier } from '../lib/donnees';
+import { useT, localeDe, chemin, type Cle } from '../i18n';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300');
@@ -10,46 +12,56 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300');
 const locale = localeDe(Astro);
 const t = useT(locale);
 const L = (p: string) => chemin(p, locale);
-// Adresses et noms glissés dans les textes du dictionnaire.
-const liens = {
-  commencer: L('/commencer'), modifier: L('/modifier'), amis: L('/amis'), offres: L('/offres'),
-  portes: L('/portes'), intentions: L('/intentions'), slack: SLACK_CANAL_URL, canal: SLACK_CANAL_NOM,
-};
 
-// Le banc : une nuée de points colorés, un par « personne ». Purement décoratif.
-const banc = Array.from({ length: 16 }, (_, i) => {
-  const hue = (i * 137) % 360;
-  return {
-    hue,
-    size: 10 + ((i * 7) % 18),
-    x: 6 + ((i * 53) % 88),
-    y: 8 + ((i * 37) % 80),
-    dur: 6 + (i % 5),
-    delay: -(i % 7),
-  };
-});
+// Trois chiffres vivants : les mêmes lectures que Les coulisses (cache de 60 s).
+const { amis, offres } = await getVivier();
+const nbLieux = new Set(amis.flatMap((a) => a.lieux)).size;
+const chiffres: { n: number; un: Cle; plusieurs: Cle; href: string }[] = [
+  { n: amis.length, un: 'accueil.chiffre.ami', plusieurs: 'accueil.chiffre.amis', href: '/amis' },
+  { n: offres.length, un: 'accueil.chiffre.offre', plusieurs: 'accueil.chiffre.offres', href: '/offres' },
+  { n: nbLieux, un: 'accueil.chiffre.lieu', plusieurs: 'accueil.chiffre.lieux', href: '/amis' },
+];
+const nombre = (n: number) => n.toLocaleString(locale === 'fr' ? 'fr-FR' : locale);
+
+// Les derniers arrivés : les fiches affichées les plus récemment mises à jour.
+const derniers = [...amis]
+  .sort((a, b) => (b.maj ?? '').localeCompare(a.maj ?? '') || a.nomComplet.localeCompare(b.nomComplet, 'fr'))
+  .slice(0, 4);
+
+const etapes: [Cle, Cle][] = [
+  ['accueil.etape1.titre', 'accueil.etape1.txt'],
+  ['accueil.etape2.titre', 'accueil.etape2.txt'],
+  ['accueil.etape3.titre', 'accueil.etape3.txt'],
+];
+
+// Le banc : une nuée de points colorés, un par « personne ». Purement décoratif (remplacé au lot 8).
+const banc = Array.from({ length: 16 }, (_, i) => ({
+  hue: (i * 137) % 360,
+  size: 10 + ((i * 7) % 18),
+  x: 6 + ((i * 53) % 88),
+  y: 8 + ((i * 37) % 80),
+  dur: 6 + (i % 5),
+  delay: -(i % 7),
+}));
 ---
 
 <Base title={SITE_NOM}>
-  {/* Encart Officience : en tête de page en vietnamien et en indonésien, avant le mode d'emploi. */}
+  {/* Encart Officience : en tête de page en vietnamien et en indonésien. */}
   {(locale === 'vi' || locale === 'id') && (
-    <section class="section-tight" style="padding-bottom:0">
+    <section class="encart-haut">
       <div class="wrap"><EncartOfficience /></div>
     </section>
   )}
 
   <section class="hero">
     <div class="wrap hero-grid">
-      <div>
+      <div class="hero-txt">
         <p class="eyebrow">{t('accueil.surtitre')}</p>
-        <h1 set:html={t('accueil.h1.html')} />
-        <p class="lead" set:html={t('accueil.lead.html')} />
-        <p class="hero-txt">{t('accueil.txt1')}</p>
-        <p class="hero-txt">{t('accueil.txt2')}</p>
+        <h1 class="titre-entree" set:html={t('accueil.h1.html')} />
+        <p class="lead">{t('accueil.lead')}</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href={L('/commencer')}>{t('nav.deposer')}</a>
           <a class="btn btn-secondary" href={L('/amis')}>{t('accueil.cta.amis')}</a>
-          <a class="btn btn-ghost" href={L('/offres')}>{t('accueil.cta.offres')}</a>
         </div>
       </div>
       <div class="banc" aria-hidden="true">
@@ -63,72 +75,93 @@ const banc = Array.from({ length: 16 }, (_, i) => {
     </div>
   </section>
 
-  <section class="section-tight" style="background:var(--blanc)">
-    <div class="wrap">
-      <p class="eyebrow center">{t('accueil.mode.surtitre')}</p>
-      <h2 class="center">{t('accueil.mode.h2')}</h2>
-      <div class="parcours">
-        <div class="parc card">
-          <h3>{t('accueil.partager.h3')}</h3>
-          <ol class="etapes">
-            <li set:html={t('accueil.partager.1.html', liens)} />
-            <li set:html={t('accueil.partager.2.html', liens)} />
-            <li set:html={t('accueil.partager.3.html', liens)} />
-          </ol>
-          <p class="parc-why" set:html={t('accueil.partager.gain.html', liens)} />
-        </div>
-        <div class="parc card">
-          <h3>{t('accueil.chercher.h3')}</h3>
-          <ol class="etapes">
-            <li set:html={t('accueil.chercher.1.html', liens)} />
-            <li set:html={t('accueil.chercher.2.html', liens)} />
-            <li set:html={t('accueil.chercher.3.html', liens)} />
-          </ol>
-          <p class="parc-why" set:html={t('accueil.chercher.gain.html', liens)} />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section-tight">
-    <div class="wrap grid-3">
-      <div class="pilier">
-        <h2>{t('accueil.pilier1.h2')}</h2>
-        <p set:html={t('accueil.pilier1.html', liens)} />
-      </div>
-      <div class="pilier">
-        <h2>{t('accueil.pilier2.h2')}</h2>
-        <p set:html={t('accueil.pilier2.html', liens)} />
-      </div>
-      <div class="pilier">
-        <h2>{t('accueil.pilier3.h2')}</h2>
-        <p set:html={t('accueil.pilier3.html', liens)} />
-      </div>
-    </div>
+  <section class="chiffres-sec" aria-label={t('accueil.chiffres.label')}>
+    <ul class="wrap chiffres">
+      {chiffres.map((c) => (
+        <li>
+          <a class="tuile" href={L(c.href)}>
+            <b>{c.n > 0 ? nombre(c.n) : t('accueil.chiffre.bientot')}</b>
+            <span>{t(c.n === 1 ? c.un : c.plusieurs)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
   {locale === 'en' && (
-    <section class="section-tight" style="padding-top:0">
+    <section class="encart-bas">
       <div class="wrap"><EncartOfficience /></div>
     </section>
   )}
 
-  <section class="section-tight" style="background:var(--blanc)">
-    <div class="wrap center" style="max-width:640px">
-      <h2>{t('accueil.slack.h2')}</h2>
-      <p class="muted">{t('accueil.slack.txt', liens)}</p>
-      <a class="btn btn-secondary" href={SLACK_INVITE_URL} rel="noopener">{t('accueil.slack.bouton')}</a>
+  <section class="section-tight">
+    <div class="wrap">
+      <h2>{t('accueil.derniers.h2')}</h2>
+      {derniers.length > 0 ? (
+        <div class="derniers">
+          {derniers.map((a) => <AmiCard ami={a} compact />)}
+        </div>
+      ) : (
+        <p class="muted">{t('accueil.derniers.aucun')}</p>
+      )}
+      <p class="suite"><a class="btn btn-secondary" href={L('/amis')}>{t('accueil.derniers.tous')}</a></p>
+    </div>
+  </section>
+
+  <section class="section-tight comment">
+    <div class="wrap">
+      <h2>{t('accueil.comment.h2')}</h2>
+      <ol class="trois">
+        {etapes.map(([titre, txt], i) => (
+          <li>
+            <h3><span class="num">{i + 1}</span> {t(titre)}</h3>
+            <p>{t(txt)}</p>
+          </li>
+        ))}
+      </ol>
+      <details class="miroir">
+        <summary>{t('accueil.chercher.bouton')}</summary>
+        <ol class="trois">
+          <li>
+            <h3><span class="num">1</span> {t('accueil.chercher.e1')}</h3>
+            <p class="liens"><a class="btn btn-ghost" href={L('/amis')}>{t('nav.amis')} →</a> <a class="btn btn-ghost" href={L('/offres')}>{t('nav.offres')} →</a></p>
+          </li>
+          <li>
+            <h3><span class="num">2</span> {t('accueil.chercher.e2')}</h3>
+          </li>
+          <li>
+            <h3><span class="num">3</span> {t('accueil.chercher.e3')}</h3>
+            <p class="liens"><a class="btn btn-ghost" href={L('/portes')}>{t('nav.portes')} →</a></p>
+          </li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <section class="gouvernance">
+    <div class="wrap center">
+      <p>{t('accueil.gouv.txt')}</p>
+      <p class="liens">
+        <a class="btn btn-ghost" href={L('/intentions')}>{t('accueil.gouv.lien')}</a>
+        <a class="btn btn-ghost" href={SLACK_INVITE_URL} rel="noopener">{t('accueil.slack.bouton')}</a>
+      </p>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { padding: var(--sp-16) 0; overflow: hidden; }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: var(--sp-8); align-items: center; }
-  h1 { margin-bottom: var(--sp-6); }
-  .hero-txt { max-width: 58ch; margin: var(--sp-3) 0 0; }
+  .encart-haut { padding: var(--sp-8) 0 0; }
+  .encart-bas { padding: 0 0 var(--sp-8); }
+
+  .hero { padding: var(--sp-12) 0 var(--sp-8); overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-8); align-items: center; }
+  .titre-entree {
+    font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.01em;
+    margin-bottom: var(--sp-6);
+  }
   .hero :global(.hl) { color: var(--vert-sapin); }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin-top: var(--sp-8); }
+  .hero .lead { max-width: 34ch; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin-top: var(--sp-6); }
 
   .banc { position: relative; min-height: 320px; }
   .poisson {
@@ -141,23 +174,61 @@ const banc = Array.from({ length: 16 }, (_, i) => {
     to { transform: translate(14px, -18px); }
   }
   @media (prefers-reduced-motion: reduce) { .poisson { animation: none; } }
-  /* Sur téléphone : un bandeau de points réduit, au-dessus du texte. */
-  @media (max-width: 760px) {
-    .hero { padding: var(--sp-8) 0 var(--sp-12); }
-    .hero-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
-    .banc { order: -1; min-height: 72px; }
-    .poisson { width: calc(var(--s) * 0.7); height: calc(var(--s) * 0.7); }
-    .poisson:nth-child(n + 10) { display: none; }
+
+  .chiffres { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin: 0 auto; }
+  .chiffres li { max-width: none; }
+  .tuile {
+    display: flex; flex-direction: column; gap: 2px; padding: var(--sp-4) var(--sp-6); min-height: 44px;
+    background: var(--blanc); border-radius: var(--radius-lg); box-shadow: var(--ombre); border: 1px solid var(--bleu-nuit-06);
+    color: var(--bleu-nuit); transition: transform 0.15s ease, box-shadow 0.2s ease;
   }
+  .tuile:hover, .tuile:focus-visible { transform: translateY(-2px); box-shadow: var(--ombre-forte); color: var(--bleu-nuit); text-decoration: none; }
+  .tuile b { font-size: 1.9rem; font-weight: 800; line-height: 1.1; color: var(--vert-sapin); }
+  .tuile span { font-weight: 600; }
 
-  .parcours { display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: var(--sp-8); }
-  .parc { padding: var(--sp-8); }
-  .parc h3 { font-size: 1.2rem; margin-bottom: var(--sp-4); }
-  .etapes { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); font-size: 0.97rem; }
-  .parc-why { margin: var(--sp-5) 0 0; padding: var(--sp-3) var(--sp-4); background: var(--bleu-nuit-06); border-radius: var(--radius); font-size: 0.92rem; }
+  .derniers { display: grid; gap: var(--sp-6); grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--sp-6); }
+  .derniers > :global(:nth-child(4)) { display: none; }
+  @media (min-width: 1201px) {
+    .derniers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .derniers > :global(:nth-child(4)) { display: flex; }
+  }
+  .suite { margin: var(--sp-6) 0 0; }
 
-  .grid-3 { display: grid; gap: var(--sp-8); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .pilier h2 { font-size: 1.15rem; margin-bottom: var(--sp-3); }
-  .pilier p { font-size: 0.97rem; }
-  @media (max-width: 520px) { .parc { padding: var(--sp-6); } }
+  .comment { background: var(--blanc); }
+  .trois { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: grid; gap: var(--sp-6); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trois li { max-width: none; }
+  .trois h3 { font-size: 1.15rem; display: flex; gap: var(--sp-3); align-items: baseline; margin-bottom: var(--sp-2); }
+  .trois p { margin: 0; }
+  .num { font-weight: 800; color: var(--orange-strong); font-size: 1.4rem; line-height: 1; }
+  .miroir { margin-top: var(--sp-8); }
+  .miroir > summary {
+    cursor: pointer; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px;
+    font-weight: 600; color: var(--cobalt); list-style: none;
+  }
+  .miroir > summary::-webkit-details-marker { display: none; }
+  .miroir > summary::after { content: "+"; font-size: 1.2rem; font-weight: 500; }
+  .miroir[open] > summary::after { content: "−"; }
+  .miroir > summary:hover { color: var(--vert-sapin); }
+  .liens { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); margin-top: var(--sp-2); }
+  .liens .btn-ghost { min-height: 44px; padding-top: 0; padding-bottom: 0; }
+
+  .gouvernance { background: var(--ivoire); padding: var(--sp-12) 0 0; }
+  .gouvernance p { font-size: 1.125rem; }
+  .gouvernance .liens { justify-content: center; }
+
+  @media (max-width: 900px) {
+    .derniers { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .derniers > :global(:nth-child(4)) { display: none; }
+    .trois { grid-template-columns: 1fr; gap: var(--sp-4); }
+  }
+  /* Sur téléphone : la carte (pour l'instant le banc) passe au-dessus du titre, en bandeau. */
+  @media (max-width: 760px) {
+    .hero { padding: var(--sp-4) 0 var(--sp-6); }
+    .hero-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
+    .banc { order: -1; min-height: 120px; }
+    .poisson { width: calc(var(--s) * 0.7); height: calc(var(--s) * 0.7); }
+    .chiffres { gap: var(--sp-2); }
+    .tuile { padding: var(--sp-3); }
+    .tuile b { font-size: 1.5rem; }
+  }
 </style>

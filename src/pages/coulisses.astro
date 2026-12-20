@@ -93,7 +93,8 @@ const statutPorte = (s: string) => (s === 'Actif' ? f('porte.statut.actif') : s 
       <p class="eyebrow">{t('coulisses.surtitre')}</p>
       <h1>{t('coulisses.titre')}</h1>
       {t('coulisses.enFrancais') && <p class="muted">{t('coulisses.enFrancais')}</p>}
-      <p class="lead" lang="fr">{f('coulisses.intro')}</p>
+      <p class="lead">{t('coulisses.lead')}</p>
+      <p class="corps-intro" lang="fr">{f('coulisses.detail')}</p>
 
       <section aria-labelledby="c-chiffres">
         <h2 id="c-chiffres">{t('coulisses.chiffres.h2')}</h2>
@@ -112,7 +113,10 @@ const statutPorte = (s: string) => (s === 'Actif' ? f('porte.statut.actif') : s 
                 <tbody>{offresParLangue.map(([l, n]) => <tr><th scope="row">{l}</th><td class="num">{nombre(n)}</td></tr>)}</tbody>
               </table>
             )}
-            {parPorte.length > 0 && (
+            {parPorte.length > 0 && parPorte.every((x) => x.fiches === 0 && x.offres === 0) && (
+              <p class="muted">{f('coulisses.portes.vide')}</p>
+            )}
+            {parPorte.some((x) => x.fiches > 0 || x.offres > 0) && (
               <table>
                 <caption>{f('coulisses.parPorte')}</caption>
                 <thead><tr><th scope="col">{f('coulisses.col.porte')}</th><th scope="col" class="num">{f('coulisses.col.fiches')}</th><th scope="col" class="num">{f('coulisses.col.offres')}</th></tr></thead>
@@ -272,7 +276,7 @@ const statutPorte = (s: string) => (s === 'Actif' ? f('porte.statut.actif') : s 
   table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
   caption { text-align: left; font-weight: 700; margin-bottom: var(--sp-2); }
   th, td { text-align: left; padding: 0.45rem 0.5rem 0.45rem 0; border-bottom: 1px solid var(--bleu-nuit-06); font-weight: 500; }
-  thead th { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
+  thead th { font-size: 0.875rem; color: var(--ink-soft); font-weight: 600; }
   .num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 0; }
   .barres { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: 0.55rem; }
   .barres li { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr 3.2rem; gap: var(--sp-3); align-items: center; font-size: 0.93rem; }

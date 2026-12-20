@@ -31,7 +31,8 @@ const page = chemin('/offres', locale);
     <div class="wrap">
       <p class="eyebrow">{t('offres.surtitre')}</p>
       <h1>{t('offres.h1')}</h1>
-      <p class="lead" style="max-width:680px">{t('offres.intro')}</p>
+      <p class="lead">{t('offres.lead')}</p>
+      <p class="corps-intro">{t('offres.detail')}</p>
       {source === 'demo' && <div class="alert" role="status" set:html={t('liste.demo.html')} />}
     </div>
   </section>

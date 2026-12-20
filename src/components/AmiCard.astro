@@ -11,15 +11,19 @@ export interface Props {
   ami: Ami;
   /** niveau du titre de la carte dans la page (3 par défaut) */
   niveau?: 2 | 3;
+  /** version courte (accueil) : sans ingrédients ni nombre d'offres, 3 étiquettes au plus */
+  compact?: boolean;
 }
-const { ami: m, niveau = 3 } = Astro.props;
+const { ami: m, niveau = 3, compact = false } = Astro.props;
+const maxPostures = compact ? 3 : 4;
+const enPlus = m.postures.length - maxPostures;
 const locale = localeDe(Astro);
 const t = useT(locale);
 const Titre = `h${niveau}` as 'h2' | 'h3';
 const page = chemin('/amis/' + m.slug, locale);
 ---
 
-<article class="card fiche" id={m.id} style={`--acc:${m.accent.fg};--accbg:${m.accent.bg}`}>
+<article class={compact ? 'card fiche compacte' : 'card fiche'} id={compact ? undefined : m.id} style={`--acc:${m.accent.fg};--accbg:${m.accent.bg}`}>
   <header class="m-head">
     <Portrait ami={m} taille={m.aPhoto ? 96 : 56} />
     <div>
@@ -30,7 +34,7 @@ const page = chemin('/amis/' + m.slug, locale);
 
   {m.raison && <p class="m-raison">« {m.raison} »</p>}
 
-  {m.ingredients.length > 0 && (
+  {!compact && m.ingredients.length > 0 && (
     <ul class="m-ingredients">
       {m.ingredients.slice(0, 3).map((i) => <li>{i}</li>)}
     </ul>
@@ -38,13 +42,14 @@ const page = chemin('/amis/' + m.slug, locale);
 
   {m.postures.length > 0 && (
     <ul class="tags">
-      {m.postures.slice(0, 4).map((p) => <li class="tag tag-posture">{tl(p, locale)}</li>)}
+      {m.postures.slice(0, maxPostures).map((p) => <li class="tag tag-posture">{tl(p, locale)}</li>)}
+      {enPlus > 0 && <li class="tag tag-neutre" aria-label={t('carte.plusLabel', { n: enPlus })}>+{enPlus}</li>}
     </ul>
   )}
 
   <footer class="m-foot">
     <span class="m-compte">
-      {m.nbOffres === 1 ? t('carte.offres.une') : m.nbOffres > 1 ? t('carte.offres.plusieurs', { n: m.nbOffres }) : ''}
+      {!compact && m.nbOffres === 1 ? t('carte.offres.une') : m.nbOffres > 1 ? t('carte.offres.plusieurs', { n: m.nbOffres }) : ''}
     </span>
     <a class="btn btn-secondary" href={page} aria-label={t('carte.voirFicheDe', { nom: m.nomComplet })}>{t('carte.voirFiche')}</a>
   </footer>
@@ -56,11 +61,11 @@ const page = chemin('/amis/' + m.slug, locale);
   .m-nom { font-size: 1.15rem; margin: 0; }
   .m-nom a { color: inherit; text-decoration: none; }
   .m-nom a:hover { text-decoration: underline; }
-  .m-metier { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.9rem; font-weight: 600; }
+  .m-metier { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.9375rem; font-weight: 600; }
   .m-raison { margin: 0; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--acc); background: var(--accbg); border-radius: 0 var(--radius) var(--radius) 0; font-style: italic; }
-  .m-ingredients { margin: 0; padding-left: 1.2em; font-size: 0.92rem; }
+  .m-ingredients { margin: 0; padding-left: 1.2em; font-size: 0.9375rem; }
   .m-ingredients li { margin-bottom: 2px; }
   .m-foot { margin-top: auto; padding-top: var(--sp-3); border-top: 1px solid var(--bleu-nuit-06); display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; justify-content: space-between; }
-  .m-compte { font-size: 0.88rem; font-weight: 700; color: var(--acc); }
+  .m-compte { font-size: 0.9375rem; font-weight: 700; color: var(--acc); }
   .m-foot .btn { min-height: 44px; padding: 0.55rem 1.1rem; }
 </style>

@@ -1,0 +1,33 @@
+---
+/**
+ * Barre d'étapes du premier dépôt : 1 · Ma fiche → 2 · Ma première offre → 3 · Mon lien.
+ * Sur /commencer (1), sur /mes-offres/nouvelle juste après la création (2), et sur la
+ * confirmation de la première offre (3).
+ */
+import { useT, localeDe } from '../i18n';
+
+export interface Props {
+  active: 1 | 2 | 3;
+}
+const { active } = Astro.props;
+const t = useT(localeDe(Astro));
+const etapes = [t('etapes.1'), t('etapes.2'), t('etapes.3')];
+---
+
+<ol class="etapes-barre" aria-label={t('etapes.label')}>
+  {etapes.map((e, i) => (
+    <li class={i + 1 === active ? 'actif' : i + 1 < active ? 'fait' : undefined} aria-current={i + 1 === active ? 'step' : undefined}>
+      <span class="n">{i + 1}</span> <span>{e}</span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .etapes-barre { list-style: none; margin: 0 0 var(--sp-6); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: center; }
+  .etapes-barre li { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 500; font-size: 0.9375rem; color: var(--ink-soft); max-width: none; }
+  .etapes-barre li + li::before { content: "→"; color: var(--ink-soft); margin-right: var(--sp-2); }
+  .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--bleu-nuit-12); font-weight: 700; font-size: 0.875rem; }
+  .actif { color: var(--bleu-nuit); font-weight: 700; }
+  .actif .n { background: var(--orange-strong); border-color: var(--orange-strong); color: #fff; }
+  .fait .n { background: rgba(61, 122, 79, 0.14); border-color: transparent; color: #2f6140; }
+</style>

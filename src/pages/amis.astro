@@ -32,7 +32,8 @@ const page = chemin('/amis', locale);
     <div class="wrap">
       <p class="eyebrow">{t('amis.surtitre')}</p>
       <h1>{t('amis.h1')}</h1>
-      <p class="lead" style="max-width:680px">{t('amis.intro')}</p>
+      <p class="lead">{t('amis.lead')}</p>
+      <p class="corps-intro">{t('amis.detail')}</p>
       {source === 'demo' && <div class="alert" role="status" set:html={t('liste.demo.html')} />}
     </div>
   </section>

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import FicheForm from '../components/FicheForm.astro';
 import FormScripts from '../components/FormScripts.astro';
+import Etapes from '../components/Etapes.astro';
 import { getPortesVisibles } from '../lib/donnees';
 import { hasAirtable } from '../lib/airtable';
 import { SLACK_CANAL_NOM, SLACK_CANAL_URL, SLACK_INVITE_URL } from '../lib/theme';
@@ -24,7 +25,9 @@ const erreur = code ? t(ERREURS[code] ?? 'erreur.serveur') : null;
     <div class="wrap form-wrap">
       <p class="eyebrow">{t('commencer.surtitre')}</p>
       <h1>{t('commencer.titre')}</h1>
-      <p class="lead">{t('commencer.intro')}</p>
+      <Etapes active={1} />
+      <p class="lead">{t('commencer.lead')}</p>
+      <p class="corps-intro">{t('commencer.detail')}</p>
 
       <div class="alert alert-info" role="note" set:html={t('commencer.intention.html', { url: SLACK_CANAL_URL, canal: SLACK_CANAL_NOM, invite: SLACK_INVITE_URL })} />
       {!hasAirtable() && <div class="alert" role="status" set:html={t('commun.demo.html')} />}

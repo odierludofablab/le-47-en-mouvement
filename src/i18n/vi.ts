@@ -42,7 +42,7 @@ export const vi: Dico = {
   'fiche.references': 'Kinh nghiệm tiêu biểu', // à relire
   'fiche.references.ex': 'khách hàng, nơi làm việc hoặc dự án đáng nhớ', // à relire
   'fiche.sec.trouve': 'Để mọi người tìm thấy tôi', // à relire
-  'fiche.trouve.aide': 'Không bắt buộc. Những thông tin này dùng cho bộ lọc của trang “Những người bạn”.', // à relire
+  'fiche.trouve.aide': "Không bắt buộc. Những thông tin này giúp những người bạn khác tìm thấy bạn. Bạn có thể bổ sung sau bằng đường liên kết của mình.", // à relire
   'fiche.reseaux': 'Mạng lưới', // à relire
   'fiche.causes': 'Lĩnh vực tâm huyết', // à relire
   'fiche.causes.aide': 'những điều thôi thúc bạn', // à relire
@@ -64,7 +64,6 @@ export const vi: Dico = {
   'commencer.titre': 'Bắt đầu', // à relire
   'commencer.desc': 'Tạo hồ sơ của bạn trong Le Vivier du 47 trong hai phút, không cần tài khoản hay mật khẩu.', // à relire
   'commencer.surtitre': 'Le Vivier du 47 · bắt đầu', // à relire
-  'commencer.intro': 'Trước hết là hồ sơ của bạn, trong hai phút và không cần tài khoản: chỉ cần e-mail. Bạn sẽ nhận được một đường liên kết cá nhân để quay lại. Sau đó là các đề xuất của bạn, mỗi đề xuất năm phút: chúng hiển thị ngay, đúng như bạn viết.', // à relire
   'commencer.intention.html': '<b>Trước khi bắt đầu: chia sẻ ý định.</b> Hãy báo trước những gì bạn sắp đăng trên <a href="{url}" rel="noopener">{canal}</a>. Đây là cách chúng ta thường cùng nhau quyết định: ai cũng có thể đặt câu hỏi, gợi ý cải thiện hoặc nêu ý kiến phản đối. <a href="{invite}" rel="noopener">Bạn chưa có mặt trên Slack? Hãy tham gia</a>.', // à relire
   'commencer.deja.html': 'Bạn đã có hồ sơ? <a href="{url}">Nhận đường liên kết cá nhân của bạn</a>.', // à relire
 
@@ -72,7 +71,6 @@ export const vi: Dico = {
   'modifier.titre': 'Tìm lại hồ sơ của tôi', // à relire
   'modifier.desc': 'Nhận qua e-mail đường liên kết cá nhân mở hồ sơ và các đề xuất của bạn.', // à relire
   'modifier.surtitre': 'Le Vivier du 47 · đường liên kết cá nhân của tôi', // à relire
-  'modifier.intro': 'Bạn đã có hồ sơ? Hãy nhập e-mail: chúng tôi sẽ gửi lại đường liên kết cá nhân cho bạn. Đường liên kết này mở hồ sơ và các đề xuất của bạn, để bạn bổ sung, thêm mới hoặc gỡ xuống.', // à relire
   'modifier.email': 'E-mail của bạn', // à relire
   'modifier.bouton': 'Nhận đường liên kết', // à relire
   'modifier.envoye': 'Nếu có hồ sơ với địa chỉ này, một đường liên kết vừa được gửi đi. Bạn nhớ xem cả hộp thư rác.', // à relire
@@ -168,12 +166,11 @@ export const vi: Dico = {
 
   // ── En-tête et pied de page ──
   'site.desc': 'Le Vivier du 47 tập hợp các đề xuất và dịch vụ của những người bạn của 47, do chính mỗi người tự mô tả.', // à relire
-  'site.baseline': 'đề xuất và dịch vụ của những người bạn của 47', // à relire
   'nav.contenu': 'Đi đến nội dung', // à relire
   'nav.accueil': 'trang chủ', // à relire
   'nav.label': 'Điều hướng chính', // à relire
   'nav.amis': 'Những người bạn', // à relire
-  'nav.offres': 'Đề xuất và dịch vụ', // à relire
+  'nav.offres': "Đề xuất", // à relire
   'nav.intentions': 'Các ý định', // à relire
   'nav.portes': 'Giới thiệu lại đề xuất', // à relire
   'nav.maFiche': 'Hồ sơ của tôi', // à relire
@@ -233,7 +230,6 @@ export const vi: Dico = {
   'amis.desc': 'Những người bạn của 47: kỹ năng, lĩnh vực tâm huyết và cách họ tham gia, đồng hành.', // à relire
   'amis.surtitre': 'Le Vivier du 47 · những người bạn', // à relire
   'amis.h1': 'Những người bạn của 47', // à relire
-  'amis.intro': 'Chúng ta bước vào Le Vivier du 47 qua từng con người. Mỗi hồ sơ do chính người đó viết và cập nhật, và chỉ xuất hiện ở đây khi người đó đồng ý.', // à relire
   'amis.chercher.ex': 'Tên, nghề nghiệp, kỹ năng…', // à relire
   'amis.compte.une.html': '<b>{n}</b> hồ sơ', // à relire
   'amis.compte.plusieurs.html': '<b>{n}</b> hồ sơ', // à relire
@@ -244,7 +240,6 @@ export const vi: Dico = {
   'offres.desc': 'Đề xuất và dịch vụ của những người bạn của 47, đúng như khi được đăng.', // à relire
   'offres.surtitre': 'Le Vivier du 47', // à relire
   'offres.h1': 'Đề xuất và dịch vụ', // à relire
-  'offres.intro': 'Mọi đề xuất đã đăng đều hiển thị, theo thứ tự bảng chữ cái. Mỗi đề xuất nêu rõ cách tính phí; mức phí do hai bên trao đổi trực tiếp với nhau.', // à relire
   'offres.chercher.ex': 'Từ khóa, tên, họ…', // à relire
   'offres.compte.une.html': '<b>{n}</b> đề xuất', // à relire
   'offres.compte.plusieurs.html': '<b>{n}</b> đề xuất', // à relire
@@ -303,31 +298,7 @@ export const vi: Dico = {
   // ── Accueil ──
   'accueil.surtitre': 'Le Vivier du 47 · một công cụ làm việc chung của chúng ta', // à relire
   'accueil.h1.html': 'Le Vivier<br /><span class="hl">du 47</span>', // à relire
-  'accueil.lead.html': 'Le Vivier du 47 tập hợp các đề xuất và dịch vụ của những người bạn của 47, để <b>hiểu nhau hơn</b> và cùng nhau tạo nên các dự án.', // à relire
-  'accueil.txt1': 'Mỗi người đăng đề xuất dưới tên của chính mình, và cập nhật khi nào mình muốn.', // à relire
-  'accueil.txt2': 'Ai cũng có thể xem để tìm một kỹ năng, đề nghị hợp tác hoặc cùng xây dựng một đề xuất chung.', // à relire
   'accueil.cta.amis': 'Gặp gỡ những người bạn', // à relire
-  'accueil.cta.offres': 'Xem các đề xuất →', // à relire
-  'accueil.mode.surtitre': 'Hướng dẫn sử dụng', // à relire
-  'accueil.mode.h2': 'Hai cách sử dụng Le Vivier du 47', // à relire
-  'accueil.partager.h3': '🫧 Bạn có đề xuất muốn chia sẻ', // à relire
-  'accueil.partager.1.html': '<b>① Bắt đầu</b>: <a href="{commencer}">hồ sơ của bạn trong 2 phút, không cần tài khoản</a>.', // à relire
-  'accueil.partager.2.html': '<b>② Đăng các đề xuất của bạn</b>, mỗi đề xuất 5 phút. Chúng hiển thị ngay, đúng như bạn đã viết.', // à relire
-  'accueil.partager.3.html': '<b>③ Quay lại bất cứ lúc nào</b>: <a href="{modifier}">đường liên kết cá nhân</a> mở hồ sơ của bạn.', // à relire
-  'accueil.partager.gain.html': '<b>Bạn nhận được gì:</b> những người bạn khác của 47 biết bạn làm được gì và có thể mời bạn tham gia dự án. Một người trong số họ, hoặc một tập thể, cũng có thể đề nghị giới thiệu đề xuất của bạn trên trang web của họ: việc này luôn được quyết định cùng bạn.', // à relire
-  'accueil.chercher.h3': '🌊 Bạn đang tìm một kỹ năng hoặc đang xây dựng một dự án', // à relire
-  'accueil.chercher.1.html': '<b>① Khám phá</b> <a href="{amis}">hồ sơ của những người bạn</a> (lọc theo kỹ năng, vai trò, lĩnh vực tâm huyết) hoặc <a href="{offres}">các đề xuất và dịch vụ</a>.', // à relire
-  'accueil.chercher.2.html': '<b>② Liên hệ trực tiếp</b>: mỗi hồ sơ đều có cách liên hệ. Bạn viết thẳng cho người đó.', // à relire
-  'accueil.chercher.3.html': '<b>③ Cùng nhau xây dựng dự án</b>: hãy tập hợp các đề xuất bổ trợ cho nhau và cùng giới thiệu, dưới tên tổ chức của một người trong nhóm. Bạn cũng có thể giới thiệu một số đề xuất trên trang web của riêng mình nhờ <a href="{portes}">luồng dữ liệu</a>: trước hết hãy chia sẻ ý định của bạn trên <a href="{slack}" rel="noopener">{canal}</a>, rồi thống nhất với những người có liên quan.', // à relire
-  'accueil.chercher.gain.html': '<b>Bạn nhận được gì:</b> tiếp cận nhanh các kỹ năng của những người bạn của 47, do chính mỗi người tự mô tả.', // à relire
-  'accueil.pilier1.h2': 'Mỗi người tự do đăng', // à relire
-  'accueil.pilier1.html': 'Các đề xuất được đăng sẽ hiển thị trực tiếp. Khi cần, việc kiểm duyệt diễn ra sau khi đăng, và mỗi người có thể gỡ hồ sơ khi nào mình muốn. <a href="{intentions}">Cách chúng ta quản trị →</a>', // à relire
-  'accueil.pilier2.h2': 'Đề xuất gần nhau, góc nhìn khác nhau', // à relire
-  'accueil.pilier2.html': 'Nhiều người có thể đưa ra những đề xuất gần giống nhau. Mỗi hồ sơ trình bày lý do tồn tại và cách làm riêng của từng người, giúp bạn lựa chọn. <a href="{amis}">Gặp gỡ họ →</a>', // à relire
-  'accueil.pilier3.h2': 'Giới thiệu đề xuất trên trang web của bạn', // à relire
-  'accueil.pilier3.html': 'Le Vivier du 47 tập hợp các đề xuất mà không xếp hạng. Một luồng dữ liệu cho phép ai muốn đều có thể giới thiệu một số đề xuất trên trang web của riêng mình. Mỗi lần giới thiệu lại đều bắt đầu bằng việc chia sẻ ý định và được thực hiện với sự đồng ý của những người có liên quan. <a href="{portes}">Cách thực hiện →</a>', // à relire
-  'accueil.slack.h2': 'Bạn chưa có mặt trên Slack của chúng ta?', // à relire
-  'accueil.slack.txt': 'Việc chia sẻ ý định diễn ra trên kênh {canal}. Nếu bạn chưa có mặt ở đó, hãy tham gia tại đây.', // à relire
   'accueil.slack.bouton': 'Tham gia Slack ↗', // à relire
   // ── Langues du site ──
   'langue.label': 'Ngôn ngữ của trang', // à relire
@@ -351,7 +322,6 @@ export const vi: Dico = {
   'intentions.desc': 'Chia sẻ ý định: cách đăng đề xuất trong Le Vivier du 47, cách giới thiệu lại chúng trên một trang web khác, cách rút lui.', // à relire
   'intentions.surtitre': 'Quản trị · chia sẻ ý định', // à relire
   'intentions.h1': 'Chia sẻ ý định', // à relire
-  'intentions.lead.html': 'Trong Le Vivier du 47, mỗi người tự do đăng. Những gì liên quan đến cả nhóm thì đi qua bước <b>chia sẻ ý định</b>, trên kênh <a href="{slack}" rel="noopener">{canal}</a>. Đây là cách chúng ta thường cùng nhau quyết định: ai cũng có thể đặt câu hỏi, gợi ý cải thiện hoặc nêu ý kiến phản đối.', // à relire
   'intentions.deposer.h2': 'Đăng đề xuất của bạn', // à relire
   'intentions.deposer.txt': 'Các đề xuất của bạn hiển thị trực tiếp trong Le Vivier du 47, đúng như bạn đã viết. Bạn có thể báo tin mình đã đến trên kênh: những người bạn khác của 47 sẽ biết bạn có mặt.', // à relire
   'intentions.reprendre.h2': 'Giới thiệu đề xuất trên trang web của bạn', // à relire
@@ -369,7 +339,6 @@ export const vi: Dico = {
   'portes.desc': 'Các cửa vào của Le Vivier du 47: cách giới thiệu một số đề xuất trên trang web của riêng mình, với sự đồng ý của người đăng.', // à relire
   'portes.surtitre': 'Le Vivier du 47 · các cửa vào', // à relire
   'portes.h1': 'Giới thiệu đề xuất trên trang web của bạn', // à relire
-  'portes.intro': 'Le Vivier du 47 tập hợp các đề xuất mà không xếp hạng. Một tập thể, một tổ chức hoặc một cá nhân có thể giới thiệu một số đề xuất trên trang web của riêng mình, theo cách chọn lọc và trình bày riêng. Mỗi trang web như vậy là một cửa vào dẫn đến Le Vivier du 47.', // à relire
   'portes.exemple': 'Ví dụ, một tập thể muốn làm việc với ba người sẽ chia sẻ ý định giới thiệu đề xuất của họ trên trang web của mình, rồi thống nhất với ba người đó.', // à relire
   'portes.regle.html': '<b>Mỗi lần giới thiệu lại đều được quyết định cùng người đăng.</b> Việc này bắt đầu bằng một lần <a href="{intentions}">chia sẻ ý định</a> trên {canal}, rồi được thực hiện với sự đồng ý của từng người có đề xuất được giới thiệu lại.', // à relire
   'portes.liste.h2': 'Các cửa vào', // à relire
@@ -397,4 +366,54 @@ export const vi: Dico = {
   'email.relecture.corps1': 'Cảm ơn bạn đã nhận đọc lại các bản dịch của Le Vivier du 47. Đây là tài liệu cần đọc lại:', // à relire
   'email.relecture.corps2': 'Nếu tài liệu chưa mở được, chúng tôi sẽ sớm cấp quyền truy cập cho địa chỉ e-mail này.', // à relire
   'email.relecture.sansDoc': 'Cảm ơn bạn đã nhận đọc lại các bản dịch của Le Vivier du 47. Chúng tôi sẽ sớm gửi tài liệu cần đọc lại đến địa chỉ e-mail này.', // à relire
+
+  // ── v5 · lot 7 ──
+  'nav.fermer': "Đóng", // à relire
+  'langue.bouton': "Đổi ngôn ngữ (ngôn ngữ hiện tại: {nom})", // à relire
+  'commun.enSavoirPlus': "Tìm hiểu thêm", // à relire
+  'carte.plusLabel': "và {n} mục khác", // à relire
+  'accueil.lead': "Các đề xuất và dịch vụ của những người bạn của 47, do chính họ mô tả, để hiểu nhau và cùng nhau xây dựng dự án.", // à relire
+  'accueil.chiffres.label': "Le Vivier du 47 qua các con số", // à relire
+  'accueil.chiffre.ami': "người bạn", // à relire
+  'accueil.chiffre.amis': "người bạn", // à relire
+  'accueil.chiffre.offre': "đề xuất", // à relire
+  'accueil.chiffre.offres': "đề xuất", // à relire
+  'accueil.chiffre.lieu': "nơi", // à relire
+  'accueil.chiffre.lieux': "nơi", // à relire
+  'accueil.chiffre.bientot': "sắp có", // à relire
+  'accueil.derniers.h2': "Những người mới đến", // à relire
+  'accueil.derniers.tous': "Tất cả những người bạn", // à relire
+  'accueil.derniers.aucun': "Những hồ sơ đầu tiên sắp xuất hiện.", // à relire
+  'accueil.comment.h2': "Cách hoạt động", // à relire
+  'accueil.etape1.titre': "Hồ sơ của bạn", // à relire
+  'accueil.etape1.txt': "Hai phút, không cần tài khoản. Chỉ cần e-mail của bạn.", // à relire
+  'accueil.etape2.titre': "Các đề xuất của bạn", // à relire
+  'accueil.etape2.txt': "Năm phút cho mỗi đề xuất. Chúng được đăng ngay, đúng như bạn viết.", // à relire
+  'accueil.etape3.titre': "Đường liên kết của bạn", // à relire
+  'accueil.etape3.txt': "Một đường liên kết riêng, gửi qua e-mail, để quay lại bất cứ khi nào bạn muốn.", // à relire
+  'accueil.chercher.bouton': "Bạn đang tìm một kỹ năng?", // à relire
+  'accueil.chercher.e1': "Khám phá các hồ sơ và đề xuất", // à relire
+  'accueil.chercher.e2': "Viết trực tiếp cho người đó", // à relire
+  'accueil.chercher.e3': "Cùng nhau xây dựng dự án, hoặc giới thiệu các đề xuất trên trang web của bạn", // à relire
+  'accueil.gouv.txt': "Mỗi người tự do đăng. Các quyết định chung đi qua việc chia sẻ ý định trên Slack.", // à relire
+  'accueil.gouv.lien': "Cách chúng ta cùng quyết định →", // à relire
+  'amis.lead': "Mỗi hồ sơ do chính người đó viết và cập nhật, và chỉ xuất hiện khi người đó đồng ý.", // à relire
+  'amis.detail': "Chúng ta bước vào Le Vivier du 47 qua từng con người: các đề xuất nằm trên hồ sơ của họ.", // à relire
+  'offres.lead': "Tất cả các đề xuất đã đăng, theo thứ tự chữ cái. Mức phí được trao đổi trực tiếp giữa hai người.", // à relire
+  'offres.detail': "Mỗi đề xuất ghi rõ cách tính phí.", // à relire
+  'portes.lead': "Một tập thể hoặc một người có thể giới thiệu một số đề xuất của Le Vivier du 47 trên trang web của mình, với sự đồng ý của từng người.", // à relire
+  'portes.detail': "Le Vivier du 47 tập hợp các đề xuất mà không xếp hạng. Mỗi trang web giới thiệu lại chúng, với lựa chọn và cách trình bày riêng, là một cánh cửa dẫn vào Le Vivier du 47.", // à relire
+  'intentions.lead': "Mỗi người tự do đăng; những gì liên quan đến cả nhóm đi qua việc chia sẻ ý định trên Slack.", // à relire
+  'intentions.detail.html': "Việc chia sẻ ý định diễn ra trên kênh <a href=\"{slack}\" rel=\"noopener\">{canal}</a>. Đó là cách chúng ta thường cùng nhau quyết định: ai cũng có thể đặt câu hỏi, đề xuất cải thiện hoặc nêu phản đối.", // à relire
+  'coulisses.lead': "Le Vivier du 47 vận hành thế nào: ai chăm lo, bao nhiêu hồ sơ và đề xuất, ai đọc, các bản dịch đến đâu.", // à relire
+  'coulisses.detail': "Le Vivier du 47 là công cụ làm việc giữa chúng ta. Không có thông tin cá nhân nào trên trang này.", // à relire
+  'coulisses.portes.vide': "Các cánh cửa sẽ đầy dần khi những người bạn chọn cửa của mình.", // à relire
+  'commencer.lead': "Trước tiên là hồ sơ của bạn, trong hai phút và không cần tài khoản. Sau đó là các đề xuất, năm phút cho mỗi đề xuất.", // à relire
+  'commencer.detail': "Chỉ cần e-mail của bạn: bạn sẽ nhận một đường liên kết riêng để quay lại. Các đề xuất xuất hiện ngay, đúng như bạn viết.", // à relire
+  'modifier.lead.html': "Nhập e-mail của bạn: chúng tôi gửi lại đường liên kết riêng, hoặc <a href=\"{url}\">tạo hồ sơ của bạn</a> nếu bạn chưa có.", // à relire
+  'modifier.detail': "Đường liên kết này mở hồ sơ và các đề xuất của bạn, để bổ sung, thêm mới hoặc gỡ xuống.", // à relire
+  'etapes.label': "Các bước", // à relire
+  'etapes.1': "Hồ sơ của tôi", // à relire
+  'etapes.2': "Đề xuất đầu tiên của tôi", // à relire
+  'etapes.3': "Đường liên kết của tôi", // à relire
 };

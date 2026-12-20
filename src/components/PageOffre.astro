@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import OffreForm from './OffreForm.astro';
 import FormScripts from './FormScripts.astro';
 import DemandeLien from './DemandeLien.astro';
+import Etapes from './Etapes.astro';
 import { trouverAmiParCle, offreDe } from '../lib/donnees';
 import { dernierLienDemo } from '../lib/brevo';
 import { useT, localeDe, chemin } from '../i18n';
@@ -46,6 +47,7 @@ const retour = chemin('/ma-fiche', locale) + '?k=' + k;
     <section class="section">
       <div class="wrap form-wrap">
         <p class="eyebrow">{t('offre.surtitre')}</p>
+        {bienvenue && <Etapes active={2} />}
         <h1>{titre}</h1>
         {bienvenue && <div class="alert alert-info" role="status">{t('offre.bienvenue')}</div>}
         {lienDemo && (

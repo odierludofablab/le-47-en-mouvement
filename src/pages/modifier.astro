@@ -24,7 +24,8 @@ const lienDemo = envoye ? dernierLienDemo() : null;
     <div class="wrap form-wrap etroit">
       <p class="eyebrow">{t('modifier.surtitre')}</p>
       <h1>{t('modifier.titre')}</h1>
-      <p class="lead">{t('modifier.intro')}</p>
+      <p class="lead" set:html={t('modifier.lead.html', { url: chemin('/commencer', locale) })} />
+      <p class="corps-intro">{t('modifier.detail')}</p>
 
       {message && <div class="alert alert-info" role="status">{message}</div>}
       {lienDemo && (
