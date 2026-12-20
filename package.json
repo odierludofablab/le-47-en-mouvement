@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "carte": "node scripts/carte.mjs",
+    "prebuild": "node scripts/carte.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
@@ -16,6 +18,8 @@
     "astro": "^4.16.18"
   },
   "devDependencies": {
-    "typescript": "^5.6.3"
+    "topojson-client": "^3.1.0",
+    "typescript": "^5.6.3",
+    "world-atlas": "^2.0.2"
   }
 }

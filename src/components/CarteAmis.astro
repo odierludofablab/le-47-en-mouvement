@@ -1,0 +1,138 @@
+---
+/**
+ * La carte des amis : planisphère en trame de points, de Paris à Jakarta, où chaque point
+ * vivant est une personne placée là où elle intervient.
+ *  - le dessin est un SVG de rôle img (fond, arcs, points, étiquettes) ;
+ *  - sur écran large, des liens transparents posés sur chaque point ouvrent la page de la
+ *    personne, avec une bulle « Prénom Nom · métier » au survol et au focus ;
+ *  - sur téléphone, la carte est cadrée plus serré et n'est pas interactive ; la légende dit tout.
+ * Propriété porte : ne montre que les personnes de cette porte d'entrée et met sa ville en avant.
+ */
+import type { Ami } from '../lib/amis';
+import type { Porte } from '../lib/donnees';
+import { FOND, carteDesAmis, arcs, ETIQUETTES } from '../lib/carte';
+import { useT, localeDe, chemin, type Cle } from '../i18n';
+
+export interface Props {
+  amis: Ami[];
+  portes: Porte[];
+  porte?: string;
+}
+const { amis, portes, porte } = Astro.props;
+const locale = localeDe(Astro);
+const t = useT(locale);
+const { points, amorces, legende, enAvant } = carteDesAmis(amis, portes, porte);
+const W = FOND.largeur;
+const H = FOND.hauteur;
+const pct = (v: number, total: number) => String(Math.round((v / total) * 10000) / 100) + '%';
+
+// Singulier pour 1 (et pour 0 en français : « 0 ami »).
+const un = (n: number) => n === 1 || (n === 0 && locale === 'fr');
+const personnes = (n: number) => t(un(n) ? 'carte.personne' : 'carte.personnes', { n });
+const aria = t('carte.aria', { paris: personnes(legende.paris), vietnam: legende.vietnam, indonesie: legende.indonesie });
+const morceaux = [
+  t(un(legende.paris) ? 'carte.l.parisUn' : 'carte.l.paris', { n: legende.paris }),
+  t('carte.l.vietnam', { n: legende.vietnam }),
+  t('carte.l.indonesie', { n: legende.indonesie }),
+  ...(legende.singapour > 0 ? [t('carte.l.singapour', { n: legende.singapour })] : []),
+  t('carte.l.distance', { n: legende.distance }),
+];
+const etiquette = (cle: string) => t(('ville.' + cle) as Cle);
+---
+
+<figure class={'carte' + (porte ? ' carte-porte' : '')}>
+  <div class="carte-cadre">
+    <svg class="carte-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={aria} xmlns="http://www.w3.org/2000/svg">
+      <path class="terre" d={FOND.d} />
+      <g class="arcs">{arcs().map((d) => <path d={d} />)}</g>
+      {enAvant && <circle class="en-avant" cx={enAvant.x} cy={enAvant.y} r="24" />}
+      {amorces.map((a) => <circle class="amorce" cx={a.x} cy={a.y} r="5" />)}
+      {points.map((p) => (
+        <g class={'pv c' + p.teinte} style={'--d:' + p.duree + 's;--dl:' + p.delai + 's;transform:translate(' + p.x + 'px,' + p.y + 'px)'}><circle r="8.5" /><circle r="8.5" /></g>
+      ))}
+      {ETIQUETTES.map((e) => (
+        <text class={'etiq' + (e.large ? ' etiq-large' : '') + (e.mobile ? ' etiq-mobile' : '') + (enAvant && e.cle === enAvant.ville ? ' etiq-avant' : '')} x={e.x} y={e.y} text-anchor={e.ancre}>{etiquette(e.cle)}</text>
+      ))}
+    </svg>
+    {points.length > 0 && (
+      <div class="carte-liens">
+        {points.map((p) => (
+          <a
+            class="pv-lien"
+            href={chemin('/amis/' + p.slug, locale)}
+            style={`left:${pct(p.x, W)};top:${pct(p.y, H)}`}
+            aria-label={t('carte.voir', { nom: p.metier ? `${p.nom}, ${p.metier}` : p.nom })}
+            data-bulle={p.metier ? `${p.nom} · ${p.metier}` : p.nom}
+          ></a>
+        ))}
+        <span class="bulle" aria-hidden="true" hidden></span>
+      </div>
+    )}
+  </div>
+  <figcaption class="carte-legende">{morceaux.join(' · ')}</figcaption>
+</figure>
+
+<script is:inline>
+  // La bulle de survol : la seule ligne de script de la carte.
+  document.querySelectorAll('.carte-liens').forEach(function (zone) {
+    var bulle = zone.querySelector('.bulle');
+    function montrer(e) { var a = e.target.closest('.pv-lien'); if (!a) return; bulle.textContent = a.dataset.bulle; bulle.style.left = a.style.left; bulle.style.top = a.style.top; bulle.hidden = false; }
+    function cacher() { bulle.hidden = true; }
+    zone.addEventListener('mouseover', montrer); zone.addEventListener('focusin', montrer);
+    zone.addEventListener('mouseout', cacher); zone.addEventListener('focusout', cacher);
+  });
+</script>
+
+<style is:global>
+  /* Styles globaux, tous préfixés par .carte : évite un attribut de portée sur chacun des points.
+     Les six teintes reprennent ACCENTS (src/lib/theme.ts) : les changer aux deux endroits. */
+  .carte .c0 { --c: hsl(16, 55%, 43%); }
+  .carte .c1 { --c: hsl(130, 25%, 38%); }
+  .carte .c2 { --c: hsl(182, 60%, 30%); }
+  .carte .c3 { --c: hsl(312, 40%, 35%); }
+  .carte .c4 { --c: hsl(28, 60%, 38%); }
+  .carte .c5 { --c: hsl(206, 72%, 38%); }
+  .carte { margin: 0; position: relative; }
+  .carte .carte-cadre { position: relative; width: 100%; aspect-ratio: 770 / 360; }
+  .carte .carte-svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+  .carte .terre { fill: none; stroke: var(--bleu-nuit); stroke-opacity: 0.09; stroke-width: 3.2; stroke-linecap: round; }
+  .carte .arcs path { fill: none; stroke: var(--vert-sapin); stroke-opacity: 0.45; stroke-width: 1.8; stroke-dasharray: 2 6; animation: carte-flux 24s linear infinite; }
+  @keyframes carte-flux { to { stroke-dashoffset: -96; } }
+  .carte .amorce { fill: rgba(37, 53, 67, 0.25); }
+  .carte .en-avant { fill: none; stroke: var(--vert-sapin); stroke-width: 2; stroke-opacity: 0.6; }
+  .carte .pv circle:last-child { fill: var(--c); stroke: #fff; stroke-width: 3; }
+  .carte .pv circle:first-child {
+    fill: var(--c); fill-opacity: 0.25;
+    transform-box: fill-box; transform-origin: center;
+    animation: carte-pouls var(--d) ease-in-out var(--dl) infinite;
+  }
+  @keyframes carte-pouls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.9); } }
+  .carte .etiq { font-family: var(--font); font-size: 18px; font-weight: 600; fill: rgba(37, 53, 67, 0.7); }
+  .carte .etiq-mobile:not(.etiq-large) { display: none; }
+  .carte .etiq-avant { fill: var(--bleu-nuit); font-weight: 800; }
+
+  .carte .carte-liens { position: absolute; inset: 0; }
+  .carte .pv-lien { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; }
+  .carte .pv-lien:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 0; }
+  .carte .bulle {
+    position: absolute; transform: translate(-50%, calc(-100% - 16px)); z-index: 3; pointer-events: none;
+    background: var(--bleu-nuit); color: #fff; font-size: 0.875rem; font-weight: 600; line-height: 1.3;
+    padding: 0.4rem 0.7rem; border-radius: 10px; white-space: nowrap; box-shadow: var(--ombre);
+  }
+  .carte .carte-legende { margin-top: var(--sp-2); font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); text-align: center; max-width: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carte .arcs path { stroke-dasharray: none; animation: none; }
+    .carte .pv circle:first-child { animation: none; display: none; }
+  }
+
+  /* Téléphone : pleine largeur, 160 à 190 px de haut, cadrée de −5° à 125° de longitude (Paris ne touche pas le bord), sans interaction. */
+  @media (max-width: 560px) {
+    .carte .carte-cadre { aspect-ratio: auto; height: clamp(160px, 50vw, 190px); overflow: hidden; margin: 0 calc(-1 * var(--sp-6)); width: calc(100% + 2 * var(--sp-6)); }
+    .carte .carte-svg { width: calc(100% * 154 / 130); margin-left: calc(-100% * 7 / 130); }
+    .carte .carte-liens { display: none; }
+    .carte .etiq { font-size: 21px; }
+    .carte .etiq-large:not(.etiq-mobile) { display: none; }
+    .carte .etiq-mobile, .carte .etiq-mobile:not(.etiq-large) { display: inline; }
+  }
+</style>

@@ -416,4 +416,22 @@ export const en: Dico = {
   'etapes.1': "My profile",
   'etapes.2': "My first offer",
   'etapes.3': "My link",
+
+  // ── v5 · lot 8 ──
+  'carte.personne': "{n} person",
+  'carte.personnes': "{n} people",
+  'carte.aria': "Map of the friends of the 47: {paris} in Paris, {vietnam} in Vietnam, {indonesie} in Indonesia.",
+  'carte.l.paris': "{n} friends in Paris",
+  'carte.l.parisUn': "{n} friend in Paris",
+  'carte.l.vietnam': "{n} in Vietnam",
+  'carte.l.indonesie': "{n} in Indonesia",
+  'carte.l.singapour': "{n} in Singapore",
+  'carte.l.distance': "{n} remote",
+  'carte.voir': "{nom}: see the profile",
+  'ville.paris': "Paris",
+  'ville.hanoi': "Hanoi",
+  'ville.hcm': "Ho Chi Minh City",
+  'ville.singapour': "Singapore",
+  'ville.jakarta': "Jakarta",
+  'ville.vietnam': "Vietnam",
 };

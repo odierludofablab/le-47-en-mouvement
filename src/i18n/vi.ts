@@ -416,4 +416,22 @@ export const vi: Dico = {
   'etapes.1': "Hồ sơ của tôi", // à relire
   'etapes.2': "Đề xuất đầu tiên của tôi", // à relire
   'etapes.3': "Đường liên kết của tôi", // à relire
+
+  // ── v5 · lot 8 ──
+  'carte.personne': "{n} người", // à relire
+  'carte.personnes': "{n} người", // à relire
+  'carte.aria': "Bản đồ những người bạn của 47: {paris} ở Paris, {vietnam} ở Việt Nam, {indonesie} ở Indonesia.", // à relire
+  'carte.l.paris': "{n} người bạn ở Paris", // à relire
+  'carte.l.parisUn': "{n} người bạn ở Paris", // à relire
+  'carte.l.vietnam': "{n} ở Việt Nam", // à relire
+  'carte.l.indonesie': "{n} ở Indonesia", // à relire
+  'carte.l.singapour': "{n} ở Singapore", // à relire
+  'carte.l.distance': "{n} làm việc từ xa", // à relire
+  'carte.voir': "{nom}: xem hồ sơ", // à relire
+  'ville.paris': "Paris", // à relire
+  'ville.hanoi': "Hà Nội", // à relire
+  'ville.hcm': "TP. Hồ Chí Minh", // à relire
+  'ville.singapour': "Singapore", // à relire
+  'ville.jakarta': "Jakarta", // à relire
+  'ville.vietnam': "Việt Nam", // à relire
 };

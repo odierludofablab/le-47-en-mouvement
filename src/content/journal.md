@@ -1,3 +1,10 @@
+### v5 · 20/12/2026
+
+- Un accueil plus court, qui montre les derniers arrivés et trois chiffres vivants.
+- La carte des amis : chaque point est une personne, de Paris à Jakarta.
+- Un menu à quatre entrées et un sélecteur de langue.
+- Le formulaire de fiche va à l'essentiel ; le reste se complète plus tard.
+
 ### v4 · 20/12/2026
 
 - Une page par personne, par offre et par porte d'entrée, avec photo, langues et lieux.

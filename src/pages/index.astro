@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AmiCard from '../components/AmiCard.astro';
 import EncartOfficience from '../components/EncartOfficience.astro';
+import CarteAmis from '../components/CarteAmis.astro';
 import { SITE_NOM, SLACK_INVITE_URL } from '../lib/theme';
 import { getVivier } from '../lib/donnees';
 import { useT, localeDe, chemin, type Cle } from '../i18n';
@@ -14,7 +15,7 @@ const t = useT(locale);
 const L = (p: string) => chemin(p, locale);
 
 // Trois chiffres vivants : les mêmes lectures que Les coulisses (cache de 60 s).
-const { amis, offres } = await getVivier();
+const { amis, offres, portes } = await getVivier();
 const nbLieux = new Set(amis.flatMap((a) => a.lieux)).size;
 const chiffres: { n: number; un: Cle; plusieurs: Cle; href: string }[] = [
   { n: amis.length, un: 'accueil.chiffre.ami', plusieurs: 'accueil.chiffre.amis', href: '/amis' },
@@ -34,15 +35,6 @@ const etapes: [Cle, Cle][] = [
   ['accueil.etape3.titre', 'accueil.etape3.txt'],
 ];
 
-// Le banc : une nuée de points colorés, un par « personne ». Purement décoratif (remplacé au lot 8).
-const banc = Array.from({ length: 16 }, (_, i) => ({
-  hue: (i * 137) % 360,
-  size: 10 + ((i * 7) % 18),
-  x: 6 + ((i * 53) % 88),
-  y: 8 + ((i * 37) % 80),
-  dur: 6 + (i % 5),
-  delay: -(i % 7),
-}));
 ---
 
 <Base title={SITE_NOM}>
@@ -64,14 +56,7 @@ const banc = Array.from({ length: 16 }, (_, i) => ({
           <a class="btn btn-secondary" href={L('/amis')}>{t('accueil.cta.amis')}</a>
         </div>
       </div>
-      <div class="banc" aria-hidden="true">
-        {banc.map((d) => (
-          <span
-            class="poisson"
-            style={`--x:${d.x}%;--y:${d.y}%;--s:${d.size}px;--d:${d.dur}s;--dl:${d.delay}s;background:hsl(${d.hue},45%,42%)`}
-          ></span>
-        ))}
-      </div>
+      <div class="hero-carte"><CarteAmis amis={amis} portes={portes} /></div>
     </div>
   </section>
 
@@ -151,7 +136,7 @@ const banc = Array.from({ length: 16 }, (_, i) => ({
 
 <style>
   .encart-haut { padding: var(--sp-8) 0 0; }
-  .encart-bas { padding: 0 0 var(--sp-8); }
+  .encart-bas { padding: var(--sp-8) 0 0; }
 
   .hero { padding: var(--sp-12) 0 var(--sp-8); overflow: hidden; }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-8); align-items: center; }
@@ -162,18 +147,6 @@ const banc = Array.from({ length: 16 }, (_, i) => ({
   .hero :global(.hl) { color: var(--vert-sapin); }
   .hero .lead { max-width: 34ch; }
   .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin-top: var(--sp-6); }
-
-  .banc { position: relative; min-height: 320px; }
-  .poisson {
-    position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s);
-    border-radius: 50%; opacity: 0.85;
-    animation: nage var(--d) ease-in-out var(--dl) infinite alternate;
-  }
-  @keyframes nage {
-    from { transform: translate(0, 0); }
-    to { transform: translate(14px, -18px); }
-  }
-  @media (prefers-reduced-motion: reduce) { .poisson { animation: none; } }
 
   .chiffres { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin: 0 auto; }
   .chiffres li { max-width: none; }
@@ -221,12 +194,11 @@ const banc = Array.from({ length: 16 }, (_, i) => ({
     .derniers > :global(:nth-child(4)) { display: none; }
     .trois { grid-template-columns: 1fr; gap: var(--sp-4); }
   }
-  /* Sur téléphone : la carte (pour l'instant le banc) passe au-dessus du titre, en bandeau. */
+  /* Sur téléphone : la carte passe au-dessus du titre, en bandeau. */
   @media (max-width: 760px) {
     .hero { padding: var(--sp-4) 0 var(--sp-6); }
     .hero-grid { grid-template-columns: 1fr; gap: var(--sp-4); }
-    .banc { order: -1; min-height: 120px; }
-    .poisson { width: calc(var(--s) * 0.7); height: calc(var(--s) * 0.7); }
+    .hero-carte { order: -1; }
     .chiffres { gap: var(--sp-2); }
     .tuile { padding: var(--sp-3); }
     .tuile b { font-size: 1.5rem; }

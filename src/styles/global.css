@@ -451,7 +451,7 @@ body.menu-ouvert { overflow: hidden; }
 .langues-pied [aria-current] { color: #fff; font-weight: 700; }
 .langues-pied + .footer-bottom { margin-top: var(--sp-4); }
 /* ── Encart Officience (accueil en, vi, id) ─────────────────────── */
-.encart-officience { background: var(--blanc); border: 1px solid rgba(61, 122, 79, 0.35); border-left: 5px solid var(--vert-sapin); border-radius: var(--radius-lg); box-shadow: var(--ombre); padding: var(--sp-6) var(--sp-8); }
+.encart-officience { background: var(--blanc) url('/carte-trame.svg') center / cover no-repeat; border: 1px solid rgba(61, 122, 79, 0.35); border-left: 5px solid var(--vert-sapin); border-radius: var(--radius-lg); box-shadow: var(--ombre); padding: var(--sp-6) var(--sp-8); }
 .encart-officience h2 { font-size: 1.25rem; margin-bottom: var(--sp-3); }
 .encart-officience p { max-width: 70ch; }
 .encart-officience .actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }

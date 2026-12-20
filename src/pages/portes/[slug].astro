@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import Introuvable from '../../components/Introuvable.astro';
 import AmiCard from '../../components/AmiCard.astro';
 import OffreCard from '../../components/OffreCard.astro';
+import CarteAmis from '../../components/CarteAmis.astro';
 import { getVivier } from '../../lib/donnees';
 import { useT, localeDe, chemin } from '../../i18n';
 
@@ -43,6 +44,7 @@ const flux = porte ? `/api/offres.json?porte=${porte.slug}` : '';
         </p>
         {porte.ligne && <p class="exergue">{porte.ligne}</p>}
         {porte.url && <p><a class="btn btn-secondary" href={porte.url} rel="noopener">{t('porte.site')}</a></p>}
+        <CarteAmis amis={amis} portes={portes} porte={porte.slug} />
       </div>
     </section>
 

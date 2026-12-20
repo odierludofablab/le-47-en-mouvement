@@ -20,7 +20,7 @@ Rien n'est poussé par Claude : Ludo pousse et met en ligne.
 | 5 | Quatre langues | fait |
 | 6 | Compteurs, « Les coulisses », export | fait |
 | 7 | v5 · Lisibilité, accueil, menus, en-têtes de sécurité | fait |
-| 8 | v5 · La carte des amis | à faire |
+| 8 | v5 · La carte des amis | fait |
 
 ## Lot 1 : urgences (20/12/2026)
 
@@ -452,6 +452,77 @@ Non vérifié (impossible en local) : les en-têtes servis par Netlify sur le si
 photos servies depuis Airtable sous la CSP en ligne, le test de dépôt complet sur la vraie
 base (fiche jetable à créer puis supprimer après la mise en ligne, voir le brief).
 
+## Lot 8 : la carte des amis (v5, 20/12/2026)
+
+Fait :
+- **Fond** : `scripts/carte.mjs` (lancé par `prebuild`, ou `npm run carte`) lit
+  `scripts/continents-110m.geojson` (Natural Earth 110m, domaine public, 28 Ko, jamais servi)
+  et écrit `src/assets/carte-points.json` (tracé de 2 571 points, 15 Ko) et
+  `public/carte-trame.svg` (même trame à 5 %, fond de l'encart Officience). Grille de 1,6°,
+  cadre −12° à 142° de longitude, −14° à 58° de latitude, projection équirectangulaire
+  (5 unités par degré, viewBox 770 × 360). Chaque point de terre est un trait de longueur nulle
+  à bouts ronds dans un seul `<path>` : c'est ce qui tient le SVG sous 30 Ko.
+  `scripts/extraire-continents.mjs` a produit le GeoJSON depuis le paquet `world-atlas`
+  (devDependency, avec `topojson-client`) ; il ne sert qu'à le refaire.
+- **Composant `CarteAmis.astro`** (accueil, à la place du banc ; `/portes/<slug>` avec la
+  propriété `porte`) : SVG `role="img"` avec `aria-label`, arcs Paris → Hanoï → Singapour →
+  Jakarta en pointillé animé (24 s), trait court Hanoï – Hô Chi Minh-Ville, points vivants
+  pulsants (7 à 11 s, Paris 25 % plus lent), points d'amorce gris, étiquettes fixes, légende
+  textuelle sous la carte. Écran large : un lien transparent de 24 px posé sur chaque point
+  (page de la personne), bulle « Prénom Nom · métier » au survol et au focus (le seul script).
+  Téléphone (≤ 560 px) : pleine largeur, 160 à 190 px de haut, trois étiquettes (Paris,
+  Vietnam, Jakarta), pas de liens. Mouvements réduits : ni pulsation ni pointillé.
+- **Calcul** (`src/lib/carte.ts`) : une entrée par fiche affichée et par lieu cartographiable ;
+  grappe déterministe (angle = rang × 137°, rayon 6 à 14 unités) ; amorces ; légende.
+- **Palette d'accent** (`ACCENTS`, `theme.ts`) : six teintes fermées, partout où l'accent sert.
+- **Lieu `Singapour`** ajouté à `LIEUX` (et traduit dans les listes).
+- Textes de la carte et noms des villes dans les quatre dictionnaires (16 clés).
+
+### La table des lieux (`src/lib/theme.ts`)
+
+| « Où j'interviens » | Point(s) sur la carte |
+|---|---|
+| Paris et Île-de-France | Paris (48.86, 2.35) |
+| France | Paris ; Lyon (45.76, 4.84) si la personne a aussi « Paris et Île-de-France » |
+| Vietnam | Hanoï (21.03, 105.85) ou Hô Chi Minh-Ville (10.78, 106.70), en alternance |
+| Indonésie | Jakarta (-6.21, 106.85) |
+| Singapour | Singapour (1.35, 103.82) |
+| À distance | aucun point, compté dans la légende |
+| Autre | aucun point |
+
+**Ajouter une ville** : 1) une entrée dans `VILLES` (`theme.ts`) avec ses coordonnées ;
+2) la rattacher à un libellé dans `LIEUX_COORD` (et ajouter le libellé à `LIEUX`, à
+l'identique du choix Airtable) ; 3) une étiquette dans `ETIQUETTES` (`src/lib/carte.ts`) et une
+clé `ville.<nom>` dans les quatre dictionnaires ; 4) si la ville sort du cadre, élargir
+`LON_MIN`/`LON_MAX`/`LAT_MIN`/`LAT_MAX` dans `scripts/carte.mjs` **et** `src/lib/carte.ts`, puis
+`npm run carte`.
+
+Vérifié en local (mode démo, 13 fiches) : carte affichée en fr, en, vi, id ; points placés par
+lieu, grappes stables d'un affichage à l'autre ; légende et `aria-label` justes ; bulle au survol ;
+page d'une porte filtrée avec sa ville cerclée, amorce sur une porte sans fiche ; téléphone 375 px
+sans débordement, trois étiquettes visibles ; règles de mouvements réduits présentes ; aucune
+erreur de la console liée à la carte. Poids du SVG construit : 17,1 Ko pour 1 point, 131 octets
+par point de plus (environ 100 personnes sous 30 Ko). Lighthouse (serveur de dev) :
+accessibilité 100 et bonnes pratiques 100 sur `/` et `/vi/`. `npm run build` passe.
+
+Décisions prises :
+- **Pas de liens dans le SVG** : un `role="img"` rend ses enfants muets pour les lecteurs
+  d'écran. Les liens sont donc des éléments HTML posés au-dessus du dessin.
+- **Teintes** : terre cuite 45 → 43 %, sauge 45 → 38 %, cuivre 42 → 38 % de luminosité, pour
+  que le texte blanc et l'étiquette sur fond clair dépassent 4,5:1. La teinte vient d'un hachage
+  de l'e-mail (stable quand d'autres personnes arrivent), pas du rang.
+- **Officience · Vietnam** est placée à Hô Chi Minh-Ville (`villeDePorte` dans `carte.ts`).
+- **Légende « à Paris »** : compte les personnes « Paris et Île-de-France » ou « France ».
+  « à Singapour » n'apparaît que si quelqu'un y est.
+- **Cadrage téléphone** : de −5° à 125° de longitude plutôt que 0°, pour que la grappe de
+  Paris ne touche pas le bord.
+- **Points vivants** : 17 unités de diamètre (environ 11 px sur écran large, 10 px sur
+  téléphone) plutôt que deux tailles distinctes.
+- Journal : entrée v5 ajoutée dans `src/content/journal.md`.
+
+Non vérifié (impossible en local) : la carte avec les vraies fiches d'Airtable, Lighthouse sur
+le site déployé.
+
 ## Actions manuelles (Ludo)
 
 Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
@@ -488,3 +559,9 @@ Voir le §9 du brief. À faire **avant de mettre le lot 2 en ligne** :
 14. Pousser, puis vérifier dans la console du navigateur sur le site en ligne qu'aucune
     ressource n'est bloquée par la CSP. Test de dépôt complet avec une fiche jetable
     (Corinne et Valérie prévenues), puis suppression de la fiche.
+
+À faire **avant de mettre le lot 8 en ligne** :
+15. **Airtable, champ « Où j'interviens »** (table Amis du 47) : ajouter le choix `Singapour`,
+    orthographié ainsi.
+16. Après la mise en ligne : montrer l'accueil à Corinne, Valérie et Duc et recueillir leurs
+    retours sur la carte.

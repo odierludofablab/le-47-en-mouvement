@@ -484,4 +484,22 @@ export const fr = {
   'etapes.1': "Ma fiche",
   'etapes.2': "Ma première offre",
   'etapes.3': "Mon lien",
+
+  // ── v5 · lot 8 ──
+  'carte.personne': "{n} personne",
+  'carte.personnes': "{n} personnes",
+  'carte.aria': "Carte des amis du 47 : {paris} à Paris, {vietnam} au Vietnam, {indonesie} en Indonésie.",
+  'carte.l.paris': "{n} amis à Paris",
+  'carte.l.parisUn': "{n} ami à Paris",
+  'carte.l.vietnam': "{n} au Vietnam",
+  'carte.l.indonesie': "{n} en Indonésie",
+  'carte.l.singapour': "{n} à Singapour",
+  'carte.l.distance': "{n} à distance",
+  'carte.voir': "{nom} : voir la fiche",
+  'ville.paris': "Paris",
+  'ville.hanoi': "Hanoï",
+  'ville.hcm': "Hô Chi Minh-Ville",
+  'ville.singapour': "Singapour",
+  'ville.jakarta': "Jakarta",
+  'ville.vietnam': "Vietnam",
 };

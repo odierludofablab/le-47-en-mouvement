@@ -205,6 +205,7 @@ export const listesVi: Record<string, string> = {
   'France': 'Pháp',
   'Vietnam': 'Việt Nam',
   'Indonésie': 'Indonesia',
+  'Singapour': 'Singapore', // à relire
   'À distance': 'Từ xa',
 
   // ── Statuts ──

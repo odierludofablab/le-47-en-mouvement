@@ -416,4 +416,22 @@ export const id: Dico = {
   'etapes.1': "Profil saya", // à relire
   'etapes.2': "Penawaran pertama saya", // à relire
   'etapes.3': "Tautan saya", // à relire
+
+  // ── v5 · lot 8 ──
+  'carte.personne': "{n} orang", // à relire
+  'carte.personnes': "{n} orang", // à relire
+  'carte.aria': "Peta teman-teman 47: {paris} di Paris, {vietnam} di Vietnam, {indonesie} di Indonesia.", // à relire
+  'carte.l.paris': "{n} teman di Paris", // à relire
+  'carte.l.parisUn': "{n} teman di Paris", // à relire
+  'carte.l.vietnam': "{n} di Vietnam", // à relire
+  'carte.l.indonesie': "{n} di Indonesia", // à relire
+  'carte.l.singapour': "{n} di Singapura", // à relire
+  'carte.l.distance': "{n} jarak jauh", // à relire
+  'carte.voir': "{nom}: lihat profil", // à relire
+  'ville.paris': "Paris", // à relire
+  'ville.hanoi': "Hanoi", // à relire
+  'ville.hcm': "Kota Ho Chi Minh", // à relire
+  'ville.singapour': "Singapura", // à relire
+  'ville.jakarta': "Jakarta", // à relire
+  'ville.vietnam': "Vietnam", // à relire
 };

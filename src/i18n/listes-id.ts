@@ -207,6 +207,7 @@ export const listesId: Record<string, string> = {
   'France': 'Prancis',
   'Vietnam': 'Vietnam',
   'Indonésie': 'Indonesia',
+  'Singapour': 'Singapura', // à relire
   'À distance': 'Jarak jauh',
 
   // ── Statuts ──

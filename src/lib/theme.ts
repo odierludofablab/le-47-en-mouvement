@@ -171,7 +171,8 @@ export const TARIFICATIONS = ['Fixe', 'Flexible', 'Libre', 'En conscience', 'Ré
 
 // ── Langues et lieux ──────────────────────────────────────────────────
 export const LANGUES = ['Français', 'Anglais', 'Vietnamien', 'Indonésien', 'Autre'] as const;
-export const LIEUX = ['Paris et Île-de-France', 'France', 'Vietnam', 'Indonésie', 'À distance', 'Autre'] as const;
+// « Singapour » : choix ajouté en v5 (lot 8), à créer à l'identique dans Airtable (champ « Où j'interviens »).
+export const LIEUX = ['Paris et Île-de-France', 'France', 'Vietnam', 'Indonésie', 'Singapour', 'À distance', 'Autre'] as const;
 export const LANGUES_OFFRE = ['Français', 'Anglais', 'Vietnamien', 'Indonésien'] as const;
 /** Code de langue des pages ↔ libellé écrit dans Airtable. */
 /** Langues proposées aux relecteurs (champ « Langues relues » de la table Relecteurs). */
@@ -207,11 +208,51 @@ export interface Accent {
   bg: string;
 }
 
-/** Accent déterministe depuis l'email (repli : nom). Chaque personne a sa teinte. */
+/**
+ * Palette fermée de six teintes accordées (v5). Chaque teinte porte du texte blanc
+ * (contraste ≥ 4,6:1) et se lit sur son propre fond clair (≥ 4,6:1). Les luminosités du
+ * brief ont été assombries là où le contraste manquait : terre cuite 45 → 43 %, sauge et
+ * cuivre → 38 %.
+ */
+export const ACCENTS: { nom: string; h: number; s: number; l: number }[] = [
+  { nom: 'terre cuite', h: 16, s: 55, l: 43 },
+  { nom: 'sauge', h: 130, s: 25, l: 38 },
+  { nom: 'canard', h: 182, s: 60, l: 30 },
+  { nom: 'prune', h: 312, s: 40, l: 35 },
+  { nom: 'cuivre', h: 28, s: 60, l: 38 },
+  { nom: 'cobalt', h: 206, s: 72, l: 38 },
+];
+
+/** Accent déterministe depuis l'e-mail (repli : nom) : une des six teintes, toujours la même pour la même personne. */
 export function personAccent(seed: string): Accent {
-  const h = hashCode(seed.trim().toLowerCase() || 'vivier') % 360;
+  const a = ACCENTS[hashCode(seed.trim().toLowerCase() || 'vivier') % ACCENTS.length];
   return {
-    fg: `hsl(${h}, 42%, 30%)`,
-    bg: `hsl(${h}, 45%, 95%)`,
+    fg: `hsl(${a.h}, ${a.s}%, ${a.l}%)`,
+    bg: `hsl(${a.h}, ${a.s}%, 95%)`,
   };
 }
+
+// ── Carte des amis (lot 8) ────────────────────────────────────────────
+export interface Ville { nom: string; lat: number; lon: number }
+export const VILLES = {
+  paris: { nom: 'Paris', lat: 48.86, lon: 2.35 },
+  lyon: { nom: 'Lyon', lat: 45.76, lon: 4.84 },
+  hanoi: { nom: 'Hanoï', lat: 21.03, lon: 105.85 },
+  hcm: { nom: 'Hô Chi Minh-Ville', lat: 10.78, lon: 106.7 },
+  singapour: { nom: 'Singapour', lat: 1.35, lon: 103.82 },
+  jakarta: { nom: 'Jakarta', lat: -6.21, lon: 106.85 },
+} satisfies Record<string, Ville>;
+export type CleVille = keyof typeof VILLES;
+
+/**
+ * Libellé Airtable de « Où j'interviens » → villes où placer la personne.
+ * Plusieurs villes : la personne est placée sur l'une d'elles (voir src/lib/carte.ts).
+ * Un lieu absent de la table (« À distance », « Autre ») ne met aucun point sur la carte.
+ */
+export const LIEUX_COORD: Partial<Record<(typeof LIEUX)[number], CleVille[]>> = {
+  'Paris et Île-de-France': ['paris'],
+  'France': ['paris', 'lyon'],
+  'Vietnam': ['hanoi', 'hcm'],
+  'Indonésie': ['jakarta'],
+  'Singapour': ['singapour'],
+};

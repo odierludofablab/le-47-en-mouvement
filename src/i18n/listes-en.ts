@@ -205,6 +205,7 @@ export const listesEn: Record<string, string> = {
   'France': 'France',
   'Vietnam': 'Vietnam',
   'Indonésie': 'Indonesia',
+  'Singapour': 'Singapore',
   'À distance': 'Remote',
 
   // ── Statuts ──
